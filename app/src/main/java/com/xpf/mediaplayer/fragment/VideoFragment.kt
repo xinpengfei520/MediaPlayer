@@ -144,7 +144,7 @@ class VideoFragment : BaseFragment() {
             return 0
         }
 
-        override fun getView(position: Int, convertView: View, parent: ViewGroup): View {
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
             var convertView = convertView
             val viewHolder: ViewHolder
             if (convertView == null) {
@@ -174,7 +174,7 @@ class VideoFragment : BaseFragment() {
             //格式化文件的存储大小
             viewHolder.tv_size!!.text = Formatter.formatFileSize(context, mediaItem.size)
 
-            return convertView
+            return convertView!!
         }
     }
 

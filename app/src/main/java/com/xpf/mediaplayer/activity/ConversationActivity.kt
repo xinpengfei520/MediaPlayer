@@ -207,7 +207,8 @@ class ConversationActivity : AppCompatActivity(), View.OnClickListener {
             return conversationList!!.size
         }
 
-        override fun getView(position: Int, view: View, parent: ViewGroup): View {
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
+            val view = convertView ?: View.inflate(this@ConversationActivity, R.layout.listview_item, null)
             val answerView = view.findViewById<View>(R.id.ll_answer)
             val answerText = view.findViewById<View>(R.id.tv_answer_text) as TextView
             val answerImage = view.findViewById<View>(R.id.iv_answer_image) as ImageView
