@@ -48,7 +48,7 @@ class NetAudioFragment : BaseFragment() {
     override fun initData() {
         super.initData()
         Log.e(TAG, "网络音乐数据绑定了")
-        val saveJson = CacheUtils.getString(context, Constants.ALL_RES_URL)
+        val saveJson = CacheUtils.getString(context!!, Constants.ALL_RES_URL)
         // 如果不为空从本地取，否则从网络获取
         if (!TextUtils.isEmpty(saveJson)) {
             processData(saveJson)
@@ -89,7 +89,7 @@ class NetAudioFragment : BaseFragment() {
         val netAudioBean = Gson().fromJson(json, NetAudioBean::class.java)
         lists = netAudioBean.list
         if (lists != null && lists!!.size > 0) {
-            listview!!.adapter = NetAudioAdapter(context, lists)
+            listview!!.adapter = NetAudioAdapter(context!!, lists!!)
             setListener()
         } else {
             Toast.makeText(context, "没有得到数据", Toast.LENGTH_SHORT).show()

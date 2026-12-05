@@ -39,7 +39,7 @@ class AudioFragment : BaseFragment() {
                 //有数据
                 tv_nomedia!!.visibility = View.GONE
                 //设置适配器
-                adapter = VideoAndAudioAdapter(context, mediaItems, false)
+                adapter = VideoAndAudioAdapter(context!!, mediaItems!!, false)
                 listView!!.adapter = adapter
             } else {
                 //没有数据

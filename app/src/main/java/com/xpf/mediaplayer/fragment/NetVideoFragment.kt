@@ -135,7 +135,7 @@ class NetVideoFragment : BaseFragment() {
         super.initData()
         Log.e("TAG", "网络视频数据绑定了")
         //取缓存的数据
-        val saveJson = CacheUtils.getString(context, Constants.NET_VIDEO_URL)
+        val saveJson = CacheUtils.getString(context!!, Constants.NET_VIDEO_URL)
         if (!TextUtils.isEmpty(saveJson)) {
             progressData(saveJson)
         } else {
@@ -155,7 +155,7 @@ class NetVideoFragment : BaseFragment() {
                     //解析数据
                     Log.e(TAG, "请求数据成功=$result")
                     //数据缓存
-                    CacheUtils.putString(context, Constants.NET_VIDEO_URL, result)
+                    CacheUtils.putString(context!!, Constants.NET_VIDEO_URL, result)
                     progressData(result)
                     processMoreData(result)
                 }
@@ -211,7 +211,7 @@ class NetVideoFragment : BaseFragment() {
             tv_nodata!!.visibility = View.GONE
 
             //设置适配器
-            adapter = NetVideoFragmentAdapter(context, mediaItems)
+            adapter = NetVideoFragmentAdapter(context!!, mediaItems!!)
             listview!!.adapter = adapter
         } else {
             //没有数据
