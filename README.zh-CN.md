@@ -8,6 +8,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Android%2024%2B-3DDC84.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![Kotlin](https://img.shields.io/badge/Kotlin-1.9.22-7F52FF.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![Gradle](https://img.shields.io/badge/Gradle-8.7-02303A.svg)](https://github.com/xinpengfei520/MediaPlayer)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Download](https://img.shields.io/badge/Download-v1.0.6-success.svg)](https://github.com/xinpengfei520/MediaPlayer/releases/latest)
 
 [![GitHub stars](https://img.shields.io/github/stars/xinpengfei520/MediaPlayer.svg?style=social)](https://github.com/xinpengfei520/MediaPlayer/stargazers)
@@ -265,7 +266,9 @@ MediaPlayer/
 
 ## 许可证
 
-本仓库当前未包含 LICENSE 许可证文件。在添加许可证之前，作者保留所有权利；如需商业复用，请先联系作者。
+本项目基于 MIT 许可证开源，完整条款见 [LICENSE](LICENSE)。
+
+Copyright (c) 2016-2026 xinpengfei520
 
 ## 致谢
 

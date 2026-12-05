@@ -8,6 +8,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Android%2024%2B-3DDC84.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![Kotlin](https://img.shields.io/badge/Kotlin-1.9.22-7F52FF.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![Gradle](https://img.shields.io/badge/Gradle-8.7-02303A.svg)](https://github.com/xinpengfei520/MediaPlayer)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Download](https://img.shields.io/badge/Download-v1.0.6-success.svg)](https://github.com/xinpengfei520/MediaPlayer/releases/latest)
 
 [![GitHub stars](https://img.shields.io/github/stars/xinpengfei520/MediaPlayer.svg?style=social)](https://github.com/xinpengfei520/MediaPlayer/stargazers)
@@ -265,7 +266,9 @@ MediaPlayer/
 
 ## 라이선스
 
-이 저장소에는 현재 LICENSE 파일이 없습니다. 라이선스가 추가되기 전까지 모든 권리는 작성자에게 있습니다. 상업적 재사용 전에 작성자에게 문의하세요.
+이 프로젝트는 MIT 라이선스로 배포됩니다. 전문은 [LICENSE](LICENSE)를 참조하세요.
+
+Copyright (c) 2016-2026 xinpengfei520
 
 ## 감사의 글
 
