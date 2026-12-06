@@ -1,5 +1,6 @@
 package com.xpf.mediaplayer.activity
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.BroadcastReceiver
@@ -8,9 +9,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.ServiceConnection
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.drawable.AnimationDrawable
 import android.media.audiofx.Visualizer
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
@@ -124,8 +127,21 @@ class AudioPlayerActivity : Activity(), View.OnClickListener {
         LogUtil.e("$this------------")
         initData()
         findViews()
+        requestNotificationPermission()
         data
         startAndBindService()
+    }
+
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(
+                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                REQUEST_NOTIFICATION
+            )
+        }
     }
 
     private fun initData() {
@@ -549,5 +565,10 @@ class AudioPlayerActivity : Activity(), View.OnClickListener {
          * 显示歌词
          */
         private const val SHOW_LYRIC = 2
+
+        /**
+         * 通知权限
+         */
+        private const val REQUEST_NOTIFICATION = 3
     }
 }

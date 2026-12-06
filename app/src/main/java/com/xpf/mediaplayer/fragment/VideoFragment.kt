@@ -2,7 +2,10 @@ package com.xpf.mediaplayer.fragment
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ContentUris
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Message
@@ -18,7 +21,7 @@ import android.widget.ImageView
 import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
-import com.hjq.permissions.XXPermissions
+import com.bumptech.glide.Glide
 import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.activity.SystemPlayerActivity
 import com.xpf.mediaplayer.bean.MediaItem
@@ -57,15 +60,27 @@ class VideoFragment : BaseFragment() {
     }
 
     fun requestPermission() {
-        val perms = arrayOf(Manifest.permission.MANAGE_EXTERNAL_STORAGE)
-        XXPermissions.with(this).permission(perms)
-            .request { permissions: List<String?>?, all: Boolean ->
-                if (all) {
-                    data
-                } else {
-                    Toast.makeText(context, "需要读取存储的权限", Toast.LENGTH_SHORT).show()
-                }
+        val perms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            arrayOf(Manifest.permission.READ_MEDIA_VIDEO)
+        } else {
+            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+        }
+        requestPermissions(perms, REQUEST_STORAGE)
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_STORAGE) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                data
+            } else {
+                Toast.makeText(context, "需要读取视频的权限", Toast.LENGTH_SHORT).show()
             }
+        }
     }
 
     private val data: Unit
@@ -77,36 +92,35 @@ class VideoFragment : BaseFragment() {
                     val resolver = context!!.contentResolver
                     val uri = MediaStore.Video.Media.EXTERNAL_CONTENT_URI
                     val objs = arrayOf(
+                        MediaStore.Video.Media._ID,
                         MediaStore.Video.Media.DISPLAY_NAME,  //在sdcard时候的名称
                         MediaStore.Video.Media.DURATION,  //视频的时长，毫秒
                         MediaStore.Video.Media.SIZE,  //文件大小，单位字节
-                        MediaStore.Video.Media.ARTIST,  //演唱者
                         MediaStore.Video.Media.DATA //在sdcard上路径
                     )
 
-                    val cursor = resolver.query(uri, objs, null, null, null)
-                    if (cursor != null) {
-                        //循环
-                        while (cursor.moveToNext()) {
-                            //创建一个视频信息类
-                            val mediaItem = MediaItem()
+                    try {
+                        val cursor = resolver.query(uri, objs, null, null, null)
+                        if (cursor != null) {
+                            //循环
+                            while (cursor.moveToNext()) {
+                                //创建一个视频信息类
+                                val mediaItem = MediaItem()
 
-                            //添加到集合中
-                            mediaItems!!.add(mediaItem)
+                                //添加到集合中
+                                mediaItems!!.add(mediaItem)
 
-                            val name = cursor.getString(0)
-                            mediaItem.name = name
-                            val duration = cursor.getLong(1)
-                            mediaItem.duration = duration
-                            val size = cursor.getLong(2)
-                            mediaItem.size = size
-                            val artist = cursor.getString(3)
-                            mediaItem.artist = artist
-                            val data = cursor.getString(4)
-                            mediaItem.data = data
+                                mediaItem.id = cursor.getLong(0)
+                                mediaItem.name = cursor.getString(1)
+                                mediaItem.duration = cursor.getLong(2)
+                                mediaItem.size = cursor.getLong(3)
+                                mediaItem.data = cursor.getString(4)
+                            }
+
+                            cursor.close()
                         }
-
-                        cursor.close()
+                    } catch (e: Exception) {
+                        e.printStackTrace()
                     }
 
                     handler.sendEmptyMessage(0)
@@ -174,6 +188,17 @@ class VideoFragment : BaseFragment() {
             //格式化文件的存储大小
             viewHolder.tv_size!!.text = Formatter.formatFileSize(context, mediaItem.size)
 
+            //加载视频缩略图
+            val thumbnailUri = ContentUris.withAppendedId(
+                MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                mediaItem.id
+            )
+            Glide.with(viewHolder.iv_icon!!)
+                .load(thumbnailUri)
+                .centerCrop()
+                .placeholder(R.drawable.video_default_icon)
+                .into(viewHolder.iv_icon!!)
+
             return convertView!!
         }
     }
@@ -187,9 +212,6 @@ class VideoFragment : BaseFragment() {
 
     private inner class MyOnItemClickListener : OnItemClickListener {
         override fun onItemClick(parent: AdapterView<*>?, view: View, position: Int, id: Long) {
-            val mediaItem = mediaItems!![position]
-            Toast.makeText(context, "mediaItem==$mediaItem", Toast.LENGTH_SHORT).show()
-
             //把系统的播放器调起来并且播放
 //            Intent intent = new Intent();
 //            intent.setDataAndType(Uri.parse(mediaItem.getData()),"video/*");
@@ -217,5 +239,6 @@ class VideoFragment : BaseFragment() {
 
     companion object {
         private const val TAG = "VideoFragment"
+        private const val REQUEST_STORAGE = 0x221
     }
 }

@@ -5,10 +5,12 @@
     
     <ImageView
         android:id="@+id/iv_icon"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+        android:layout_width="92dp"
+        android:layout_height="60dp"
         android:layout_centerVertical="true"
-        android:layout_marginLeft="8dp"
+        android:layout_marginLeft="12dp"
+        android:background="#22000000"
+        android:scaleType="centerCrop"
         android:src="@drawable/video_default_icon"/>
 
     <LinearLayout

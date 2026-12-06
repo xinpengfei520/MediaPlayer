@@ -3,6 +3,8 @@ package com.xpf.mediaplayer.fragment
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Handler
 import android.os.Message
 import android.provider.MediaStore
@@ -13,7 +15,6 @@ import android.widget.AdapterView.OnItemClickListener
 import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
-import com.hjq.permissions.XXPermissions
 import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.activity.AudioPlayerActivity
 import com.xpf.mediaplayer.adapter.VideoAndAudioAdapter
@@ -91,15 +92,27 @@ class AudioFragment : BaseFragment() {
     }
 
     fun requestPermission() {
-        val perms = arrayOf(Manifest.permission.MANAGE_EXTERNAL_STORAGE)
-        XXPermissions.with(this).permission(perms)
-            .request { permissions: List<String?>?, all: Boolean ->
-                if (all) {
-                    data
-                } else {
-                    Toast.makeText(context, "需要读取存储的权限", Toast.LENGTH_SHORT).show()
-                }
+        val perms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            arrayOf(Manifest.permission.READ_MEDIA_AUDIO)
+        } else {
+            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+        }
+        requestPermissions(perms, REQUEST_STORAGE)
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_STORAGE) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                data
+            } else {
+                Toast.makeText(context, "需要读取音乐的权限", Toast.LENGTH_SHORT).show()
             }
+        }
     }
 
     private val data: Unit
@@ -150,6 +163,6 @@ class AudioFragment : BaseFragment() {
 
     companion object {
         private const val TAG = "AudioFragment"
-        private const val STORAGE_PERM = 0x224
+        private const val REQUEST_STORAGE = 0x224
     }
 }

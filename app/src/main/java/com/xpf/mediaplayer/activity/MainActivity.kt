@@ -1,5 +1,6 @@
 package com.xpf.mediaplayer.activity
 
+import android.app.AlertDialog
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -107,6 +108,7 @@ class MainActivity : FragmentActivity() {
         rg_main!!.setOnCheckedChangeListener(MyOnCheckedChangeListener())
         rg_main!!.check(R.id.rb_main_video)
 
+        checkPrivacyConsent()
         PgyerApi.checkUpdate(this)
     }
 
@@ -226,6 +228,27 @@ class MainActivity : FragmentActivity() {
     override fun onPause() {
         super.onPause()
         Jzvd.releaseAllVideos()
+    }
+
+    private fun checkPrivacyConsent() {
+        val prefs = getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+        if (prefs.getBoolean("privacy_agreed", false)) {
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("隐私政策")
+            .setMessage(
+                "欢迎使用 321影音。\n\n" +
+                        "应用仅在本机读取音视频媒体信息用于展示播放列表，不会上传本地媒体文件；" +
+                        "播放历史、背景设置和续播进度均保存在本机。\n\n" +
+                        "在线播放、语音识别、崩溃统计等功能会访问网络。继续使用即表示您同意上述说明。"
+            )
+            .setCancelable(false)
+            .setPositiveButton("同意并继续") { _, _ ->
+                prefs.edit().putBoolean("privacy_agreed", true).apply()
+            }
+            .setNegativeButton("退出") { _, _ -> finish() }
+            .show()
     }
 
     // ==================== 底部迷你播放器 ====================

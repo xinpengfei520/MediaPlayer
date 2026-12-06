@@ -1,19 +1,30 @@
 package com.xpf.mediaplayer.service
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.media.MediaMetadata
 import android.media.MediaPlayer
+import android.media.session.MediaSession
+import android.media.session.PlaybackState
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.os.RemoteException
 import android.provider.MediaStore
-import android.widget.Toast
 import androidx.annotation.Nullable
 import com.xpf.mediaplayer.IMusicPlayerService
 import com.xpf.mediaplayer.R
@@ -145,6 +156,14 @@ class MusicPlayerService : Service() {
     private var mediaPlayer: MediaPlayer? = null
 
     private var manager: NotificationManager? = null
+
+    private var mediaSession: MediaSession? = null
+    private var audioManager: AudioManager? = null
+    private var focusRequest: AudioFocusRequest? = null
+    private var resumeOnFocusGain = false
+    private var pendingPosition = -1
+    private var isLoading = false
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     /**
      * 播放模式
@@ -323,7 +342,13 @@ class MusicPlayerService : Service() {
     }
 
     private fun pause() {
+        pauseMedia()
+        abandonAudioFocus()
+    }
+
+    private fun pauseMedia() {
         mediaPlayer?.pause()
+        updatePlaybackState()
         // 暂停后保留通知栏，方便直接继续播放
         manager?.notify(NOTIFICATION_ID, buildNotification(false))
     }
@@ -332,9 +357,152 @@ class MusicPlayerService : Service() {
      * 播放音乐
      */
     private fun start() {
+        if (!requestAudioFocus()) {
+            return
+        }
         mediaPlayer?.start()
+        updatePlaybackState()
         // 以前台服务运行，保证后台播放不被回收，同时展示通知栏
         startForeground(NOTIFICATION_ID, buildNotification(true))
+    }
+
+    // ==================== MediaSession / 音频焦点 ====================
+
+    private fun initMediaSession() {
+        mediaSession = MediaSession(this, "MusicPlayerService").apply {
+            setCallback(object : MediaSession.Callback() {
+                override fun onPlay() {
+                    if (mediaItem != null) {
+                        start()
+                    }
+                }
+
+                override fun onPause() {
+                    pause()
+                }
+
+                override fun onStop() {
+                    stopPlayback()
+                }
+
+                override fun onSkipToNext() {
+                    next()
+                }
+
+                override fun onSkipToPrevious() {
+                    pre()
+                }
+
+                override fun onSeekTo(pos: Long) {
+                    mediaPlayer?.seekTo(pos.toInt())
+                    updatePlaybackState()
+                }
+            })
+            isActive = true
+        }
+    }
+
+    private fun updateMetadata() {
+        val item = mediaItem ?: return
+        mediaSession?.setMetadata(
+            MediaMetadata.Builder()
+                .putString(MediaMetadata.METADATA_KEY_TITLE, item.name)
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, item.artist)
+                .putLong(MediaMetadata.METADATA_KEY_DURATION, getDuration().toLong())
+                .build()
+        )
+    }
+
+    private fun updatePlaybackState() {
+        val state = when {
+            isPlaying() -> PlaybackState.STATE_PLAYING
+            mediaItem != null -> PlaybackState.STATE_PAUSED
+            else -> PlaybackState.STATE_NONE
+        }
+        mediaSession?.setPlaybackState(
+            PlaybackState.Builder()
+                .setActions(
+                    PlaybackState.ACTION_PLAY
+                            or PlaybackState.ACTION_PAUSE
+                            or PlaybackState.ACTION_PLAY_PAUSE
+                            or PlaybackState.ACTION_STOP
+                            or PlaybackState.ACTION_SKIP_TO_NEXT
+                            or PlaybackState.ACTION_SKIP_TO_PREVIOUS
+                            or PlaybackState.ACTION_SEEK_TO
+                )
+                .setState(
+                    state,
+                    (mediaPlayer?.currentPosition ?: 0).toLong(),
+                    if (isPlaying()) 1.0f else 0.0f
+                )
+                .build()
+        )
+    }
+
+    private val audioFocusListener = AudioManager.OnAudioFocusChangeListener { focusChange ->
+        when (focusChange) {
+            AudioManager.AUDIOFOCUS_LOSS -> {
+                resumeOnFocusGain = false
+                pauseMedia()
+            }
+
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                resumeOnFocusGain = isPlaying()
+                pauseMedia()
+            }
+
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                mediaPlayer?.setVolume(0.3f, 0.3f)
+            }
+
+            AudioManager.AUDIOFOCUS_GAIN -> {
+                mediaPlayer?.setVolume(1f, 1f)
+                if (resumeOnFocusGain) {
+                    resumeOnFocusGain = false
+                    start()
+                }
+            }
+        }
+    }
+
+    private fun requestAudioFocus(): Boolean {
+        val am = audioManager ?: return false
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val request = focusRequest ?: AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                .setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build()
+                )
+                .setOnAudioFocusChangeListener(audioFocusListener)
+                .build()
+                .also { focusRequest = it }
+            am.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        } else {
+            am.requestAudioFocus(
+                audioFocusListener,
+                AudioManager.STREAM_MUSIC,
+                AudioManager.AUDIOFOCUS_GAIN
+            ) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        }
+    }
+
+    private fun abandonAudioFocus() {
+        val am = audioManager ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            focusRequest?.let { am.abandonAudioFocusRequest(it) }
+        } else {
+            am.abandonAudioFocus(audioFocusListener)
+        }
+    }
+
+    private val noisyReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY && isPlaying()) {
+                pause()
+            }
+        }
     }
 
     /**
@@ -360,6 +528,8 @@ class MusicPlayerService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        mediaSession?.setSessionActivity(pending)
+
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, CHANNEL_ID)
         } else {
@@ -372,6 +542,11 @@ class MusicPlayerService : Service() {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
+            .setStyle(
+                Notification.MediaStyle()
+                    .setMediaSession(mediaSession?.sessionToken)
+                    .setShowActionsInCompactView(0, 1)
+            )
             .addAction(
                 Notification.Action.Builder(
                     Icon.createWithResource(
@@ -407,6 +582,9 @@ class MusicPlayerService : Service() {
         mediaPlayer = null
         mediaItem = null
         position = 0
+        mediaSession?.setMetadata(null)
+        updatePlaybackState()
+        abandonAudioFocus()
         manager?.cancel(NOTIFICATION_ID)
         stopForeground(true)
         stopSelf()
@@ -434,6 +612,12 @@ class MusicPlayerService : Service() {
                 player.setOnPreparedListener(MyOnPreparedListener())
                 player.setOnCompletionListener(MyOnCompletionListener())
                 player.setOnErrorListener(MyOnErrorListener())
+                player.setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build()
+                )
                 // 设置播放地址
                 player.setDataSource(item.data)
                 player.prepareAsync() //准备
@@ -447,7 +631,9 @@ class MusicPlayerService : Service() {
                 e.printStackTrace()
             }
         } else {
-            Toast.makeText(this@MusicPlayerService, "音频还没有加载完成", Toast.LENGTH_SHORT).show()
+            // 权限可能还未授予或数据仍在加载，加载完成后自动播放
+            pendingPosition = position
+            getData()
         }
     }
 
@@ -468,6 +654,7 @@ class MusicPlayerService : Service() {
 
     inner class MyOnPreparedListener : MediaPlayer.OnPreparedListener {
         override fun onPrepared(mp: MediaPlayer?) {
+            updateMetadata()
             // 开始播放
             start()
             // 发送事件
@@ -513,7 +700,13 @@ class MusicPlayerService : Service() {
         super.onCreate()
         mPlayMode = CacheUtils.getPlaymode(this, "playMode")
         manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         createNotificationChannel()
+        initMediaSession()
+        registerReceiver(
+            noisyReceiver,
+            IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
+        )
         LogUtil.e(this.toString() + "------------")
         getData()
     }
@@ -554,6 +747,14 @@ class MusicPlayerService : Service() {
             it.release()
         }
         mediaPlayer = null
+        try {
+            unregisterReceiver(noisyReceiver)
+        } catch (e: IllegalArgumentException) {
+            e.printStackTrace()
+        }
+        mediaSession?.release()
+        mediaSession = null
+        abandonAudioFocus()
         manager?.cancel(NOTIFICATION_ID)
         stopForeground(true)
         super.onDestroy()
@@ -569,45 +770,66 @@ class MusicPlayerService : Service() {
     private var loadDataComplete = false
 
     private fun getData() {
+        if (isLoading) {
+            return
+        }
+        isLoading = true
         Thread {
             loadDataComplete = false
             val items = ArrayList<MediaItem>()
             mediaItems = items
 
-            val resolver = contentResolver
-            val uri = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
-            val objs = arrayOf(
-                MediaStore.Audio.Media.DISPLAY_NAME, //在sdcard时候的名称
-                MediaStore.Audio.Media.DURATION, //视频的时长，毫秒
-                MediaStore.Audio.Media.SIZE, //文件大小，单位字节
-                MediaStore.Audio.Media.ARTIST, //演唱者
-                MediaStore.Audio.Media.DATA //在sdcard上路径
-            )
-            val cursor = resolver.query(uri, objs, null, null, null)
-            if (cursor != null) {
-
-                //循环
-                while (cursor.moveToNext()) {
-
-                    //创建了一个视频信息类
-                    val item = MediaItem()
-                    item.name = cursor.getString(0)
-                    item.duration = cursor.getLong(1)
-                    item.size = cursor.getLong(2)
-                    item.artist = cursor.getString(3)
-                    item.data = cursor.getString(4)
-
-                    //添加到集合中
-                    items.add(item)
+            if (hasAudioPermission()) {
+                val resolver = contentResolver
+                val uri = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+                val objs = arrayOf(
+                    MediaStore.Audio.Media.DISPLAY_NAME, //在sdcard时候的名称
+                    MediaStore.Audio.Media.DURATION, //视频的时长，毫秒
+                    MediaStore.Audio.Media.SIZE, //文件大小，单位字节
+                    MediaStore.Audio.Media.ARTIST, //演唱者
+                    MediaStore.Audio.Media.DATA //在sdcard上路径
+                )
+                try {
+                    val cursor = resolver.query(uri, objs, null, null, null)
+                    if (cursor != null) {
+                        //循环
+                        while (cursor.moveToNext()) {
+                            //创建了一个音频信息类
+                            val item = MediaItem()
+                            item.name = cursor.getString(0)
+                            item.duration = cursor.getLong(1)
+                            item.size = cursor.getLong(2)
+                            item.artist = cursor.getString(3)
+                            item.data = cursor.getString(4)
+                            //添加到集合中
+                            items.add(item)
+                        }
+                        cursor.close() //关闭
+                    }
+                } catch (e: Exception) {
+                    e.printStackTrace()
                 }
-
-                cursor.close() //关闭
             }
 
             loadDataComplete = true
-            //发消息
-            //handler.sendEmptyMessage(0);
+            isLoading = false
+
+            // 加载完成后再补播用户之前点击的歌曲
+            val pending = pendingPosition
+            pendingPosition = -1
+            if (pending >= 0 && items.isNotEmpty()) {
+                mainHandler.post { openAudio(pending) }
+            }
         }.start()
+    }
+
+    private fun hasAudioPermission(): Boolean {
+        val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Manifest.permission.READ_MEDIA_AUDIO
+        } else {
+            Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+        return checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
     }
 
     //千万不能忘记

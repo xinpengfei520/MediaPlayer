@@ -38,6 +38,7 @@ import com.xpf.mediaplayer.bean.MediaItem
 import com.xpf.mediaplayer.utils.HistoryManager
 import com.xpf.mediaplayer.utils.LogUtil
 import com.xpf.mediaplayer.utils.Utils
+import com.xpf.mediaplayer.utils.VideoResumeManager
 import com.xpf.mediaplayer.view.VideoView
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -479,6 +480,17 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
 
             //            mp.setLooping(true);
 
+            //续播：定位到上次观看的位置
+            val resumePosition = VideoResumeManager.get(this@SystemPlayerActivity, currentPath())
+            if (resumePosition > 5000 && resumePosition < videoview!!.duration - 5000) {
+                videoview!!.seekTo(resumePosition)
+                Toast.makeText(
+                    this@SystemPlayerActivity,
+                    "已定位到上次观看位置",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+
             //开始播放
             videoview!!.start()
 
@@ -561,7 +573,29 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
 
     override fun onPause() {
         super.onPause()
+        saveResumePosition()
         LogUtil.e("onPause")
+    }
+
+    private fun saveResumePosition() {
+        val view = videoview ?: return
+        val path = currentPath() ?: return
+        val duration = view.duration
+        val current = view.currentPosition
+        if (current > 5000 && duration > 0 && current < duration - 5000) {
+            VideoResumeManager.save(this, path, current)
+        } else {
+            VideoResumeManager.clear(this, path)
+        }
+    }
+
+    private fun currentPath(): String? {
+        val items = mediaItems
+        return if (items != null && position in items.indices) {
+            items[position].data
+        } else {
+            uri?.toString()
+        }
     }
 
     override fun onStop() {
@@ -664,6 +698,8 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
 //            finish();//退出播放器
 //            mp.seekTo(0);
 //            mp.start();
+            //播放完成，清除续播位置
+            VideoResumeManager.clear(this@SystemPlayerActivity, currentPath())
             setPlayNextVideo()
         }
     }

@@ -1,6 +1,5 @@
 package com.xpf.mediaplayer.activity
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.content.Intent
@@ -19,7 +18,6 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import com.google.gson.Gson
-import com.hjq.permissions.XXPermissions
 import com.iflytek.cloud.RecognizerResult
 import com.iflytek.cloud.SpeechError
 import com.iflytek.cloud.ui.RecognizerDialogListener
@@ -106,11 +104,11 @@ class ConversationActivity : AppCompatActivity(), View.OnClickListener {
                     imageID = ResouesUtils.markImageArray[1]
                 } else if (askerText.contains("报警")) {
                     mPhoneNumber = "110"
-                    requestPermission()
+                    toCallPhone()
                     return
                 } else if (askerText.contains("120")) {
                     mPhoneNumber = "120"
-                    requestPermission()
+                    toCallPhone()
                     return
                 } else if (askerText.contains("打开微信")) {
                     val intent = Intent()
@@ -164,24 +162,12 @@ class ConversationActivity : AppCompatActivity(), View.OnClickListener {
         }
     }
 
-    @SuppressLint("MissingPermission")
     private fun toCallPhone() {
         if (!TextUtils.isEmpty(mPhoneNumber)) {
-            val intentPhone = Intent(Intent.ACTION_CALL, Uri.parse("tel:$mPhoneNumber"))
+            // 使用拨号盘，避免申请 CALL_PHONE 敏感权限
+            val intentPhone = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$mPhoneNumber"))
             startActivity(intentPhone)
         }
-    }
-
-    private fun requestPermission() {
-        val perms = arrayOf(Manifest.permission.CALL_PHONE)
-        XXPermissions.with(this).permission(perms)
-            .request { _: List<String?>?, all: Boolean ->
-                if (all) {
-                    toCallPhone()
-                } else {
-                    Toast.makeText(this@ConversationActivity, "权限不够", Toast.LENGTH_SHORT).show()
-                }
-            }
     }
 
     /**
