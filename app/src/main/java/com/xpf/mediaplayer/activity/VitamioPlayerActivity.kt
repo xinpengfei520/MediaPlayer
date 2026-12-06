@@ -7,6 +7,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Bundle
@@ -20,6 +22,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.SeekBar
@@ -61,11 +64,11 @@ class VitamioPlayerActivity : Activity(), View.OnClickListener {
     private var tvCurrent: TextView? = null
     private var seekbarVideo: SeekBar? = null
     private var tvDuration: TextView? = null
-    private var btnVideoExit: Button? = null
-    private var btnVideoPre: Button? = null
-    private var btnVideoStartPause: Button? = null
-    private var btnVideoNext: Button? = null
-    private var btnVideoSwichScreen: Button? = null
+    private var btnVideoExit: ImageButton? = null
+    private var btnVideoPre: ImageButton? = null
+    private var btnVideoStartPause: ImageButton? = null
+    private var btnVideoNext: ImageButton? = null
+    private var btnVideoSwichScreen: ImageButton? = null
     private var utils: Utils? = null
     private var receiver: MyBroadcastReceiver? = null
     private var tv_loading_speed: TextView? = null
@@ -140,11 +143,11 @@ class VitamioPlayerActivity : Activity(), View.OnClickListener {
         tvCurrent = findViewById<View>(R.id.tv_current) as TextView
         seekbarVideo = findViewById<View>(R.id.seekbar_video) as SeekBar
         tvDuration = findViewById<View>(R.id.tv_duration) as TextView
-        btnVideoExit = findViewById<View>(R.id.btn_video_exit) as Button
-        btnVideoPre = findViewById<View>(R.id.btn_video_pre) as Button
-        btnVideoStartPause = findViewById<View>(R.id.btn_video_start_pause) as Button
-        btnVideoNext = findViewById<View>(R.id.btn_video_next) as Button
-        btnVideoSwichScreen = findViewById<View>(R.id.btn_video_switch_screen) as Button
+        btnVideoExit = findViewById<View>(R.id.btn_video_exit) as ImageButton
+        btnVideoPre = findViewById<View>(R.id.btn_video_pre) as ImageButton
+        btnVideoStartPause = findViewById<View>(R.id.btn_video_start_pause) as ImageButton
+        btnVideoNext = findViewById<View>(R.id.btn_video_next) as ImageButton
+        btnVideoSwichScreen = findViewById<View>(R.id.btn_video_switch_screen) as ImageButton
         ll_loading = findViewById<View>(R.id.ll_loading) as LinearLayout
         ll_buffer = findViewById<View>(R.id.ll_buffer) as LinearLayout
         tv_loading_speed = findViewById<View>(R.id.tv_loading_speed) as TextView
@@ -243,12 +246,12 @@ class VitamioPlayerActivity : Activity(), View.OnClickListener {
             //暂停
             videoView!!.pause()
             //按钮状态--播放
-            btnVideoStartPause!!.setBackgroundResource(R.drawable.btn_video_start_selector)
+            btnVideoStartPause!!.setImageResource(R.drawable.btn_video_start_selector)
         } else {
             //播放
             videoView!!.start()
             //按钮-暂停
-            btnVideoStartPause!!.setBackgroundResource(R.drawable.btn_video_pause_selector)
+            btnVideoStartPause!!.setImageResource(R.drawable.btn_video_pause_selector)
         }
     }
 
@@ -435,39 +438,83 @@ class VitamioPlayerActivity : Activity(), View.OnClickListener {
         when (videoType) {
             SCREEN_FULL -> {
                 isFullScreen = true
-                videoView!!.setVideoSize(screenWidth, screenHeight)
+                enterFullScreen()
+                applyVideoSize()
 
                 //按钮状态
-                btnVideoSwichScreen!!.setBackgroundResource(R.drawable.btn_video_swich_screen_defualt_selector)
+                btnVideoSwichScreen!!.setImageResource(R.drawable.btn_video_swich_screen_defualt_selector)
             }
 
             SCREEN_DEFULT -> {
                 isFullScreen = false
-
-
-                //真实视频的宽和高
-                val mVideoWidth = videoWidht
-                val mVideoHeight = videoHeight
-
-                //屏幕的真实宽和高
-                var width = screenWidth
-                var height = screenHeight
-
-                // for compatibility, we adjust size based on aspect ratio
-                if (mVideoWidth * height < width * mVideoHeight) {
-                    //Log.i("@@@", "image too wide, correcting");
-                    width = height * mVideoWidth / mVideoHeight
-                } else if (mVideoWidth * height > width * mVideoHeight) {
-                    //Log.i("@@@", "image too tall, correcting");
-                    height = width * mVideoHeight / mVideoWidth
-                }
-
-                videoView!!.setVideoSize(width, height)
+                exitFullScreen()
+                applyVideoSize()
 
                 //按钮状态
-                btnVideoSwichScreen!!.setBackgroundResource(R.drawable.btn_video_swich_screen_full_selector)
+                btnVideoSwichScreen!!.setImageResource(R.drawable.btn_video_swich_screen_full_selector)
             }
         }
+    }
+
+    /**
+     * 根据当前屏幕方向和是否全屏重新设置视频显示尺寸。
+     */
+    private fun applyVideoSize() {
+        if (isFullScreen) {
+            videoView!!.setVideoSize(screenWidth, screenHeight)
+            return
+        }
+
+        //真实视频的宽和高
+        val mVideoWidth = videoWidht
+        val mVideoHeight = videoHeight
+        if (mVideoWidth <= 0 || mVideoHeight <= 0) {
+            return
+        }
+
+        //屏幕的真实宽和高
+        var width = screenWidth
+        var height = screenHeight
+
+        // for compatibility, we adjust size based on aspect ratio
+        if (mVideoWidth * height < width * mVideoHeight) {
+            width = height * mVideoWidth / mVideoHeight
+        } else if (mVideoWidth * height > width * mVideoHeight) {
+            height = width * mVideoHeight / mVideoWidth
+        }
+        videoView!!.setVideoSize(width, height)
+    }
+
+    /**
+     * 进入全屏：切换到横屏并隐藏系统栏。
+     */
+    private fun enterFullScreen() {
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        window.decorView.systemUiVisibility = (
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                        or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        or View.SYSTEM_UI_FLAG_FULLSCREEN
+                        or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY)
+    }
+
+    /**
+     * 退出全屏：恢复竖屏和系统栏。
+     */
+    private fun exitFullScreen() {
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // 旋转完成后刷新屏幕尺寸，并按新方向重新设置视频大小
+        val outMetrics = DisplayMetrics()
+        windowManager.defaultDisplay.getMetrics(outMetrics)
+        screenWidth = outMetrics.widthPixels
+        screenHeight = outMetrics.heightPixels
+        applyVideoSize()
     }
 
     internal inner class MyBroadcastReceiver : BroadcastReceiver() {

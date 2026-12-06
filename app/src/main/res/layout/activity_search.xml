@@ -15,16 +15,35 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <EditText
-            android:id="@+id/et_search"
+        <FrameLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginLeft="8dp"
-            android:layout_weight="1"
-            android:background="@drawable/tv_search_bg_selector"
-            android:hint="全网搜索"
-            android:textColor="#333333"
-            android:textSize="14sp" />
+            android:layout_weight="1">
+
+            <EditText
+                android:id="@+id/et_search"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/tv_search_bg_selector"
+                android:hint="全网搜索"
+                android:paddingLeft="8dp"
+                android:paddingRight="36dp"
+                android:singleLine="true"
+                android:textColor="#333333"
+                android:textSize="14sp" />
+
+            <ImageView
+                android:id="@+id/iv_voice"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center_vertical|right"
+                android:layout_marginRight="10dp"
+                android:contentDescription="语音搜索"
+                android:scaleType="fitCenter"
+                android:src="@drawable/mic_white_icon"
+                android:tint="#666666" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/tv_search"
@@ -33,22 +52,6 @@
             android:layout_marginLeft="12dp"
             android:layout_marginRight="8dp"
             android:text="搜索"
-            android:textColor="@android:color/white"
-            android:textSize="18sp" />
-
-        <ImageView
-            android:id="@+id/iv_voice"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:src="@drawable/mic_white_icon" />
-
-        <TextView
-            android:id="@+id/tvTalk"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="8dp"
-            android:layout_marginRight="8dp"
-            android:text="人机对话"
             android:textColor="@android:color/white"
             android:textSize="18sp" />
     </LinearLayout>

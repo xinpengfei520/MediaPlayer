@@ -42,7 +42,9 @@ public class Vitamio {
    */
   public static boolean isInitialized(Context ctx) {
     vitamioPackage = ctx.getPackageName();
-    vitamioLibraryPath = ContextUtils.getDataDir(ctx) + "lib/";
+    // API 21+ 的原生库由系统解压/映射到 nativeLibraryDir，
+    // 旧版 dataDir/lib 路径已不可用，这里改用系统提供的绝对路径。
+    vitamioLibraryPath = ctx.getApplicationInfo().nativeLibraryDir + "/";
     return true;
   }
 

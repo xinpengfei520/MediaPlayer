@@ -1,7 +1,6 @@
 package com.xpf.mediaplayer.activity
 
 import android.app.Activity
-import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -68,7 +67,6 @@ class SearchActivity : Activity(), View.OnClickListener {
      * 没有搜索到时的文本提示
      */
     private var tvNodata: TextView? = null
-    private var tvTalk: TextView? = null
 
     /**
      * 搜索结果适配器
@@ -91,12 +89,10 @@ class SearchActivity : Activity(), View.OnClickListener {
         listview = findViewById<View>(R.id.listview) as ListView
         progressbar = findViewById<View>(R.id.progressbar) as ProgressBar
         tvNodata = findViewById<View>(R.id.tv_nodata) as TextView
-        tvTalk = findViewById(R.id.tvTalk)
 
         //设置点击事件
         ivVoice!!.setOnClickListener(this)
         tvSearch!!.setOnClickListener(this)
-        tvTalk?.setOnClickListener(this)
     }
 
     override fun onClick(v: View) {
@@ -108,13 +104,6 @@ class SearchActivity : Activity(), View.OnClickListener {
                 gotoSearchData()
                 Toast.makeText(this, "搜索", Toast.LENGTH_LONG).show()
             }
-
-            R.id.tvTalk -> startActivity(
-                Intent(
-                    this@SearchActivity,
-                    ConversationActivity::class.java
-                )
-            )
         }
     }
 

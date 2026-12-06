@@ -58,7 +58,7 @@
         <activity
             android:name=".activity.MainActivity"
             android:configChanges="keyboardHidden|orientation|screenSize"
-            android:screenOrientation="fullSensor" />
+            android:screenOrientation="portrait" />
 
         <service android:name=".service.MusicPlayerService">
             <intent-filter>
@@ -80,7 +80,7 @@
 
         <activity
             android:name=".activity.WelcomeActivity"
-            android:screenOrientation="fullSensor">
+            android:screenOrientation="portrait">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -88,20 +88,18 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="activity.VitamioPlayerActivity"
-            android:screenOrientation="landscape"
+            android:name=".activity.VitamioPlayerActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:screenOrientation="portrait"
             android:theme="@style/noAnimation_Theme" />
         <activity
             android:name=".activity.SystemPlayerActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize"
             android:label="@string/player_name"
-            android:screenOrientation="landscape"
+            android:screenOrientation="portrait"
             android:theme="@style/noAnimation_Theme">
 
             <!-- android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" -->
-            <!--
-            横竖屏切换不会重新创建生命周期方法
-            android:configChanges="keyboardHidden|orientation|screenSize"
-            -->
 
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -353,24 +351,24 @@
         <activity
             android:name=".activity.AudioPlayerActivity"
             android:launchMode="singleTask"
-            android:screenOrientation="fullSensor" />
+            android:screenOrientation="portrait" />
         <activity
             android:name=".activity.SearchActivity"
-            android:screenOrientation="fullSensor" />
+            android:screenOrientation="portrait" />
         <activity
             android:name=".activity.AudioFxActivity"
             android:label="音乐跳动频谱"
-            android:screenOrientation="fullSensor" />
+            android:screenOrientation="portrait" />
         <activity
             android:name=".activity.ConversationActivity"
             android:label="人机对话页面"
-            android:screenOrientation="fullSensor" />
+            android:screenOrientation="portrait" />
         <activity
             android:name=".activity.PhotoViewActivity"
-            android:screenOrientation="fullSensor" />
+            android:screenOrientation="portrait" />
         <activity
             android:name=".activity.HistoryActivity"
-            android:screenOrientation="fullSensor" />
+            android:screenOrientation="portrait" />
     </application>
 
 </manifest>

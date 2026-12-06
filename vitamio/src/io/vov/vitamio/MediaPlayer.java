@@ -254,12 +254,13 @@ public class MediaPlayer {
 	  return load;
   }
   private static  boolean load_lib(String path, String name){
-	  if(path==""){
-		  System.load(name);
+	  // 现代 Android 的原生库放在 APK 内，使用 loadLibrary 由系统按 ABI 加载，
+	  // 用绝对路径 System.load 会因文件未解压而失败。
+	  String libName = name.startsWith("lib") ? name.substring(3) : name;
+	  if(libName.endsWith(".so")){
+		  libName = libName.substring(0, libName.length() - 3);
 	  }
-	  else{
-		  System.load(path + name);
-	  }
+	  System.loadLibrary(libName);
 	  return true;
   }
   public MediaPlayer(Context ctx, boolean preferHWDecoder) {
@@ -307,14 +308,14 @@ public class MediaPlayer {
   }
 
   static {
-	String LIB_ROOT;
+    String LIB_ROOT;
     if(VERSION.SDK_INT > 20) {
         LIB_ROOT = "";
     }
     else{
     	LIB_ROOT = Vitamio.getLibraryPath();
     }
-    
+
     try {
     load_lib(  LIB_ROOT ,  "libstlport_shared.so");
     load_lib(  LIB_ROOT ,  "libvplayer.so");
