@@ -17,6 +17,7 @@ import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.activity.AudioPlayerActivity
 import com.xpf.mediaplayer.bean.MediaItem
 import com.xpf.mediaplayer.utils.CacheUtils
+import com.xpf.mediaplayer.utils.HistoryManager
 import com.xpf.mediaplayer.utils.LogUtil
 import org.greenrobot.eventbus.EventBus
 import java.io.IOException
@@ -346,6 +347,7 @@ class MusicPlayerService : Service() {
         if (items != null && items.size > 0) {
             val item = items[position]
             mediaItem = item
+            HistoryManager.record(this, item)
 
             //释放MediaPlayer
             mediaPlayer?.let {

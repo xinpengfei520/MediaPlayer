@@ -32,6 +32,7 @@ import android.widget.TextView
 import android.widget.Toast
 import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.bean.MediaItem
+import com.xpf.mediaplayer.utils.HistoryManager
 import com.xpf.mediaplayer.utils.LogUtil
 import com.xpf.mediaplayer.utils.Utils
 import com.xpf.mediaplayer.view.VideoView
@@ -177,6 +178,7 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
         if (mediaItems != null && mediaItems!!.size > 0) {
             //有列表数据
             val mediaItem = mediaItems!![position]
+            HistoryManager.record(this, mediaItem)
             isNetUrl = utils!!.isNetUrl(mediaItem.data)
             tvName!!.text = mediaItem.name
             isNetUrl = utils!!.isNetUrl(mediaItem.data)
@@ -408,6 +410,7 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
             position--
             if (position >= 0) {
                 val mediaItem = mediaItems!![position]
+                HistoryManager.record(this, mediaItem)
                 tvName!!.text = mediaItem.name
                 isNetUrl = utils!!.isNetUrl(mediaItem.data)
                 videoview!!.setVideoPath(mediaItem.data)
@@ -429,6 +432,7 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
             position++
             if (position < mediaItems!!.size) {
                 val mediaItem = mediaItems!![position]
+                HistoryManager.record(this, mediaItem)
                 isNetUrl = utils!!.isNetUrl(mediaItem.data)
                 tvName!!.text = mediaItem.name
                 videoview!!.setVideoPath(mediaItem.data)

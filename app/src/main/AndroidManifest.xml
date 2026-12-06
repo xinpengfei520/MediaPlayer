@@ -57,7 +57,8 @@
         android:usesCleartextTraffic="true">
         <activity
             android:name=".activity.MainActivity"
-            android:configChanges="keyboardHidden|orientation|screenSize" />
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:screenOrientation="fullSensor" />
 
         <service android:name=".service.MusicPlayerService">
             <intent-filter>
@@ -77,7 +78,9 @@
             android:name="PGYER_APP_KEY"
             android:value="f658ab36bee81be823760e0eb46f3f93" />
 
-        <activity android:name=".activity.WelcomeActivity">
+        <activity
+            android:name=".activity.WelcomeActivity"
+            android:screenOrientation="fullSensor">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -349,15 +352,25 @@
         <activity android:name=".activity.TestB" />
         <activity
             android:name=".activity.AudioPlayerActivity"
-            android:launchMode="singleTask" />
-        <activity android:name=".activity.SearchActivity" />
+            android:launchMode="singleTask"
+            android:screenOrientation="fullSensor" />
+        <activity
+            android:name=".activity.SearchActivity"
+            android:screenOrientation="fullSensor" />
         <activity
             android:name=".activity.AudioFxActivity"
-            android:label="音乐跳动频谱" />
+            android:label="音乐跳动频谱"
+            android:screenOrientation="fullSensor" />
         <activity
             android:name=".activity.ConversationActivity"
-            android:label="人机对话页面" />
-        <activity android:name=".activity.PhotoViewActivity" />
+            android:label="人机对话页面"
+            android:screenOrientation="fullSensor" />
+        <activity
+            android:name=".activity.PhotoViewActivity"
+            android:screenOrientation="fullSensor" />
+        <activity
+            android:name=".activity.HistoryActivity"
+            android:screenOrientation="fullSensor" />
     </application>
 
 </manifest>

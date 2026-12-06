@@ -8,9 +8,9 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import android.widget.TextView
-import android.widget.Toast
 import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.activity.AudioFxActivity
+import com.xpf.mediaplayer.activity.HistoryActivity
 import com.xpf.mediaplayer.activity.SearchActivity
 
 /**
@@ -49,7 +49,7 @@ class TitleBar @JvmOverloads constructor(
                 context.startActivity(intent)
             }
             R.id.rl_game -> context.startActivity(Intent(context, AudioFxActivity::class.java))
-            R.id.iv_history -> Toast.makeText(context, "历史", Toast.LENGTH_SHORT).show()
+            R.id.iv_history -> context.startActivity(Intent(context, HistoryActivity::class.java))
         }
     }
 }
