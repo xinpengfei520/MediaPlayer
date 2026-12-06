@@ -1,6 +1,5 @@
 package com.xpf.mediaplayer.activity
 
-import android.app.AlertDialog
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -32,6 +31,7 @@ import com.xpf.mediaplayer.fragment.NetAudioFragment
 import com.xpf.mediaplayer.fragment.NetVideoFragment
 import com.xpf.mediaplayer.fragment.VideoFragment
 import com.xpf.mediaplayer.service.MusicPlayerService
+import com.xpf.mediaplayer.widget.AppPopup
 import com.xsir.pgyerappupdate.library.PgyerApi
 
 /**
@@ -235,20 +235,21 @@ class MainActivity : FragmentActivity() {
         if (prefs.getBoolean("privacy_agreed", false)) {
             return
         }
-        AlertDialog.Builder(this)
-            .setTitle("隐私政策")
-            .setMessage(
-                "欢迎使用 321影音。\n\n" +
-                        "应用仅在本机读取音视频媒体信息用于展示播放列表，不会上传本地媒体文件；" +
-                        "播放历史、背景设置和续播进度均保存在本机。\n\n" +
-                        "在线播放、语音识别、崩溃统计等功能会访问网络。继续使用即表示您同意上述说明。"
-            )
-            .setCancelable(false)
-            .setPositiveButton("同意并继续") { _, _ ->
+        AppPopup.confirm(
+            this,
+            "隐私政策",
+            "欢迎使用 321影音。\n\n" +
+                    "应用仅在本机读取音视频媒体信息用于展示播放列表，不会上传本地媒体文件；" +
+                    "播放历史、背景设置和续播进度均保存在本机。\n\n" +
+                    "在线播放、语音识别、崩溃统计等功能会访问网络。继续使用即表示您同意上述说明。",
+            positive = "同意并继续",
+            negative = "退出",
+            cancelable = false,
+            onPositive = {
                 prefs.edit().putBoolean("privacy_agreed", true).apply()
-            }
-            .setNegativeButton("退出") { _, _ -> finish() }
-            .show()
+            },
+            onNegative = { finish() }
+        )
     }
 
     // ==================== 底部迷你播放器 ====================

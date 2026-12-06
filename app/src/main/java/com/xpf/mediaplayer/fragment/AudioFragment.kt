@@ -1,11 +1,7 @@
 package com.xpf.mediaplayer.fragment
 
-import android.Manifest
 import android.annotation.SuppressLint
-import android.app.AlertDialog
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Handler
 import android.os.Message
 import android.provider.MediaStore
@@ -16,12 +12,15 @@ import android.widget.AdapterView.OnItemClickListener
 import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
+import com.hjq.permissions.XXPermissions
+import com.hjq.permissions.permission.PermissionLists
 import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.activity.AudioPlayerActivity
 import com.xpf.mediaplayer.adapter.VideoAndAudioAdapter
 import com.xpf.mediaplayer.bean.MediaItem
 import com.xpf.mediaplayer.utils.FavoritesManager
 import com.xpf.mediaplayer.utils.Utils
+import com.xpf.mediaplayer.widget.AppPopup
 
 /**
  * Created by Vance on 2016/9/28.
@@ -31,10 +30,13 @@ class AudioFragment : BaseFragment() {
     private var listView: ListView? = null
     private var tv_nomedia: TextView? = null
     private var tvSort: TextView? = null
+    private var tvFilter: TextView? = null
+    private var allItems: ArrayList<MediaItem>? = null
     private var mediaItems: ArrayList<MediaItem>? = null
     private var adapter: VideoAndAudioAdapter? = null
     private val utils = Utils()
     private var sortOrder = "${MediaStore.Audio.Media.DISPLAY_NAME} ASC"
+    private var selectedArtist: String? = null
 
     @SuppressLint("HandlerLeak")
     private val handler: Handler = object : Handler() {
@@ -70,30 +72,66 @@ class AudioFragment : BaseFragment() {
         }
         tvSort = view.findViewById(R.id.tv_sort)
         tvSort?.setOnClickListener { showSortDialog() }
+        tvFilter = view.findViewById(R.id.tv_filter)
+        tvFilter?.setOnClickListener { showFilterDialog() }
         return view
+    }
+
+    private fun applyFilter() {
+        val all = allItems ?: return
+        mediaItems = if (selectedArtist == null) {
+            ArrayList(all)
+        } else {
+            ArrayList(all.filter { normalizeArtist(it.artist) == selectedArtist })
+        }
+    }
+
+    private fun normalizeArtist(artist: String?): String {
+        return if (artist.isNullOrEmpty() || artist == "<unknown>") UNKNOWN_ARTIST else artist
+    }
+
+    private fun showFilterDialog() {
+        val all = allItems
+        if (all.isNullOrEmpty()) {
+            Toast.makeText(context, "暂无可分类的音乐", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val artists = all.map { normalizeArtist(it.artist) }.distinct().sorted()
+        val options = arrayListOf("全部")
+        options.addAll(artists.map { if (it == UNKNOWN_ARTIST) "未知艺术家" else it })
+        val checked = if (selectedArtist == null) 0 else artists.indexOf(selectedArtist) + 1
+        AppPopup.menu(context!!, "按艺术家分类", options, checked) { which ->
+            selectedArtist = if (which == 0) null else artists[which - 1]
+            tvFilter?.text = "分类：${options[which]}"
+            applyFilter()
+            //适配器持有列表引用，过滤后需要重建
+            adapter = VideoAndAudioAdapter(context!!, mediaItems ?: ArrayList(), false)
+            listView?.adapter = adapter
+            tv_nomedia?.visibility =
+                if (mediaItems.isNullOrEmpty()) View.VISIBLE else View.GONE
+        }
     }
 
     private fun showSortDialog() {
         val options = arrayOf("名称 A-Z", "时长 长-短", "大小 大-小")
-        AlertDialog.Builder(context)
-            .setTitle("排序方式")
-            .setItems(options) { _, which ->
-                sortOrder = when (which) {
-                    0 -> "${MediaStore.Audio.Media.DISPLAY_NAME} ASC"
-                    1 -> "${MediaStore.Audio.Media.DURATION} DESC"
-                    else -> "${MediaStore.Audio.Media.SIZE} DESC"
-                }
-                tvSort?.text = "排序：${options[which].substringBefore(' ')}"
-                data
+        AppPopup.menu(context!!, "排序方式", options.toList()) { which ->
+            sortOrder = when (which) {
+                0 -> "${MediaStore.Audio.Media.DISPLAY_NAME} ASC"
+                1 -> "${MediaStore.Audio.Media.DURATION} DESC"
+                else -> "${MediaStore.Audio.Media.SIZE} DESC"
             }
-            .show()
+            tvSort?.text = "排序：${options[which].substringBefore(' ')}"
+            data
+        }
     }
 
     private fun showFavoriteDialog(item: MediaItem) {
-        AlertDialog.Builder(context)
-            .setTitle("收藏")
-            .setMessage("将「${item.name}」加入收藏？")
-            .setPositiveButton("收藏") { _, _ ->
+        AppPopup.confirm(
+            context!!,
+            "收藏",
+            "将「${item.name}」加入收藏？",
+            positive = "收藏",
+            onPositive = {
                 val added = FavoritesManager.add(context!!, item)
                 Toast.makeText(
                     context,
@@ -101,8 +139,7 @@ class AudioFragment : BaseFragment() {
                     Toast.LENGTH_SHORT
                 ).show()
             }
-            .setNegativeButton("取消", null)
-            .show()
+        )
     }
 
     internal inner class MyOnItemClickListener : OnItemClickListener {
@@ -137,27 +174,15 @@ class AudioFragment : BaseFragment() {
     }
 
     fun requestPermission() {
-        val perms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            arrayOf(Manifest.permission.READ_MEDIA_AUDIO)
-        } else {
-            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
-        }
-        requestPermissions(perms, REQUEST_STORAGE)
-    }
-
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQUEST_STORAGE) {
-            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                data
-            } else {
-                Toast.makeText(context, "需要读取音乐的权限", Toast.LENGTH_SHORT).show()
+        XXPermissions.with(this)
+            .permission(PermissionLists.getReadMediaAudioPermission())
+            .request { _, deniedList ->
+                if (deniedList.isEmpty()) {
+                    data
+                } else {
+                    Toast.makeText(context, "需要读取音乐的权限", Toast.LENGTH_SHORT).show()
+                }
             }
-        }
     }
 
     private val data: Unit
@@ -165,7 +190,7 @@ class AudioFragment : BaseFragment() {
             object : Thread() {
                 override fun run() {
                     super.run()
-                    mediaItems = ArrayList()
+                    val loaded = ArrayList<MediaItem>()
                     val resolver = context?.contentResolver
                     val uri = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
                     val objs = arrayOf(
@@ -177,30 +202,29 @@ class AudioFragment : BaseFragment() {
                         MediaStore.Audio.Media.ALBUM_ID //专辑封面
                     )
 
-                    val cursor = resolver?.query(uri, objs, null, null, sortOrder)
-                    if (cursor != null) {
-                        //循环
-                        while (cursor.moveToNext()) {
-                            //创建了一个视频信息类
-                            val mediaItem = MediaItem()
-                            //添加到集合中
-                            mediaItems!!.add(mediaItem)
+                    try {
+                        val cursor = resolver?.query(uri, objs, null, null, sortOrder)
+                        if (cursor != null) {
+                            //循环
+                            while (cursor.moveToNext()) {
+                                val mediaItem = MediaItem()
+                                mediaItem.name = cursor.getString(0)
+                                mediaItem.duration = cursor.getLong(1)
+                                mediaItem.size = cursor.getLong(2)
+                                mediaItem.artist = cursor.getString(3)
+                                mediaItem.data = cursor.getString(4)
+                                mediaItem.albumId = cursor.getLong(5)
+                                loaded.add(mediaItem)
+                            }
 
-                            val name = cursor.getString(0)
-                            mediaItem.name = name
-                            val duration = cursor.getLong(1)
-                            mediaItem.duration = duration
-                            val size = cursor.getLong(2)
-                            mediaItem.size = size
-                            val artist = cursor.getString(3)
-                            mediaItem.artist = artist
-                            val data = cursor.getString(4)
-                            mediaItem.data = data
-                            mediaItem.albumId = cursor.getLong(5)
+                            cursor.close() //关闭
                         }
-
-                        cursor.close() //关闭
+                    } catch (e: Exception) {
+                        e.printStackTrace()
                     }
+
+                    allItems = loaded
+                    applyFilter()
 
                     //发消息
                     handler.sendEmptyMessage(0)
@@ -210,6 +234,6 @@ class AudioFragment : BaseFragment() {
 
     companion object {
         private const val TAG = "AudioFragment"
-        private const val REQUEST_STORAGE = 0x224
+        private const val UNKNOWN_ARTIST = "__unknown__"
     }
 }

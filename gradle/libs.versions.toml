@@ -1,0 +1,9 @@
+[versions]
+xwidget = "5.7.0"
+basepopup = "3.2.1"
+xxpermissions = "28.3"
+
+[libraries]
+xwidget = { group = "com.gitee.pichs", name = "xwidget", version.ref = "xwidget" }
+basepopup = { group = "io.github.razerdp", name = "BasePopup", version.ref = "basepopup" }
+xxpermissions = { group = "com.github.getActivity", name = "XXPermissions", version.ref = "xxpermissions" }

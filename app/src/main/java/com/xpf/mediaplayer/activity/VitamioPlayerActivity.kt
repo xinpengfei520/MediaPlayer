@@ -2,7 +2,6 @@ package com.xpf.mediaplayer.activity
 
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -36,6 +35,7 @@ import com.xpf.mediaplayer.utils.HistoryManager
 import com.xpf.mediaplayer.utils.LogUtil
 import com.xpf.mediaplayer.utils.Utils
 import com.xpf.mediaplayer.view.VitamioVideoView
+import com.xpf.mediaplayer.widget.AppPopup
 import io.vov.vitamio.MediaPlayer
 import io.vov.vitamio.Vitamio
 import java.text.SimpleDateFormat
@@ -210,13 +210,12 @@ class VitamioPlayerActivity : Activity(), View.OnClickListener {
 
 
     private fun showSwichPlayerDialog() {
-        val builder = AlertDialog.Builder(this)
-        builder.setTitle("提示")
-        builder.setMessage("当前使用万能播放器播放视频，如果播放效果达不到您的要求，请切换到系统播放器播放试试")
-        builder.setNegativeButton("取消", null)
-        builder.setPositiveButton("确定") { _, _ -> startSystemPlayer() }
-
-        builder.show()
+        AppPopup.confirm(
+            this,
+            "提示",
+            "当前使用万能播放器播放视频，如果播放效果达不到您的要求，请切换到系统播放器播放试试",
+            onPositive = { startSystemPlayer() }
+        )
     }
 
     private fun startSystemPlayer() {
@@ -768,14 +767,14 @@ class VitamioPlayerActivity : Activity(), View.OnClickListener {
     }
 
     private fun showErrorDialog() {
-        val builder = AlertDialog.Builder(this)
-        builder.setTitle("提示")
-        builder.setMessage("播放当前视频失败，请检查网络或者视频文件是否有损坏")
-        builder.setNegativeButton("确定") { _, _ ->
-            finish() //退出播放器
-        }
-
-        builder.show()
+        AppPopup.confirm(
+            this,
+            "提示",
+            "播放当前视频失败，请检查网络或者视频文件是否有损坏",
+            positive = "确定",
+            negative = null,
+            onPositive = { finish() }
+        )
     }
 
     internal inner class MyOnPreparedListener : MediaPlayer.OnPreparedListener {

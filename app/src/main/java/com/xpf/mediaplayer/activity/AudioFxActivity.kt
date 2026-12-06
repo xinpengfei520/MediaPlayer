@@ -1,6 +1,5 @@
 package com.xpf.mediaplayer.activity
 
-import android.Manifest
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.audiofx.Visualizer
@@ -10,6 +9,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import com.hjq.permissions.XXPermissions
+import com.hjq.permissions.permission.PermissionLists
 import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.utils.LogUtil
 import com.xpf.mediaplayer.view.BaseVisualizerView
@@ -40,11 +40,10 @@ class AudioFxActivity : AppCompatActivity() {
             mToolbar!!.setNavigationOnClickListener { finish() }
         }
 
-        // MODIFY_AUDIO_SETTINGS 是普通权限，安装时即授予，不能交给 XXPermissions 申请。
-        val perms = arrayOf(Manifest.permission.RECORD_AUDIO)
-        XXPermissions.with(this).permission(perms)
-            .request { _: List<String?>?, all: Boolean ->
-                if (all) {
+        XXPermissions.with(this)
+            .permission(PermissionLists.getRecordAudioPermission())
+            .request { _, deniedList ->
+                if (deniedList.isEmpty()) {
                     initMediaPlayer()
                 } else {
                     Toast.makeText(this@AudioFxActivity, "您拒绝了权限！", Toast.LENGTH_SHORT).show()

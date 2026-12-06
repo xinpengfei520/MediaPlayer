@@ -109,4 +109,24 @@ interface IMusicPlayerService {
         String getAudioPath();
 
         int getAudioSessionId();
+
+       /**
+        * 播放队列：名称
+        */
+       String[] getQueueNames();
+
+       /**
+        * 播放队列：艺术家
+        */
+       String[] getQueueArtists();
+
+       /**
+        * 播放队列：时长（毫秒）
+        */
+       long[] getQueueDurations();
+
+       /**
+        * 当前播放位置
+        */
+       int getQueuePosition();
 }

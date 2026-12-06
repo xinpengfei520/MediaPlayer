@@ -139,6 +139,26 @@ class MusicPlayerService : Service() {
         override fun getAudioSessionId(): Int {
             return this@MusicPlayerService.getAudioSessionId()
         }
+
+        @Throws(RemoteException::class)
+        override fun getQueueNames(): Array<String> {
+            return mediaItems?.map { it.name ?: "" }?.toTypedArray() ?: emptyArray()
+        }
+
+        @Throws(RemoteException::class)
+        override fun getQueueArtists(): Array<String> {
+            return mediaItems?.map { it.artist ?: "" }?.toTypedArray() ?: emptyArray()
+        }
+
+        @Throws(RemoteException::class)
+        override fun getQueueDurations(): LongArray {
+            return mediaItems?.map { it.duration }?.toLongArray() ?: LongArray(0)
+        }
+
+        @Throws(RemoteException::class)
+        override fun getQueuePosition(): Int {
+            return position
+        }
     }
 
     private var mediaItems: ArrayList<MediaItem>? = null

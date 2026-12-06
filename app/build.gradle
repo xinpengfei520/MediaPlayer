@@ -128,7 +128,9 @@ dependencies {
     implementation 'com.xsir:PgyerAndroidAppUpdate:0.9'
     implementation 'io.reactivex.rxjava2:rxjava:2.2.8'
     implementation 'com.github.chrisbanes:PhotoView:2.3.0'
-    implementation 'com.hjq:xxpermissions:10.5'
+    implementation libs.xwidget
+    implementation libs.basepopup
+    implementation libs.xxpermissions
     debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.12'
     implementation project(':vitamio')
 }

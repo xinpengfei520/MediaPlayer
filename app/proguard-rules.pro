@@ -195,3 +195,5 @@
 -dontwarn com.iflytek.sunflower**
 
 #--------------------------------- 第三方库 end ------------------------------------
+# xwidget 引用了 Material 的 AppBarLayout，但项目未使用 Material 组件
+-dontwarn com.google.android.material.**

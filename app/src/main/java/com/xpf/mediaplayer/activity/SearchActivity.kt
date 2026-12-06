@@ -1,10 +1,7 @@
 package com.xpf.mediaplayer.activity
 
-import android.Manifest
 import android.app.Activity
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.util.Log
@@ -23,6 +20,8 @@ import com.iflytek.cloud.SpeechConstant
 import com.iflytek.cloud.SpeechError
 import com.iflytek.cloud.ui.RecognizerDialog
 import com.iflytek.cloud.ui.RecognizerDialogListener
+import com.hjq.permissions.XXPermissions
+import com.hjq.permissions.permission.PermissionLists
 import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.adapter.HistoryAdapter
 import com.xpf.mediaplayer.bean.MediaItem
@@ -43,7 +42,6 @@ class SearchActivity : Activity(), View.OnClickListener {
 
     private var results: ArrayList<MediaItem> = ArrayList()
     private var adapter: HistoryAdapter? = null
-    private var lastKeyword = ""
 
     private val mIatResults: HashMap<String?, String> = LinkedHashMap()
 
@@ -87,47 +85,16 @@ class SearchActivity : Activity(), View.OnClickListener {
             Toast.makeText(this, "请输入搜索关键词", Toast.LENGTH_SHORT).show()
             return
         }
-        lastKeyword = keyword
-        if (!ensurePermission()) {
-            return
-        }
-        searchLocal(keyword)
-    }
-
-    private fun ensurePermission(): Boolean {
-        val perms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            arrayOf(Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_AUDIO)
-        } else {
-            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
-        }
-        val missing = perms.filter {
-            checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
-        }
-        if (missing.isNotEmpty()) {
-            requestPermissions(missing.toTypedArray(), REQUEST_STORAGE)
-            return false
-        }
-        return true
-    }
-
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQUEST_STORAGE) {
-            if (grantResults.isNotEmpty() && grantResults.all {
-                    it == PackageManager.PERMISSION_GRANTED
+        XXPermissions.with(this)
+            .permission(PermissionLists.getReadMediaVideoPermission())
+            .permission(PermissionLists.getReadMediaAudioPermission())
+            .request { _, deniedList ->
+                if (deniedList.isEmpty()) {
+                    searchLocal(keyword)
+                } else {
+                    Toast.makeText(this, "需要读取本地媒体的权限", Toast.LENGTH_SHORT).show()
                 }
-            ) {
-                if (lastKeyword.isNotEmpty()) {
-                    searchLocal(lastKeyword)
-                }
-            } else {
-                Toast.makeText(this, "需要读取本地媒体的权限", Toast.LENGTH_SHORT).show()
             }
-        }
     }
 
     private fun searchLocal(keyword: String) {
@@ -269,6 +236,5 @@ class SearchActivity : Activity(), View.OnClickListener {
 
     companion object {
         private const val TAG = "SearchActivity"
-        private const val REQUEST_STORAGE = 0x225
     }
 }

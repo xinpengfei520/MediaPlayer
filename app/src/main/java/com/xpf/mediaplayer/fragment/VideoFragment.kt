@@ -1,12 +1,8 @@
 package com.xpf.mediaplayer.fragment
 
-import android.Manifest
 import android.annotation.SuppressLint
-import android.app.AlertDialog
 import android.content.ContentUris
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Message
@@ -23,11 +19,14 @@ import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
 import com.bumptech.glide.Glide
+import com.hjq.permissions.XXPermissions
+import com.hjq.permissions.permission.PermissionLists
 import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.activity.SystemPlayerActivity
 import com.xpf.mediaplayer.bean.MediaItem
 import com.xpf.mediaplayer.utils.FavoritesManager
 import com.xpf.mediaplayer.utils.Utils
+import com.xpf.mediaplayer.widget.AppPopup
 
 /**
  * Created by Vance on 2016/9/28.
@@ -37,9 +36,12 @@ class VideoFragment : BaseFragment() {
     private var listView: ListView? = null
     private var tv_info: TextView? = null //资源没找到提示
     private var tvSort: TextView? = null
+    private var tvFilter: TextView? = null
+    private var allItems: ArrayList<MediaItem>? = null
     private var mediaItems: ArrayList<MediaItem>? = null
     private var adapter: MyAdapter? = null
     private var sortOrder = "${MediaStore.Video.Media.DISPLAY_NAME} ASC"
+    private var selectedBucket: String? = null
 
     /**
      * 获取一个工具类对象:用于转换系统时间
@@ -63,6 +65,8 @@ class VideoFragment : BaseFragment() {
         }
         tvSort = view.findViewById(R.id.tv_sort)
         tvSort?.setOnClickListener { showSortDialog() }
+        tvFilter = view.findViewById(R.id.tv_filter)
+        tvFilter?.setOnClickListener { showFilterDialog() }
         return view
     }
 
@@ -73,27 +77,15 @@ class VideoFragment : BaseFragment() {
     }
 
     fun requestPermission() {
-        val perms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            arrayOf(Manifest.permission.READ_MEDIA_VIDEO)
-        } else {
-            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
-        }
-        requestPermissions(perms, REQUEST_STORAGE)
-    }
-
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQUEST_STORAGE) {
-            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                data
-            } else {
-                Toast.makeText(context, "需要读取视频的权限", Toast.LENGTH_SHORT).show()
+        XXPermissions.with(this)
+            .permission(PermissionLists.getReadMediaVideoPermission())
+            .request { _, deniedList ->
+                if (deniedList.isEmpty()) {
+                    data
+                } else {
+                    Toast.makeText(context, "需要读取视频的权限", Toast.LENGTH_SHORT).show()
+                }
             }
-        }
     }
 
     private val data: Unit
@@ -101,7 +93,7 @@ class VideoFragment : BaseFragment() {
             object : Thread() {
                 override fun run() {
                     super.run()
-                    mediaItems = ArrayList()
+                    val loaded = ArrayList<MediaItem>()
                     val resolver = context!!.contentResolver
                     val uri = MediaStore.Video.Media.EXTERNAL_CONTENT_URI
                     val objs = arrayOf(
@@ -109,7 +101,8 @@ class VideoFragment : BaseFragment() {
                         MediaStore.Video.Media.DISPLAY_NAME,  //在sdcard时候的名称
                         MediaStore.Video.Media.DURATION,  //视频的时长，毫秒
                         MediaStore.Video.Media.SIZE,  //文件大小，单位字节
-                        MediaStore.Video.Media.DATA //在sdcard上路径
+                        MediaStore.Video.Media.DATA, //在sdcard上路径
+                        MediaStore.Video.Media.BUCKET_DISPLAY_NAME //所在文件夹
                     )
 
                     try {
@@ -119,15 +112,13 @@ class VideoFragment : BaseFragment() {
                             while (cursor.moveToNext()) {
                                 //创建一个视频信息类
                                 val mediaItem = MediaItem()
-
-                                //添加到集合中
-                                mediaItems!!.add(mediaItem)
-
                                 mediaItem.id = cursor.getLong(0)
                                 mediaItem.name = cursor.getString(1)
                                 mediaItem.duration = cursor.getLong(2)
                                 mediaItem.size = cursor.getLong(3)
                                 mediaItem.data = cursor.getString(4)
+                                mediaItem.bucket = cursor.getString(5)
+                                loaded.add(mediaItem)
                             }
 
                             cursor.close()
@@ -136,6 +127,8 @@ class VideoFragment : BaseFragment() {
                         e.printStackTrace()
                     }
 
+                    allItems = loaded
+                    applyFilter()
                     handler.sendEmptyMessage(0)
                 }
             }.start()
@@ -223,27 +216,60 @@ class VideoFragment : BaseFragment() {
         var tv_size: TextView? = null
     }
 
+    private fun applyFilter() {
+        val all = allItems ?: return
+        mediaItems = if (selectedBucket == null) {
+            ArrayList(all)
+        } else {
+            ArrayList(all.filter { it.bucket == selectedBucket })
+        }
+    }
+
+    private fun showFilterDialog() {
+        val all = allItems
+        if (all.isNullOrEmpty()) {
+            Toast.makeText(context, "暂无可分类的视频", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val buckets = all.mapNotNull { it.bucket }.distinct().sorted()
+        val options = arrayListOf("全部")
+        options.addAll(buckets)
+        val checked = if (selectedBucket == null) 0 else buckets.indexOf(selectedBucket) + 1
+        AppPopup.menu(context!!, "按文件夹分类", options, checked) { which ->
+            selectedBucket = if (which == 0) null else buckets[which - 1]
+            tvFilter?.text = "分类：${options[which]}"
+            applyFilter()
+            if (adapter == null) {
+                adapter = MyAdapter()
+                listView?.adapter = adapter
+            } else {
+                adapter?.notifyDataSetChanged()
+            }
+            tv_info?.visibility =
+                if (mediaItems.isNullOrEmpty()) View.VISIBLE else View.GONE
+        }
+    }
+
     private fun showSortDialog() {
         val options = arrayOf("名称 A-Z", "时长 长-短", "大小 大-小")
-        AlertDialog.Builder(context)
-            .setTitle("排序方式")
-            .setItems(options) { _, which ->
-                sortOrder = when (which) {
-                    0 -> "${MediaStore.Video.Media.DISPLAY_NAME} ASC"
-                    1 -> "${MediaStore.Video.Media.DURATION} DESC"
-                    else -> "${MediaStore.Video.Media.SIZE} DESC"
-                }
-                tvSort?.text = "排序：${options[which].substringBefore(' ')}"
-                data
+        AppPopup.menu(context!!, "排序方式", options.toList()) { which ->
+            sortOrder = when (which) {
+                0 -> "${MediaStore.Video.Media.DISPLAY_NAME} ASC"
+                1 -> "${MediaStore.Video.Media.DURATION} DESC"
+                else -> "${MediaStore.Video.Media.SIZE} DESC"
             }
-            .show()
+            tvSort?.text = "排序：${options[which].substringBefore(' ')}"
+            data
+        }
     }
 
     private fun showFavoriteDialog(item: MediaItem) {
-        AlertDialog.Builder(context)
-            .setTitle("收藏")
-            .setMessage("将「${item.name}」加入收藏？")
-            .setPositiveButton("收藏") { _, _ ->
+        AppPopup.confirm(
+            context!!,
+            "收藏",
+            "将「${item.name}」加入收藏？",
+            positive = "收藏",
+            onPositive = {
                 val added = FavoritesManager.add(context!!, item)
                 Toast.makeText(
                     context,
@@ -251,8 +277,7 @@ class VideoFragment : BaseFragment() {
                     Toast.LENGTH_SHORT
                 ).show()
             }
-            .setNegativeButton("取消", null)
-            .show()
+        )
     }
 
     private inner class MyOnItemClickListener : OnItemClickListener {
@@ -284,6 +309,5 @@ class VideoFragment : BaseFragment() {
 
     companion object {
         private const val TAG = "VideoFragment"
-        private const val REQUEST_STORAGE = 0x221
     }
 }

@@ -1,11 +1,9 @@
 package com.xpf.mediaplayer.activity
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.app.PictureInPictureParams
 import android.content.BroadcastReceiver
 import android.content.Context
-import android.content.DialogInterface
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ActivityInfo
@@ -45,6 +43,7 @@ import com.xpf.mediaplayer.utils.SubtitleCue
 import com.xpf.mediaplayer.utils.Utils
 import com.xpf.mediaplayer.utils.VideoResumeManager
 import com.xpf.mediaplayer.view.VideoView
+import com.xpf.mediaplayer.widget.AppPopup
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -399,12 +398,12 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
      * 显示切换播放器对话框
      */
     private fun showSwitchPlayerDialog() {
-        AlertDialog.Builder(this)
-            .setTitle("提示")
-            .setMessage("当前使用系统播放器播放视频，如果只有声音没有画面，请切换到万能播放器播放")
-            .setNegativeButton("取消", null)
-            .setPositiveButton("确定") { dialog: DialogInterface?, which: Int -> startVitamioPlayer() }
-            .show()
+        AppPopup.confirm(
+            this,
+            "提示",
+            "当前使用系统播放器播放视频，如果只有声音没有画面，请切换到万能播放器播放",
+            onPositive = { startVitamioPlayer() }
+        )
     }
 
     /**
@@ -849,12 +848,9 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
         if (supportsPip) {
             actions.add("进入画中画" to { enterPip() })
         }
-        AlertDialog.Builder(this)
-            .setTitle("更多")
-            .setItems(actions.map { it.first }.toTypedArray()) { _, which ->
-                actions[which].second()
-            }
-            .show()
+        AppPopup.menu(this, "更多", actions.map { it.first }) { which ->
+            actions[which].second()
+        }
     }
 
     private fun loadSubtitle(path: String?) {
@@ -919,32 +915,25 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
         val speeds = floatArrayOf(0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f)
         val labels = arrayOf("0.5x", "0.75x", "1.0x", "1.25x", "1.5x", "2.0x")
         val initial = speeds.indexOfFirst { it == playbackSpeed }.let { if (it >= 0) it else 2 }
-        AlertDialog.Builder(this)
-            .setTitle("播放倍速")
-            .setSingleChoiceItems(labels, initial) { dialog, which ->
-                playbackSpeed = speeds[which]
-                if (videoview!!.isPlaying) {
-                    videoview!!.setPlaybackSpeed(playbackSpeed)
-                }
-                dialog.dismiss()
+        AppPopup.menu(this, "播放倍速", labels.toList(), initial) { which ->
+            playbackSpeed = speeds[which]
+            if (videoview!!.isPlaying) {
+                videoview!!.setPlaybackSpeed(playbackSpeed)
             }
-            .show()
+        }
     }
 
     private fun showSleepTimerDialog() {
         val options = arrayOf("关闭定时", "15 分钟", "30 分钟", "60 分钟")
-        AlertDialog.Builder(this)
-            .setTitle("定时关闭")
-            .setItems(options) { _, which ->
-                val minutes = when (which) {
-                    1 -> 15
-                    2 -> 30
-                    3 -> 60
-                    else -> 0
-                }
-                setSleepTimer(minutes)
+        AppPopup.menu(this, "定时关闭", options.toList()) { which ->
+            val minutes = when (which) {
+                1 -> 15
+                2 -> 30
+                3 -> 60
+                else -> 0
             }
-            .show()
+            setSleepTimer(minutes)
+        }
     }
 
     private fun setSleepTimer(minutes: Int) {

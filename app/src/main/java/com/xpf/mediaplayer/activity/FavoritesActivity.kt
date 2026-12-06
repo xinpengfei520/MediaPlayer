@@ -1,6 +1,5 @@
 package com.xpf.mediaplayer.activity
 
-import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -13,6 +12,7 @@ import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.adapter.HistoryAdapter
 import com.xpf.mediaplayer.bean.MediaItem
 import com.xpf.mediaplayer.utils.FavoritesManager
+import com.xpf.mediaplayer.widget.AppPopup
 
 /**
  * 我的收藏页面。
@@ -78,14 +78,15 @@ class FavoritesActivity : AppCompatActivity() {
         val items = favorites ?: return
         if (position < 0 || position >= items.size) return
         val item = items[position]
-        AlertDialog.Builder(this)
-            .setTitle("取消收藏")
-            .setMessage("确定将「${item.name}」移出收藏吗？")
-            .setPositiveButton("移出") { _, _ ->
+        AppPopup.confirm(
+            this,
+            "取消收藏",
+            "确定将「${item.name}」移出收藏吗？",
+            positive = "移出",
+            onPositive = {
                 FavoritesManager.remove(this, item.data ?: item.name)
                 loadFavorites()
             }
-            .setNegativeButton("取消", null)
-            .show()
+        )
     }
 }

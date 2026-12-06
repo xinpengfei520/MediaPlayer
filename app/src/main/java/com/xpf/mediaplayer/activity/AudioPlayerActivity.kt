@@ -1,6 +1,5 @@
 package com.xpf.mediaplayer.activity
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.BroadcastReceiver
@@ -9,11 +8,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.ServiceConnection
-import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.drawable.AnimationDrawable
 import android.media.audiofx.Visualizer
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
@@ -23,6 +20,7 @@ import android.os.RemoteException
 import android.util.Log
 import android.view.View
 import android.widget.Button
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.SeekBar
 import android.widget.SeekBar.OnSeekBarChangeListener
@@ -32,6 +30,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import com.hjq.permissions.XXPermissions
+import com.hjq.permissions.permission.PermissionLists
 import com.xpf.mediaplayer.IMusicPlayerService
 import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.bean.MediaItem
@@ -42,6 +42,7 @@ import com.xpf.mediaplayer.utils.PlayerBackgroundManager
 import com.xpf.mediaplayer.utils.Utils
 import com.xpf.mediaplayer.view.BaseVisualizerView
 import com.xpf.mediaplayer.view.ShowLyricView
+import com.xpf.mediaplayer.widget.AppPopup
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -61,6 +62,7 @@ class AudioPlayerActivity : Activity(), View.OnClickListener {
     private var btnAudioStartPause: Button? = null
     private var btnAudioNext: Button? = null
     private var btnAudioSwitchLyricCover: Button? = null
+    private var btnAudioQueue: ImageButton? = null
 
     /**
      * 显示歌词视图的对象
@@ -133,15 +135,9 @@ class AudioPlayerActivity : Activity(), View.OnClickListener {
     }
 
     private fun requestNotificationPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            requestPermissions(
-                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                REQUEST_NOTIFICATION
-            )
-        }
+        XXPermissions.with(this)
+            .permission(PermissionLists.getPostNotificationsPermission())
+            .request { _, _ -> }
     }
 
     private fun initData() {
@@ -270,6 +266,8 @@ class AudioPlayerActivity : Activity(), View.OnClickListener {
         btnAudioStartPause = findViewById<View>(R.id.btn_audio_start_pause) as Button
         btnAudioNext = findViewById<View>(R.id.btn_audio_next) as Button
         btnAudioSwitchLyricCover = findViewById<View>(R.id.btn_audio_swich_lyric_cover) as Button
+        btnAudioQueue = findViewById(R.id.btn_audio_queue)
+        btnAudioQueue?.setOnClickListener { showQueueDialog() }
         baseVisualizerView = findViewById<View>(R.id.baseVisualizerView) as BaseVisualizerView
         show_lyric_view = findViewById<View>(R.id.show_lyric_view) as ShowLyricView
         iv_icon = findViewById<View>(R.id.iv_icon) as ImageView
@@ -350,6 +348,35 @@ class AudioPlayerActivity : Activity(), View.OnClickListener {
             }
         } else if (v === btnAudioSwitchLyricCover) { //显示歌词
             startAndBindService()
+        }
+    }
+
+    private fun showQueueDialog() {
+        val s = service ?: return
+        try {
+            val names = s.queueNames
+            if (names.isEmpty()) {
+                Toast.makeText(this, "播放队列为空", Toast.LENGTH_SHORT).show()
+                return
+            }
+            val artists = s.queueArtists
+            val durations = s.queueDurations
+            val labels = names.indices.map { i ->
+                val artist = artists.getOrNull(i).orEmpty()
+                val time = utils?.stringForTime(
+                    (durations.getOrNull(i) ?: 0L).toInt()
+                ) ?: ""
+                if (artist.isEmpty() || artist == "<unknown>") {
+                    "${names[i]}  ·  $time"
+                } else {
+                    "${names[i]} - $artist  ·  $time"
+                }
+            }.toTypedArray()
+            AppPopup.menu(this, "播放队列", labels.toList(), s.queuePosition) { which ->
+                s.openAudio(which)
+            }
+        } catch (e: RemoteException) {
+            e.printStackTrace()
         }
     }
 
@@ -565,10 +592,5 @@ class AudioPlayerActivity : Activity(), View.OnClickListener {
          * 显示歌词
          */
         private const val SHOW_LYRIC = 2
-
-        /**
-         * 通知权限
-         */
-        private const val REQUEST_NOTIFICATION = 3
     }
 }

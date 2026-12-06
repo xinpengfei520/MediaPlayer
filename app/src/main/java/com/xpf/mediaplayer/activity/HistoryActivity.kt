@@ -1,6 +1,5 @@
 package com.xpf.mediaplayer.activity
 
-import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
@@ -16,6 +15,7 @@ import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.adapter.HistoryAdapter
 import com.xpf.mediaplayer.bean.MediaItem
 import com.xpf.mediaplayer.utils.HistoryManager
+import com.xpf.mediaplayer.widget.AppPopup
 
 /**
  * 播放历史页面，数据保存在本地 SharedPreferences 中。
@@ -58,15 +58,16 @@ class HistoryActivity : AppCompatActivity() {
         val items = history ?: return
         if (position < 0 || position >= items.size) return
         val item = items[position]
-        AlertDialog.Builder(this)
-            .setTitle("删除播放记录")
-            .setMessage("确定删除「${item.name}」的播放记录吗？")
-            .setPositiveButton("删除") { _, _ ->
+        AppPopup.confirm(
+            this,
+            "删除播放记录",
+            "确定删除「${item.name}」的播放记录吗？",
+            positive = "删除",
+            onPositive = {
                 HistoryManager.remove(this, item.data ?: item.name)
                 loadHistory()
             }
-            .setNegativeButton("取消", null)
-            .show()
+        )
     }
 
     private fun loadHistory() {
