@@ -146,6 +146,8 @@ debug APK 输出到 `app/build/outputs/apk/debug/app-debug.apk`。如需混淆�
 
 release APK 输出到 `app/build/outputs/apk/release/MediaPlayer-V1.0.6-<日期>.apk`。
 
+> Release 签名从本地被 Git 忽略的 `keystore.properties` 读取。复制 `keystore.properties.example` 为 `keystore.properties`，填入 `storeFile`、`storePassword`、`keyAlias` 和 `keyPassword`。没有该文件时，debug 构建使用默认 debug 密钥，release 构建不签名。
+
 > 项目依赖的部分库历史上发布在 JCenter 上。JCenter 已停止服务，因此 `settings.gradle` 中加入了阿里云 JCenter 镜像。请保留该镜像，并保证首次构建可以联网。
 
 ## 快速开始

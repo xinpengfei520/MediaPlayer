@@ -146,6 +146,8 @@ debug APK는 `app/build/outputs/apk/debug/app-debug.apk`에 생성됩니다. 난
 
 release APK는 `app/build/outputs/apk/release/MediaPlayer-V1.0.6-<날짜>.apk`에 생성됩니다.
 
+> 릴리스 서명은 로컬의 git 무시 대상인 `keystore.properties`에서 읽습니다. `keystore.properties.example`을 `keystore.properties`로 복사하고 `storeFile`, `storePassword`, `keyAlias`, `keyPassword`를 채우세요. 이 파일이 없으면 debug 빌드는 기본 debug 키를 사용하고 release 빌드는 서명되지 않습니다.
+
 > 일부 의존성은 과거 JCenter에 배포되었습니다. JCenter가 종료되었기 때문에 `settings.gradle`에 Aliyun JCenter 미러를 추가했습니다. 미러를 유지하고 첫 빌드 시 네트워크에 연결되어 있어야 합니다.
 
 ## 빠른 시작

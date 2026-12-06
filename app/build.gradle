@@ -11,6 +11,13 @@ plugins {
 //    appKey = 'eaac3388-8df2-4795-ab05-5c79d56d2786'
 //}
 
+// Load signing material from a local, git-ignored file.
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+
 android {
     namespace 'com.xpf.mediaplayer'
     useLibrary 'org.apache.http.legacy'
@@ -29,17 +36,19 @@ android {
     }
 
     signingConfigs {
-        debug {
-            storeFile file("android_media_player.jks")
-            storePassword 'android_media_player'
-            keyAlias 'android_media_player'
-            keyPassword 'android_media_player'
-        }
-        release {
-            storeFile file("android_media_player.jks")
-            storePassword 'android_media_player'
-            keyAlias 'android_media_player'
-            keyPassword 'android_media_player'
+        if (keystorePropertiesFile.exists()) {
+            debug {
+                storeFile rootProject.file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+            release {
+                storeFile rootProject.file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
         }
     }
 
@@ -47,14 +56,18 @@ android {
         debug {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.debug
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.debug
+            }
         }
         release {
             minifyEnabled true
             zipAlignEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            }
             android.applicationVariants.all { variant ->
                 variant.outputs.all {
                     outputFileName = getApkName()

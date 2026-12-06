@@ -146,6 +146,8 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. For a m
 
 The release APK is written to `app/build/outputs/apk/release/MediaPlayer-V1.0.6-<date>.apk`.
 
+> Release signing is configured from a local, git-ignored `keystore.properties`. Copy `keystore.properties.example` to `keystore.properties` and fill in `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`. Without it, debug builds fall back to the default debug key and release builds are unsigned.
+
 > The project depends on a few libraries that were historically published on JCenter. JCenter is shut down, so `settings.gradle` includes the Aliyun JCenter mirror. Keep it in place, and make sure the first build has network access.
 
 ## Quick start

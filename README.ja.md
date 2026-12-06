@@ -146,6 +146,8 @@ debug APK は `app/build/outputs/apk/debug/app-debug.apk` に出力されます�
 
 release APK は `app/build/outputs/apk/release/MediaPlayer-V1.0.6-<日付>.apk` に出力されます。
 
+> リリース署名はローカルの git 管理外 `keystore.properties` から読み込みます。`keystore.properties.example` を `keystore.properties` にコピーし、`storeFile`、`storePassword`、`keyAlias`、`keyPassword` を設定してください。このファイルがない場合、debug ビルドは既定の debug キーを使い、release ビルドは署名されません。
+
 > 一部の依存ライブラリは歴史的に JCenter で公開されていました。JCenter は終了しているため、`settings.gradle` に Aliyun JCenter ミラーを追加しています。ミラーを残し、初回ビルド時にネットワークへ接続できるようにしてください。
 
 ## クイックスタート
