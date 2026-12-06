@@ -1,13 +1,17 @@
 package com.xpf.mediaplayer.activity
 
+import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.KeyEvent
 import android.view.View
-import android.view.WindowManager
 import android.widget.RadioGroup
 import android.widget.Toast
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import cn.jzvd.Jzvd
@@ -45,11 +49,33 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
-        window.addFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS) //设置沉浸式状态栏，在MIUI系统中，状态栏背景透明。原生系统中，状态栏背景半透明。
-        window.addFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION) //设置沉浸式虚拟键，在MIUI系统中，虚拟键背景透明。原生系统中，虚拟键背景半透明
+        // 沉浸式状态栏：内容延伸到系统栏下方，标题栏与底部导航栏分别处理 inset。
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = true
+        }
+
+        // 标题栏的蓝色背景延伸到状态栏下方，内容仍保持在状态栏之下。
+        val titleBar = findViewById<View>(R.id.title_bar)
+        val titleBarBaseTop = titleBar.paddingTop
+        ViewCompat.setOnApplyWindowInsetsListener(titleBar) { view, insets ->
+            val top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+            view.updatePadding(top = titleBarBaseTop + top)
+            insets
+        }
 
         rg_main = findViewById<View>(R.id.rg_main) as RadioGroup
+        val bottomBar = rg_main!!
+        val bottomBarBaseBottom = bottomBar.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(bottomBar) { view, insets ->
+            val bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            view.updatePadding(bottom = bottomBarBaseBottom + bottom)
+            insets
+        }
+
         initFragment()
 
         /**

@@ -8,7 +8,9 @@
     tools:context="com.xpf.mediaplayer.activity.MainActivity">
 
     <!-- 加载标题栏 -->
-    <include layout="@layout/titblebar" />
+    <include
+        android:id="@+id/title_bar"
+        layout="@layout/titblebar" />
 
     <FrameLayout
         android:id="@+id/fl_main_container"
@@ -17,43 +19,47 @@
         android:layout_weight="1" />
 
     <RadioGroup
-        android:fitsSystemWindows="true"
         android:id="@+id/rg_main"
         android:layout_width="match_parent"
-        android:layout_height="80dp"
+        android:layout_height="wrap_content"
         android:background="#22000000"
         android:gravity="center_vertical"
+        android:minHeight="56dp"
         android:orientation="horizontal">
 
         <RadioButton
             android:id="@+id/rb_main_video"
             style="@style/bottom_style_tab"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_weight="1"
             android:drawableTop="@drawable/rb_main_video"
             android:text="本地视频" />
 
         <RadioButton
             android:id="@+id/rb_main_music"
             style="@style/bottom_style_tab"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_weight="1"
             android:drawableTop="@drawable/rb_main_music"
             android:text="本地音乐" />
 
         <RadioButton
             android:id="@+id/rb_net_video"
             style="@style/bottom_style_tab"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_weight="1"
             android:drawableTop="@drawable/rb_net_video"
             android:text="在线视频" />
 
         <RadioButton
             android:id="@+id/rb_net_music"
             style="@style/bottom_style_tab"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_weight="1"
             android:drawableTop="@drawable/rb_net_music"
             android:text="在线音乐" />
     </RadioGroup>
