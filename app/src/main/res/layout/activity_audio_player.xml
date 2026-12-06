@@ -4,8 +4,16 @@
     android:id="@+id/activity_audio_player"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/base_bg"
+    android:background="@android:color/black"
     tools:context="com.xpf.mediaplayer.com.xpf.mediaplayer.AudioPlayerActivity">
+
+    <ImageView
+        android:id="@+id/iv_player_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:src="@drawable/base_bg"
+        android:contentDescription="播放背景" />
 
     <RelativeLayout
         android:id="@+id/rl_top"

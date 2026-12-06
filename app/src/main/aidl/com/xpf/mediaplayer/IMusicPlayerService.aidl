@@ -29,6 +29,11 @@ interface IMusicPlayerService {
         */
         void pause();
 
+       /**
+        * 停止播放并关闭通知栏
+        */
+        void stop();
+
         /**
         * 播放下一个
         */

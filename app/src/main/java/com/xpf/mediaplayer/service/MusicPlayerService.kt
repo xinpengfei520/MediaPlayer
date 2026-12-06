@@ -1,12 +1,15 @@
 package com.xpf.mediaplayer.service
 
 import android.app.Notification
+import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.Icon
 import android.media.MediaPlayer
+import android.os.Build
 import android.os.IBinder
 import android.os.RemoteException
 import android.provider.MediaStore
@@ -54,6 +57,11 @@ class MusicPlayerService : Service() {
         @Throws(RemoteException::class)
         override fun pause() {
             this@MusicPlayerService.pause()
+        }
+
+        @Throws(RemoteException::class)
+        override fun stop() {
+            this@MusicPlayerService.stopPlayback()
         }
 
         @Throws(RemoteException::class)
@@ -316,8 +324,8 @@ class MusicPlayerService : Service() {
 
     private fun pause() {
         mediaPlayer?.pause()
-        //隐藏通知栏
-        manager?.cancel(1)
+        // 暂停后保留通知栏，方便直接继续播放
+        manager?.notify(NOTIFICATION_ID, buildNotification(false))
     }
 
     /**
@@ -325,20 +333,83 @@ class MusicPlayerService : Service() {
      */
     private fun start() {
         mediaPlayer?.start()
-        //弹出通知栏
-        manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        //延期的意图
+        // 以前台服务运行，保证后台播放不被回收，同时展示通知栏
+        startForeground(NOTIFICATION_ID, buildNotification(true))
+    }
+
+    /**
+     * 构建播放状态通知：歌曲名 + 播放/暂停 + 关闭
+     */
+    private fun buildNotification(playing: Boolean): Notification {
         val intent = Intent(this, AudioPlayerActivity::class.java)
         intent.putExtra("notification", true) //从状态栏进入音乐播放页面的
-        val pending = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT)
-        val notification = Notification.Builder(this)
-            .setSmallIcon(R.drawable.notification_music_playing)
-            .setContentTitle("321影音")
-            .setContentText("正在播放:" + getName())
+        intent.flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
+        val pending = PendingIntent.getActivity(
+            this, 0, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val toggleIntent = PendingIntent.getService(
+            this, 1,
+            Intent(this, MusicPlayerService::class.java).setAction(ACTION_TOGGLE),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val stopIntent = PendingIntent.getService(
+            this, 2,
+            Intent(this, MusicPlayerService::class.java).setAction(ACTION_STOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(this, CHANNEL_ID)
+        } else {
+            Notification.Builder(this)
+        }
+        builder.setSmallIcon(R.drawable.notification_music_playing)
+            .setContentTitle(getName())
+            .setContentText((if (playing) "正在播放" else "已暂停") + " · " + getArtist())
             .setContentIntent(pending)
-            .build()
-        notification.flags = Notification.FLAG_ONGOING_EVENT //点击的时候，不会消失
-        manager?.notify(1, notification)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setShowWhen(false)
+            .addAction(
+                Notification.Action.Builder(
+                    Icon.createWithResource(
+                        this,
+                        if (playing) android.R.drawable.ic_media_pause
+                        else android.R.drawable.ic_media_play
+                    ),
+                    if (playing) "暂停" else "播放",
+                    toggleIntent
+                ).build()
+            )
+            .addAction(
+                Notification.Action.Builder(
+                    Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel),
+                    "关闭",
+                    stopIntent
+                ).build()
+            )
+        return builder.build()
+    }
+
+    /**
+     * 停止播放、关闭通知并结束服务
+     */
+    private fun stopPlayback() {
+        mediaPlayer?.let {
+            if (it.isPlaying) {
+                it.stop()
+            }
+            it.reset()
+            it.release()
+        }
+        mediaPlayer = null
+        mediaItem = null
+        position = 0
+        manager?.cancel(NOTIFICATION_ID)
+        stopForeground(true)
+        stopSelf()
     }
 
     private fun openAudio(position: Int) {
@@ -441,8 +512,51 @@ class MusicPlayerService : Service() {
     override fun onCreate() {
         super.onCreate()
         mPlayMode = CacheUtils.getPlaymode(this, "playMode")
+        manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        createNotificationChannel()
         LogUtil.e(this.toString() + "------------")
         getData()
+    }
+
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                "音乐播放",
+                NotificationManager.IMPORTANCE_LOW
+            )
+            channel.description = "显示当前播放的音乐"
+            channel.setShowBadge(false)
+            manager?.createNotificationChannel(channel)
+        }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_TOGGLE -> {
+                if (isPlaying()) {
+                    pause()
+                } else if (mediaPlayer == null && mediaItem != null) {
+                    // 播放器已被释放时重新准备当前歌曲
+                    openAudio(position)
+                } else {
+                    start()
+                }
+            }
+            ACTION_STOP -> stopPlayback()
+        }
+        return START_STICKY
+    }
+
+    override fun onDestroy() {
+        mediaPlayer?.let {
+            it.reset()
+            it.release()
+        }
+        mediaPlayer = null
+        manager?.cancel(NOTIFICATION_ID)
+        stopForeground(true)
+        super.onDestroy()
     }
 
     /**
@@ -509,6 +623,11 @@ class MusicPlayerService : Service() {
     }
 
     companion object {
+        private const val CHANNEL_ID = "music_playback"
+        private const val NOTIFICATION_ID = 1
+        private const val ACTION_TOGGLE = "com.xpf.mediaplayer.action.TOGGLE"
+        private const val ACTION_STOP = "com.xpf.mediaplayer.action.STOP"
+
         /**
          * 当播放音乐成功的时候动作
          */

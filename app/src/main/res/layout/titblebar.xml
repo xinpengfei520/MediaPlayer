@@ -49,6 +49,15 @@
         android:layout_height="wrap_content"
         android:layout_marginLeft="12dp"
         android:layout_marginRight="12dp"
+        android:contentDescription="播放历史"
         android:src="@drawable/ic_topbanner_record" />
+
+    <ImageView
+        android:id="@+id/iv_settings"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="12dp"
+        android:contentDescription="设置"
+        android:src="@drawable/ic_settings" />
 
 </com.xpf.mediaplayer.view.TitleBar>

@@ -1,12 +1,20 @@
 package com.xpf.mediaplayer.activity
 
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.ServiceConnection
 import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
+import android.os.IBinder
 import android.os.Looper
+import android.os.RemoteException
 import android.view.KeyEvent
 import android.view.View
+import android.widget.ImageButton
 import android.widget.RadioGroup
+import android.widget.TextView
 import android.widget.Toast
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -15,12 +23,14 @@ import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import cn.jzvd.Jzvd
+import com.xpf.mediaplayer.IMusicPlayerService
 import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.fragment.AudioFragment
 import com.xpf.mediaplayer.fragment.BaseFragment
 import com.xpf.mediaplayer.fragment.NetAudioFragment
 import com.xpf.mediaplayer.fragment.NetVideoFragment
 import com.xpf.mediaplayer.fragment.VideoFragment
+import com.xpf.mediaplayer.service.MusicPlayerService
 import com.xsir.pgyerappupdate.library.PgyerApi
 
 /**
@@ -44,6 +54,18 @@ class MainActivity : FragmentActivity() {
      * 上一个页面的 Fragment
      */
     private var context: Fragment? = null
+
+    /**
+     * 底部迷你播放器
+     */
+    private var miniPlayer: View? = null
+    private var tvMiniName: TextView? = null
+    private var tvMiniArtist: TextView? = null
+    private var btnMiniPlay: ImageButton? = null
+    private var btnMiniClose: ImageButton? = null
+
+    private var service: IMusicPlayerService? = null
+    private var isBound = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -76,6 +98,7 @@ class MainActivity : FragmentActivity() {
             insets
         }
 
+        setupMiniPlayer()
         initFragment()
 
         /**
@@ -203,5 +226,111 @@ class MainActivity : FragmentActivity() {
     override fun onPause() {
         super.onPause()
         Jzvd.releaseAllVideos()
+    }
+
+    // ==================== 底部迷你播放器 ====================
+
+    private fun setupMiniPlayer() {
+        miniPlayer = findViewById(R.id.rl_mini_player)
+        tvMiniName = findViewById(R.id.tv_mini_name)
+        tvMiniArtist = findViewById(R.id.tv_mini_artist)
+        btnMiniPlay = findViewById(R.id.btn_mini_play)
+        btnMiniClose = findViewById(R.id.btn_mini_close)
+
+        // 点击整条播放器进入播放页，不重新打开歌曲
+        miniPlayer?.setOnClickListener {
+            startActivity(
+                Intent(this, AudioPlayerActivity::class.java)
+                    .putExtra("notification", true)
+            )
+        }
+
+        btnMiniPlay?.setOnClickListener {
+            val s = service ?: return@setOnClickListener
+            try {
+                if (s.isPlaying) {
+                    s.pause()
+                } else {
+                    s.start()
+                }
+                updateMiniPlayer()
+            } catch (e: RemoteException) {
+                e.printStackTrace()
+            }
+        }
+
+        btnMiniClose?.setOnClickListener {
+            try {
+                service?.stop()
+            } catch (e: RemoteException) {
+                e.printStackTrace()
+            }
+            miniPlayer?.visibility = View.GONE
+        }
+    }
+
+    private val conn: ServiceConnection = object : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+            service = IMusicPlayerService.Stub.asInterface(binder)
+            handler.removeCallbacks(updateMiniPlayerRunnable)
+            handler.post(updateMiniPlayerRunnable)
+        }
+
+        override fun onServiceDisconnected(name: ComponentName?) {
+            service = null
+            miniPlayer?.visibility = View.GONE
+        }
+    }
+
+    private val updateMiniPlayerRunnable = object : Runnable {
+        override fun run() {
+            updateMiniPlayer()
+            if (isBound) {
+                handler.postDelayed(this, 500)
+            }
+        }
+    }
+
+    private fun updateMiniPlayer() {
+        val s = service ?: return
+        try {
+            val path = s.audioPath
+            if (path.isNullOrEmpty()) {
+                miniPlayer?.visibility = View.GONE
+            } else {
+                miniPlayer?.visibility = View.VISIBLE
+                tvMiniName?.text = s.name
+                val artist = s.artist
+                tvMiniArtist?.text =
+                    if (artist.isNullOrEmpty() || artist == "<unknown>") "" else artist
+                btnMiniPlay?.setImageResource(
+                    if (s.isPlaying) android.R.drawable.ic_media_pause
+                    else android.R.drawable.ic_media_play
+                )
+            }
+        } catch (e: RemoteException) {
+            e.printStackTrace()
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (!isBound) {
+            val intent = Intent(this, MusicPlayerService::class.java)
+            isBound = bindService(intent, conn, Context.BIND_AUTO_CREATE)
+            if (isBound) {
+                handler.post(updateMiniPlayerRunnable)
+            }
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        handler.removeCallbacks(updateMiniPlayerRunnable)
+        if (isBound) {
+            unbindService(conn)
+            isBound = false
+        }
+        service = null
     }
 }

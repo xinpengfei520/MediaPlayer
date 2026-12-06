@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.ServiceConnection
+import android.graphics.Color
 import android.graphics.drawable.AnimationDrawable
 import android.media.audiofx.Visualizer
 import android.os.Bundle
@@ -24,12 +25,17 @@ import android.widget.SeekBar
 import android.widget.SeekBar.OnSeekBarChangeListener
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import com.xpf.mediaplayer.IMusicPlayerService
 import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.bean.MediaItem
 import com.xpf.mediaplayer.service.MusicPlayerService
 import com.xpf.mediaplayer.utils.LogUtil
 import com.xpf.mediaplayer.utils.LyricUtils
+import com.xpf.mediaplayer.utils.PlayerBackgroundManager
 import com.xpf.mediaplayer.utils.Utils
 import com.xpf.mediaplayer.view.BaseVisualizerView
 import com.xpf.mediaplayer.view.ShowLyricView
@@ -41,6 +47,7 @@ import java.io.File
 class AudioPlayerActivity : Activity(), View.OnClickListener {
 
     private var iv_icon: ImageView? = null
+    private var ivPlayerBg: ImageView? = null
     private var position = 0
     private var tvArtist: TextView? = null
     private var tvName: TextView? = null
@@ -216,7 +223,27 @@ class AudioPlayerActivity : Activity(), View.OnClickListener {
         }
 
     private fun findViews() {
+        setupWindow()
         setContentView(R.layout.activity_audio_player)
+
+        ivPlayerBg = findViewById(R.id.iv_player_bg)
+        ivPlayerBg?.setImageResource(PlayerBackgroundManager.getCurrentRes(this))
+
+        // 沉浸式状态栏/导航栏：背景延伸到系统栏下方，内容用 inset 避让
+        val rlTop = findViewById<View>(R.id.rl_top)
+        val rlTopBaseTop = rlTop.paddingTop
+        ViewCompat.setOnApplyWindowInsetsListener(rlTop) { view, insets ->
+            val top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+            view.updatePadding(top = rlTopBaseTop + top)
+            insets
+        }
+        val llBottom = findViewById<View>(R.id.ll_bottom)
+        val llBottomBaseBottom = llBottom.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(llBottom) { view, insets ->
+            val bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            view.updatePadding(bottom = llBottomBaseBottom + bottom)
+            insets
+        }
 
         tvArtist = findViewById<View>(R.id.tv_artist) as TextView
         tvName = findViewById<View>(R.id.tv_name) as TextView
@@ -465,6 +492,22 @@ class AudioPlayerActivity : Activity(), View.OnClickListener {
         } catch (e: RemoteException) {
             e.printStackTrace()
         }
+    }
+
+    private fun setupWindow() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // 从设置页返回时同步最新背景
+        ivPlayerBg?.setImageResource(PlayerBackgroundManager.getCurrentRes(this))
     }
 
     override fun onPause() {
