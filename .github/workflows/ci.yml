@@ -15,10 +15,17 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # 不要安装已被移除的 "tools" 包，否则 setup-android 会失败
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Install SDK packages
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - uses: gradle/actions/setup-gradle@v3
 
       - name: Build and run unit tests
         run: ./gradlew :app:assembleDebug :app:testDebugUnitTest --no-daemon
