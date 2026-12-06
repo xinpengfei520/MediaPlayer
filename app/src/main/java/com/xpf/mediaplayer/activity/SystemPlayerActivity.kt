@@ -787,19 +787,18 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
      * 根据当前屏幕方向和是否全屏重新设置视频显示尺寸。
      */
     private fun applyVideoSize() {
-        if (isFullScreen) {
-            videoview!!.setVideoSize(screenWidth, screenHeight)
-            return
-        }
-
         //真实视频的宽和高
         val mVideoWidth = videoWidth
         val mVideoHeight = videoHeight
         if (mVideoWidth <= 0 || mVideoHeight <= 0) {
+            // 视频尺寸未知时，全屏先铺满
+            if (isFullScreen) {
+                videoview!!.setVideoSize(screenWidth, screenHeight)
+            }
             return
         }
 
-        //屏幕的真实宽和高
+        //按原始宽高比缩放到当前屏幕内，避免全屏时画面被拉伸
         var width = screenWidth
         var height = screenHeight
         if (mVideoWidth * height < width * mVideoHeight) {
