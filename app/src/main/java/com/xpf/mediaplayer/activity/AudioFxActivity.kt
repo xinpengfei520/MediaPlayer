@@ -40,8 +40,8 @@ class AudioFxActivity : AppCompatActivity() {
             mToolbar!!.setNavigationOnClickListener { finish() }
         }
 
-        val perms =
-            arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.MODIFY_AUDIO_SETTINGS)
+        // MODIFY_AUDIO_SETTINGS 是普通权限，安装时即授予，不能交给 XXPermissions 申请。
+        val perms = arrayOf(Manifest.permission.RECORD_AUDIO)
         XXPermissions.with(this).permission(perms)
             .request { _: List<String?>?, all: Boolean ->
                 if (all) {
@@ -53,34 +53,39 @@ class AudioFxActivity : AppCompatActivity() {
     }
 
     private fun initMediaPlayer() {
-        mMediaPlayer = MediaPlayer.create(this, R.raw.small_star)
-        mMediaPlayer?.setOnPreparedListener {
-            mMediaPlayer?.start()
-            setupVisualizerFxAndUi()
-        }
-
+        // MediaPlayer.create() 返回时已经 prepared，之后再设置 OnPreparedListener 不会回调，
+        // 因此直接开始播放并初始化频谱。
+        mMediaPlayer = MediaPlayer.create(this, R.raw.small_star) ?: return
         mMediaPlayer?.isLooping = true
+        mMediaPlayer?.start()
+        setupVisualizerFxAndUi()
     }
 
     /**
      * 生成一个 VisualizerView 对象，使音频频谱的波段能够反映到 VisualizerView上
      */
     private fun setupVisualizerFxAndUi() {
-        val audioSessionId = mMediaPlayer!!.audioSessionId
+        val player = mMediaPlayer ?: return
+        val audioSessionId = player.audioSessionId
         LogUtil.i("audioSessionId==$audioSessionId")
-        mVisualizer = Visualizer(audioSessionId)
-        // 参数内必须是2的位数
-        mVisualizer!!.setCaptureSize(Visualizer.getCaptureSizeRange()[1])
-        // 设置允许波形表示，并且捕获它
-        mBaseVisualizerView!!.setVisualizer(mVisualizer)
-        mVisualizer!!.setEnabled(true)
+        try {
+            mVisualizer = Visualizer(audioSessionId)
+            // 参数内必须是2的位数
+            mVisualizer?.setCaptureSize(Visualizer.getCaptureSizeRange()[1])
+            // 设置允许波形表示，并且捕获它
+            mBaseVisualizerView?.setVisualizer(mVisualizer)
+            mVisualizer?.setEnabled(true)
+        } catch (e: Exception) {
+            LogUtil.e("Visualizer init failed: ${e.message}")
+        }
     }
 
     override fun onPause() {
         super.onPause()
         if (isFinishing && mMediaPlayer != null) {
-            mVisualizer!!.release()
-            mMediaPlayer!!.release()
+            mVisualizer?.release()
+            mVisualizer = null
+            mMediaPlayer?.release()
             mMediaPlayer = null
         }
     }
