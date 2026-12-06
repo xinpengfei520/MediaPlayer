@@ -16,7 +16,7 @@
             android:layout_height="80dp"
 
             android:layout_marginLeft="8dp"
-            android:scaleType="fitXY"
+            android:scaleType="centerCrop"
             android:src="@drawable/video_default" />
 
         <ImageView

@@ -7,17 +7,14 @@ package com.xpf.mediaplayer.utils
 object Constants {
 
     /**
-     * 网络视频的连接地址
-     */
-    const val NET_VIDEO_URL = "http://api.m.mtime.cn/PageSubArea/TrailerList.api"
-
-    /**
      * 搜索的路径
      */
     const val NET_SEARCH_URL = "http://hot.news.cntv.cn/index.php?controller=list&action=searchList&sort=date&n=20&wd="
 
     /**
-     * 全部内容-视频-图片，文字，gif，广告
+     * 在线音乐：iTunes Search API（无需 Key，返回封面与 30 秒试听地址）。
+     * 默认查询周杰伦，country=us 以获得带 previewUrl 的结果。
      */
-    const val ALL_RES_URL = "http://s.budejie.com/topic/list/jingxuan/1/budejie-android-6.2.8/0-20.json?market=baidu&udid=863425026599592&appname=baisibudejie&os=4.2.2&client=android&visiting=&mac=98%3A6c%3Af5%3A4b%3A72%3A6d&ver=6.2.8"
+    const val ONLINE_MUSIC_URL =
+        "https://itunes.apple.com/search?term=%E5%91%A8%E6%9D%B0%E4%BC%A6&country=us&media=music&limit=20"
 }
