@@ -48,6 +48,9 @@ class SettingsActivity : AppCompatActivity() {
             ).show()
         }
 
+        findViewById<TextView>(R.id.tv_favorites).setOnClickListener {
+            startActivity(Intent(this, FavoritesActivity::class.java))
+        }
         findViewById<TextView>(R.id.tv_network_stream).setOnClickListener {
             showNetworkStreamDialog()
         }

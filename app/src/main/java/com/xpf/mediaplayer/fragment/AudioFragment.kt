@@ -2,6 +2,7 @@ package com.xpf.mediaplayer.fragment
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -19,6 +20,7 @@ import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.activity.AudioPlayerActivity
 import com.xpf.mediaplayer.adapter.VideoAndAudioAdapter
 import com.xpf.mediaplayer.bean.MediaItem
+import com.xpf.mediaplayer.utils.FavoritesManager
 import com.xpf.mediaplayer.utils.Utils
 
 /**
@@ -28,9 +30,11 @@ import com.xpf.mediaplayer.utils.Utils
 class AudioFragment : BaseFragment() {
     private var listView: ListView? = null
     private var tv_nomedia: TextView? = null
+    private var tvSort: TextView? = null
     private var mediaItems: ArrayList<MediaItem>? = null
     private var adapter: VideoAndAudioAdapter? = null
     private val utils = Utils()
+    private var sortOrder = "${MediaStore.Audio.Media.DISPLAY_NAME} ASC"
 
     @SuppressLint("HandlerLeak")
     private val handler: Handler = object : Handler() {
@@ -57,7 +61,48 @@ class AudioFragment : BaseFragment() {
         //设置点击事件
         listView!!.onItemClickListener =
             MyOnItemClickListener()
+        listView!!.setOnItemLongClickListener { _, _, position, _ ->
+            val item = mediaItems?.getOrNull(position)
+            if (item != null) {
+                showFavoriteDialog(item)
+            }
+            true
+        }
+        tvSort = view.findViewById(R.id.tv_sort)
+        tvSort?.setOnClickListener { showSortDialog() }
         return view
+    }
+
+    private fun showSortDialog() {
+        val options = arrayOf("名称 A-Z", "时长 长-短", "大小 大-小")
+        AlertDialog.Builder(context)
+            .setTitle("排序方式")
+            .setItems(options) { _, which ->
+                sortOrder = when (which) {
+                    0 -> "${MediaStore.Audio.Media.DISPLAY_NAME} ASC"
+                    1 -> "${MediaStore.Audio.Media.DURATION} DESC"
+                    else -> "${MediaStore.Audio.Media.SIZE} DESC"
+                }
+                tvSort?.text = "排序：${options[which].substringBefore(' ')}"
+                data
+            }
+            .show()
+    }
+
+    private fun showFavoriteDialog(item: MediaItem) {
+        AlertDialog.Builder(context)
+            .setTitle("收藏")
+            .setMessage("将「${item.name}」加入收藏？")
+            .setPositiveButton("收藏") { _, _ ->
+                val added = FavoritesManager.add(context!!, item)
+                Toast.makeText(
+                    context,
+                    if (added) "已加入收藏" else "已在收藏中",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            .setNegativeButton("取消", null)
+            .show()
     }
 
     internal inner class MyOnItemClickListener : OnItemClickListener {
@@ -132,7 +177,7 @@ class AudioFragment : BaseFragment() {
                         MediaStore.Audio.Media.ALBUM_ID //专辑封面
                     )
 
-                    val cursor = resolver?.query(uri, objs, null, null, null)
+                    val cursor = resolver?.query(uri, objs, null, null, sortOrder)
                     if (cursor != null) {
                         //循环
                         while (cursor.moveToNext()) {

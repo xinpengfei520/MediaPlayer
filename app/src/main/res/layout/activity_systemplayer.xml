@@ -13,6 +13,21 @@
 
     <include layout="@layout/mediacontroller" />
 
+    <TextView
+        android:id="@+id/tv_subtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:layout_marginLeft="24dp"
+        android:layout_marginRight="24dp"
+        android:layout_marginBottom="140dp"
+        android:background="#99000000"
+        android:gravity="center"
+        android:padding="8dp"
+        android:textColor="@android:color/white"
+        android:textSize="16sp"
+        android:visibility="gone" />
+
     <include
         android:id="@+id/ll_loading"
         layout="@layout/video_loading" />

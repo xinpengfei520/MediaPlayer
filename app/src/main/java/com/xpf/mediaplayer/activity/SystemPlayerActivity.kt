@@ -40,9 +40,12 @@ import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.bean.MediaItem
 import com.xpf.mediaplayer.utils.HistoryManager
 import com.xpf.mediaplayer.utils.LogUtil
+import com.xpf.mediaplayer.utils.SrtParser
+import com.xpf.mediaplayer.utils.SubtitleCue
 import com.xpf.mediaplayer.utils.Utils
 import com.xpf.mediaplayer.utils.VideoResumeManager
 import com.xpf.mediaplayer.view.VideoView
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import kotlin.math.abs
@@ -89,6 +92,9 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
     private var playbackSpeed = 1.0f
     private var fillScreen = false
     private var sleepRunnable: Runnable? = null
+    private var tvSubtitle: TextView? = null
+    private var subtitleCues: List<SubtitleCue> = emptyList()
+    private var subtitleEnabled = true
     private var utils: Utils? = null
     private var receiver: MyBroadcastReceiver? = null
     private var ll_loading: LinearLayout? = null
@@ -292,6 +298,7 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
         btnVideoNext = findViewById<View>(R.id.btn_video_next) as ImageButton
         btnVideoSwitchScreen = findViewById<View>(R.id.btn_video_switch_screen) as ImageButton
         btnVideoMore = findViewById<View>(R.id.btn_video_more) as ImageButton
+        tvSubtitle = findViewById(R.id.tv_subtitle)
         ll_loading = findViewById<View>(R.id.ll_loading) as LinearLayout
         ll_buffer = findViewById<View>(R.id.ll_buffer) as LinearLayout
         tv_loading_speed = findViewById<View>(R.id.tv_loading_speed) as TextView
@@ -409,12 +416,15 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
             videoview!!.pause()
             //按钮状态--播放
             btnVideoStartPause!!.setImageResource(R.drawable.btn_video_start_selector)
+            handler.removeMessages(SHOW_SUBTITLE)
+            tvSubtitle?.visibility = View.GONE
         } else {
             //播放
             videoview!!.start()
             if (playbackSpeed != 1.0f) {
                 videoview!!.setPlaybackSpeed(playbackSpeed)
             }
+            handler.sendEmptyMessage(SHOW_SUBTITLE)
             //按钮-暂停
             btnVideoStartPause!!.setImageResource(R.drawable.btn_video_pause_selector)
         }
@@ -522,6 +532,11 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
             //            mp.start();
             handler.sendEmptyMessage(PROGRESS)
 
+            //加载同名 SRT 字幕
+            loadSubtitle(currentPath())
+            handler.removeMessages(SHOW_SUBTITLE)
+            handler.sendEmptyMessage(SHOW_SUBTITLE)
+
             setVideoType(SCREEN_DEFULT)
             //隐藏视频加载效果
             ll_loading!!.visibility = View.GONE
@@ -585,12 +600,17 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
 
     override fun onResume() {
         super.onResume()
+        if (videoview != null && videoview!!.isPlaying) {
+            handler.sendEmptyMessage(SHOW_SUBTITLE)
+        }
         LogUtil.e("onResume")
     }
 
     override fun onPause() {
         super.onPause()
         saveResumePosition()
+        handler.removeMessages(SHOW_SUBTITLE)
+        tvSubtitle?.visibility = View.GONE
         LogUtil.e("onPause")
     }
 
@@ -700,6 +720,14 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
 
                 HIDE_MEDIACONTROLL -> hideMediaController()
 
+                SHOW_SUBTITLE -> {
+                    if (videoview != null && videoview!!.isPlaying) {
+                        showSubtitleAt(videoview!!.currentPosition)
+                        removeMessages(SHOW_SUBTITLE)
+                        sendEmptyMessageDelayed(SHOW_SUBTITLE, 250)
+                    }
+                }
+
                 else -> {
 
                 }
@@ -806,30 +834,85 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
     }
 
     private fun showMoreMenu() {
-        val options = mutableListOf(
-            "播放倍速（${playbackSpeed}x）",
-            "画面比例（${if (fillScreen) "铺满" else "适应"}）",
-            "定时关闭"
-        )
+        val actions = mutableListOf<Pair<String, () -> Unit>>()
+        actions.add("播放倍速（${playbackSpeed}x）" to { showSpeedDialog() })
+        actions.add("画面比例（${if (fillScreen) "铺满" else "适应"}）" to {
+            fillScreen = !fillScreen
+            applyVideoSize()
+        })
+        actions.add("定时关闭" to { showSleepTimerDialog() })
+        if (subtitleCues.isNotEmpty()) {
+            actions.add("字幕：${if (subtitleEnabled) "开" else "关"}" to { toggleSubtitle() })
+        }
         val supportsPip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
                 packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
         if (supportsPip) {
-            options.add("进入画中画")
+            actions.add("进入画中画" to { enterPip() })
         }
         AlertDialog.Builder(this)
             .setTitle("更多")
-            .setItems(options.toTypedArray()) { _, which ->
-                when (which) {
-                    0 -> showSpeedDialog()
-                    1 -> {
-                        fillScreen = !fillScreen
-                        applyVideoSize()
-                    }
-                    2 -> showSleepTimerDialog()
-                    3 -> enterPip()
-                }
+            .setItems(actions.map { it.first }.toTypedArray()) { _, which ->
+                actions[which].second()
             }
             .show()
+    }
+
+    private fun loadSubtitle(path: String?) {
+        subtitleCues = emptyList()
+        tvSubtitle?.visibility = View.GONE
+        if (path.isNullOrEmpty() || utils?.isNetUrl(path) == true) {
+            return
+        }
+        val dot = path.lastIndexOf('.')
+        val srtPath = if (dot > 0) path.substring(0, dot) + ".srt" else "$path.srt"
+        val file = File(srtPath)
+        if (!file.exists()) {
+            return
+        }
+        Thread {
+            try {
+                val cues = SrtParser.parse(file.readText())
+                runOnUiThread {
+                    subtitleCues = cues
+                    if (cues.isNotEmpty() && subtitleEnabled) {
+                        showSubtitleAt(videoview?.currentPosition ?: 0)
+                    }
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }.start()
+    }
+
+    private fun showSubtitleAt(position: Int) {
+        val view = tvSubtitle ?: return
+        if (!subtitleEnabled || subtitleCues.isEmpty()) {
+            view.visibility = View.GONE
+            return
+        }
+        val cue = subtitleCues.firstOrNull {
+            position >= it.startMs && position <= it.endMs
+        }
+        if (cue != null) {
+            view.text = cue.text
+            view.visibility = View.VISIBLE
+        } else {
+            view.visibility = View.GONE
+        }
+    }
+
+    private fun toggleSubtitle() {
+        subtitleEnabled = !subtitleEnabled
+        if (!subtitleEnabled) {
+            tvSubtitle?.visibility = View.GONE
+        } else {
+            showSubtitleAt(videoview?.currentPosition ?: 0)
+        }
+        Toast.makeText(
+            this,
+            if (subtitleEnabled) "字幕已开启" else "字幕已关闭",
+            Toast.LENGTH_SHORT
+        ).show()
     }
 
     private fun showSpeedDialog() {
@@ -1160,6 +1243,11 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
          * 显示网络速度
          */
         private const val SHOW_NET_SPEED = 3
+
+        /**
+         * 常量-->字幕刷新
+         */
+        private const val SHOW_SUBTITLE = 4
 
         /**
          * 常量-->视频进度更新

@@ -2,6 +2,7 @@ package com.xpf.mediaplayer.fragment
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.AlertDialog
 import android.content.ContentUris
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -25,6 +26,7 @@ import com.bumptech.glide.Glide
 import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.activity.SystemPlayerActivity
 import com.xpf.mediaplayer.bean.MediaItem
+import com.xpf.mediaplayer.utils.FavoritesManager
 import com.xpf.mediaplayer.utils.Utils
 
 /**
@@ -34,8 +36,10 @@ import com.xpf.mediaplayer.utils.Utils
 class VideoFragment : BaseFragment() {
     private var listView: ListView? = null
     private var tv_info: TextView? = null //资源没找到提示
+    private var tvSort: TextView? = null
     private var mediaItems: ArrayList<MediaItem>? = null
     private var adapter: MyAdapter? = null
+    private var sortOrder = "${MediaStore.Video.Media.DISPLAY_NAME} ASC"
 
     /**
      * 获取一个工具类对象:用于转换系统时间
@@ -50,6 +54,15 @@ class VideoFragment : BaseFragment() {
         //设置点击事件
         listView!!.onItemClickListener =
             MyOnItemClickListener()
+        listView!!.setOnItemLongClickListener { _, _, position, _ ->
+            val item = mediaItems?.getOrNull(position)
+            if (item != null) {
+                showFavoriteDialog(item)
+            }
+            true
+        }
+        tvSort = view.findViewById(R.id.tv_sort)
+        tvSort?.setOnClickListener { showSortDialog() }
         return view
     }
 
@@ -100,7 +113,7 @@ class VideoFragment : BaseFragment() {
                     )
 
                     try {
-                        val cursor = resolver.query(uri, objs, null, null, null)
+                        val cursor = resolver.query(uri, objs, null, null, sortOrder)
                         if (cursor != null) {
                             //循环
                             while (cursor.moveToNext()) {
@@ -208,6 +221,38 @@ class VideoFragment : BaseFragment() {
         var tv_name: TextView? = null
         var tv_duration: TextView? = null
         var tv_size: TextView? = null
+    }
+
+    private fun showSortDialog() {
+        val options = arrayOf("名称 A-Z", "时长 长-短", "大小 大-小")
+        AlertDialog.Builder(context)
+            .setTitle("排序方式")
+            .setItems(options) { _, which ->
+                sortOrder = when (which) {
+                    0 -> "${MediaStore.Video.Media.DISPLAY_NAME} ASC"
+                    1 -> "${MediaStore.Video.Media.DURATION} DESC"
+                    else -> "${MediaStore.Video.Media.SIZE} DESC"
+                }
+                tvSort?.text = "排序：${options[which].substringBefore(' ')}"
+                data
+            }
+            .show()
+    }
+
+    private fun showFavoriteDialog(item: MediaItem) {
+        AlertDialog.Builder(context)
+            .setTitle("收藏")
+            .setMessage("将「${item.name}」加入收藏？")
+            .setPositiveButton("收藏") { _, _ ->
+                val added = FavoritesManager.add(context!!, item)
+                Toast.makeText(
+                    context,
+                    if (added) "已加入收藏" else "已在收藏中",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            .setNegativeButton("取消", null)
+            .show()
     }
 
     private inner class MyOnItemClickListener : OnItemClickListener {
