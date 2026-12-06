@@ -39,7 +39,7 @@
         android:background="@drawable/tv_search_bg_selector"
         android:drawablePadding="5dp"
         android:gravity="center"
-        android:text="全网搜索"
+        android:text="搜索本地媒体"
         android:textColor="#99666666"
         android:textSize="14sp" />
 

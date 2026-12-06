@@ -53,6 +53,16 @@ object HistoryManager {
         }
     }
 
+    fun remove(context: Context, key: String?) {
+        if (key.isNullOrEmpty()) return
+        val items = getHistory(context)
+        items.removeAll { (it.data ?: it.name) == key }
+        context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_ITEMS, gson.toJson(items))
+            .apply()
+    }
+
     fun clear(context: Context) {
         context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             .edit()
@@ -65,6 +75,8 @@ object HistoryManager {
      */
     private fun normalize(item: MediaItem): MediaItem {
         val normalized = MediaItem()
+        normalized.id = item.id
+        normalized.albumId = item.albumId
         normalized.name = item.name
         normalized.artist = item.artist
         normalized.data = item.data

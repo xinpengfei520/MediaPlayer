@@ -1,11 +1,15 @@
 package com.xpf.mediaplayer.adapter
 
+import android.content.ContentUris
 import android.content.Context
+import android.net.Uri
+import android.provider.MediaStore
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
 import android.widget.ImageView
 import android.widget.TextView
+import com.bumptech.glide.Glide
 import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.bean.MediaItem
 import com.xpf.mediaplayer.utils.Utils
@@ -64,10 +68,34 @@ class HistoryAdapter(
         holder.tv_duration.text =
             if (item.duration > 0) utils.stringForTime(item.duration.toInt()) else ""
 
-        if (item.imageUrl.isNullOrEmpty()) {
-            holder.iv_icon.setImageResource(R.drawable.video_default)
-        } else {
-            x.image().bind(holder.iv_icon, item.imageUrl, imageOptions)
+        when {
+            item.albumId > 0 -> {
+                val albumUri = ContentUris.withAppendedId(
+                    Uri.parse("content://media/external/audio/albumart"),
+                    item.albumId
+                )
+                Glide.with(holder.iv_icon)
+                    .load(albumUri)
+                    .centerCrop()
+                    .placeholder(R.drawable.music_default_bg)
+                    .error(R.drawable.music_default_bg)
+                    .into(holder.iv_icon)
+            }
+            item.id > 0 -> {
+                val thumbnailUri = ContentUris.withAppendedId(
+                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                    item.id
+                )
+                Glide.with(holder.iv_icon)
+                    .load(thumbnailUri)
+                    .centerCrop()
+                    .placeholder(R.drawable.video_default)
+                    .into(holder.iv_icon)
+            }
+            !item.imageUrl.isNullOrEmpty() -> {
+                x.image().bind(holder.iv_icon, item.imageUrl, imageOptions)
+            }
+            else -> holder.iv_icon.setImageResource(R.drawable.video_default)
         }
 
         return view

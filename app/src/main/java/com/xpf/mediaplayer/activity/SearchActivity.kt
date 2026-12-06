@@ -1,16 +1,21 @@
 package com.xpf.mediaplayer.activity
 
+import android.Manifest
 import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
 import android.util.Log
 import android.view.View
+import android.widget.AdapterView
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.ListView
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
-import com.google.gson.Gson
 import com.iflytek.cloud.ErrorCode
 import com.iflytek.cloud.InitListener
 import com.iflytek.cloud.RecognizerResult
@@ -19,61 +24,27 @@ import com.iflytek.cloud.SpeechError
 import com.iflytek.cloud.ui.RecognizerDialog
 import com.iflytek.cloud.ui.RecognizerDialogListener
 import com.xpf.mediaplayer.R
-import com.xpf.mediaplayer.adapter.SearchAdapter
-import com.xpf.mediaplayer.bean.SearchBean
-import com.xpf.mediaplayer.utils.Constants
+import com.xpf.mediaplayer.adapter.HistoryAdapter
+import com.xpf.mediaplayer.bean.MediaItem
 import com.xpf.mediaplayer.utils.JsonParser
-import com.xpf.mediaplayer.utils.LogUtil
 import org.json.JSONException
 import org.json.JSONObject
-import org.xutils.common.Callback.CancelledException
-import org.xutils.common.Callback.CommonCallback
-import org.xutils.http.RequestParams
-import org.xutils.x
-import java.io.UnsupportedEncodingException
-import java.net.URLEncoder
 
 /**
- * Created by Vance on 2016/9/28.
- * Function:搜索页面：实现语音的搜索功能
+ * 搜索页面：搜索本地视频与音乐，同时保留语音输入。
  */
 class SearchActivity : Activity(), View.OnClickListener {
-    /**
-     * 文本搜索框
-     */
     private var etSearch: EditText? = null
-
-    /**
-     * 语音搜索按钮
-     */
     private var ivVoice: ImageView? = null
-
-    /**
-     * 手动搜索按钮
-     */
     private var tvSearch: TextView? = null
-
-    /**
-     * 用于显示搜索结果的ListView
-     */
     private var listview: ListView? = null
-
-    /**
-     * 圆形进度条
-     */
     private var progressbar: ProgressBar? = null
-
-    /**
-     * 没有搜索到时的文本提示
-     */
     private var tvNodata: TextView? = null
 
-    /**
-     * 搜索结果适配器
-     */
-    private var adapter: SearchAdapter? = null
+    private var results: ArrayList<MediaItem> = ArrayList()
+    private var adapter: HistoryAdapter? = null
+    private var lastKeyword = ""
 
-    //用HashMap存储听写结果
     private val mIatResults: HashMap<String?, String> = LinkedHashMap()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -83,123 +54,176 @@ class SearchActivity : Activity(), View.OnClickListener {
 
     private fun findViews() {
         setContentView(R.layout.activity_search)
-        etSearch = findViewById<View>(R.id.et_search) as EditText
-        ivVoice = findViewById<View>(R.id.iv_voice) as ImageView
-        tvSearch = findViewById<View>(R.id.tv_search) as TextView
-        listview = findViewById<View>(R.id.listview) as ListView
-        progressbar = findViewById<View>(R.id.progressbar) as ProgressBar
-        tvNodata = findViewById<View>(R.id.tv_nodata) as TextView
+        etSearch = findViewById(R.id.et_search)
+        ivVoice = findViewById(R.id.iv_voice)
+        tvSearch = findViewById(R.id.tv_search)
+        listview = findViewById(R.id.listview)
+        progressbar = findViewById(R.id.progressbar)
+        tvNodata = findViewById(R.id.tv_nodata)
 
-        //设置点击事件
         ivVoice!!.setOnClickListener(this)
         tvSearch!!.setOnClickListener(this)
+        listview!!.onItemClickListener = AdapterView.OnItemClickListener { _, _, position, _ ->
+            if (results.isEmpty()) return@OnItemClickListener
+            val intent = Intent(this, SystemPlayerActivity::class.java)
+            val bundle = Bundle()
+            bundle.putSerializable("medialist", results)
+            intent.putExtra("position", position)
+            intent.putExtras(bundle)
+            startActivity(intent)
+        }
     }
 
     override fun onClick(v: View) {
         when (v.id) {
-            R.id.iv_voice ->                 //语音搜索
-                showInputDialogI()
-
-            R.id.tv_search -> {
-                gotoSearchData()
-                Toast.makeText(this, "搜索", Toast.LENGTH_LONG).show()
-            }
+            R.id.iv_voice -> showInputDialogI()
+            R.id.tv_search -> doSearch()
         }
     }
 
-    /**
-     * 手动去搜索的方法
-     */
-    private fun gotoSearchData() {
-        var word = etSearch!!.text.toString().trim { it <= ' ' }
-        try {
-            word = URLEncoder.encode(word, "UTF-8")
-        } catch (e: UnsupportedEncodingException) {
-            e.printStackTrace()
+    private fun doSearch() {
+        val keyword = etSearch!!.text.toString().trim()
+        if (keyword.isEmpty()) {
+            Toast.makeText(this, "请输入搜索关键词", Toast.LENGTH_SHORT).show()
+            return
         }
-        val url = Constants.NET_SEARCH_URL + word
-
-        getDataFromNet(url)
+        lastKeyword = keyword
+        if (!ensurePermission()) {
+            return
+        }
+        searchLocal(keyword)
     }
 
-    /**
-     * 使用xutils解析数据
-     *
-     * @param url:目标地址
-     */
-    private fun getDataFromNet(url: String) {
-        val params = RequestParams(url)
-        x.http().get(params, object : CommonCallback<String> {
-            override fun onSuccess(result: String) {
-                LogUtil.e("请求成功==$result")
-                //解析和显示数据
-                processData(result)
-            }
-
-            override fun onError(ex: Throwable, isOnCallback: Boolean) {
-                LogUtil.e("请求失败==" + ex.message)
-                progressbar!!.visibility = View.GONE
-                tvNodata!!.visibility = View.VISIBLE
-                tvNodata!!.text = "没有搜索到内容..."
-            }
-
-            override fun onCancelled(cex: CancelledException) {
-                LogUtil.e("onCancelled==" + cex.message)
-            }
-
-            override fun onFinished() {
-                LogUtil.e("onFinished==")
-            }
-        })
-    }
-
-    private fun processData(json: String) {
-        val bean = parseJson(json)
-        val list = bean.items
-        if (list != null && list.size > 0) {
-            //有数据
-            tvNodata!!.visibility = View.GONE
-            //设置适配器
-            adapter = SearchAdapter(this, list)
-            listview!!.adapter = adapter
+    private fun ensurePermission(): Boolean {
+        val perms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            arrayOf(Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_AUDIO)
         } else {
-            if (adapter != null) {
-                adapter = SearchAdapter(this, list)
-                listview!!.adapter = adapter
-            }
-            //没有数据
-            tvNodata!!.visibility = View.VISIBLE
-            tvNodata!!.text = "没有搜索到内容..."
+            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
         }
+        val missing = perms.filter {
+            checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (missing.isNotEmpty()) {
+            requestPermissions(missing.toTypedArray(), REQUEST_STORAGE)
+            return false
+        }
+        return true
+    }
 
-        //隐藏
-        progressbar!!.visibility = View.GONE
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_STORAGE) {
+            if (grantResults.isNotEmpty() && grantResults.all {
+                    it == PackageManager.PERMISSION_GRANTED
+                }
+            ) {
+                if (lastKeyword.isNotEmpty()) {
+                    searchLocal(lastKeyword)
+                }
+            } else {
+                Toast.makeText(this, "需要读取本地媒体的权限", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun searchLocal(keyword: String) {
+        progressbar!!.visibility = View.VISIBLE
+        tvNodata!!.visibility = View.GONE
+
+        Thread {
+            val found = ArrayList<MediaItem>()
+            val like = "%$keyword%"
+            val resolver = contentResolver
+
+            try {
+                resolver.query(
+                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                    arrayOf(
+                        MediaStore.Video.Media._ID,
+                        MediaStore.Video.Media.DISPLAY_NAME,
+                        MediaStore.Video.Media.DURATION,
+                        MediaStore.Video.Media.SIZE,
+                        MediaStore.Video.Media.DATA
+                    ),
+                    "${MediaStore.Video.Media.DISPLAY_NAME} LIKE ?",
+                    arrayOf(like),
+                    "${MediaStore.Video.Media.DISPLAY_NAME} ASC"
+                )?.use { cursor ->
+                    while (cursor.moveToNext()) {
+                        val item = MediaItem()
+                        item.id = cursor.getLong(0)
+                        item.name = cursor.getString(1)
+                        item.duration = cursor.getLong(2)
+                        item.size = cursor.getLong(3)
+                        item.data = cursor.getString(4)
+                        found.add(item)
+                    }
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+
+            try {
+                resolver.query(
+                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                    arrayOf(
+                        MediaStore.Audio.Media._ID,
+                        MediaStore.Audio.Media.DISPLAY_NAME,
+                        MediaStore.Audio.Media.DURATION,
+                        MediaStore.Audio.Media.SIZE,
+                        MediaStore.Audio.Media.ARTIST,
+                        MediaStore.Audio.Media.DATA,
+                        MediaStore.Audio.Media.ALBUM_ID
+                    ),
+                    "${MediaStore.Audio.Media.DISPLAY_NAME} LIKE ?",
+                    arrayOf(like),
+                    "${MediaStore.Audio.Media.DISPLAY_NAME} ASC"
+                )?.use { cursor ->
+                    while (cursor.moveToNext()) {
+                        val item = MediaItem()
+                        item.id = cursor.getLong(0)
+                        item.name = cursor.getString(1)
+                        item.duration = cursor.getLong(2)
+                        item.size = cursor.getLong(3)
+                        item.artist = cursor.getString(4)
+                        item.data = cursor.getString(5)
+                        item.albumId = cursor.getLong(6)
+                        found.add(item)
+                    }
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+
+            runOnUiThread {
+                results = found
+                progressbar!!.visibility = View.GONE
+                if (found.isEmpty()) {
+                    adapter = null
+                    listview!!.adapter = null
+                    tvNodata!!.visibility = View.VISIBLE
+                    tvNodata!!.text = "没有找到本地视频或音乐"
+                } else {
+                    tvNodata!!.visibility = View.GONE
+                    adapter = HistoryAdapter(this, found)
+                    listview!!.adapter = adapter
+                }
+            }
+        }.start()
     }
 
     /**
-     * @param json:解析数据
-     * @return : 返回一个实体类
-     */
-    private fun parseJson(json: String): SearchBean {
-        return Gson().fromJson(json, SearchBean::class.java)
-    }
-
-    /**
-     * 语音去搜索的方法
+     * 语音去搜索：识别结果填入搜索框
      */
     private fun showInputDialogI() {
-        //1.创建RecognizerDialog对象
         val mDialog = RecognizerDialog(this, MyInitListener())
-        //2.设置accent、 language等参数
-        mDialog.setParameter(SpeechConstant.LANGUAGE, "zh_cn") //中文
-        mDialog.setParameter(SpeechConstant.ACCENT, "mandarin") //普通话
-        //若要将UI控件用于语义理解，必须添加以下参数设置，设置之后onResult回调返回将是语义理解
-        //结果
-        // mDialog.setParameter("asr_sch", "1");
-        // mDialog.setParameter("nlp_version", "2.0");
-        //3.设置回调接口
+        mDialog.setParameter(SpeechConstant.LANGUAGE, "zh_cn")
+        mDialog.setParameter(SpeechConstant.ACCENT, "mandarin")
         mDialog.setListener(MyRecognizerDialogListener())
-        //4.显示dialog，接收语音输入
         mDialog.show()
     }
 
@@ -212,18 +236,11 @@ class SearchActivity : Activity(), View.OnClickListener {
     }
 
     internal inner class MyRecognizerDialogListener : RecognizerDialogListener {
-        /**
-         * 返回结果
-         *
-         * @param results
-         * @param b
-         */
         override fun onResult(results: RecognizerResult, b: Boolean) {
             val result = results.resultString
             val text = JsonParser.parseIatResult(result)
 
             var sn: String? = null
-            // 读取json结果中的sn字段
             try {
                 val resultJson = JSONObject(results.resultString)
                 sn = resultJson.optString("sn")
@@ -238,9 +255,7 @@ class SearchActivity : Activity(), View.OnClickListener {
                 resultBuffer.append(mIatResults[key])
             }
 
-
             var content = resultBuffer.toString()
-            //将语音识别后末尾的"。"号去掉
             content = content.replace("。", "")
 
             etSearch!!.setText(content)
@@ -248,16 +263,12 @@ class SearchActivity : Activity(), View.OnClickListener {
             Log.e(TAG, result)
         }
 
-        /**
-         * 语音输入失败
-         *
-         * @param speechError:
-         */
         override fun onError(speechError: SpeechError) {
         }
     }
 
     companion object {
         private const val TAG = "SearchActivity"
+        private const val REQUEST_STORAGE = 0x225
     }
 }

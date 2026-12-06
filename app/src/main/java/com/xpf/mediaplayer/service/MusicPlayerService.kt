@@ -787,7 +787,8 @@ class MusicPlayerService : Service() {
                     MediaStore.Audio.Media.DURATION, //视频的时长，毫秒
                     MediaStore.Audio.Media.SIZE, //文件大小，单位字节
                     MediaStore.Audio.Media.ARTIST, //演唱者
-                    MediaStore.Audio.Media.DATA //在sdcard上路径
+                    MediaStore.Audio.Media.DATA, //在sdcard上路径
+                    MediaStore.Audio.Media.ALBUM_ID //专辑封面
                 )
                 try {
                     val cursor = resolver.query(uri, objs, null, null, null)
@@ -801,6 +802,7 @@ class MusicPlayerService : Service() {
                             item.size = cursor.getLong(2)
                             item.artist = cursor.getString(3)
                             item.data = cursor.getString(4)
+                            item.albumId = cursor.getLong(5)
                             //添加到集合中
                             items.add(item)
                         }

@@ -26,7 +26,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/tv_search_bg_selector"
-                android:hint="全网搜索"
+                android:hint="搜索本地视频/音乐"
                 android:paddingLeft="8dp"
                 android:paddingRight="36dp"
                 android:singleLine="true"

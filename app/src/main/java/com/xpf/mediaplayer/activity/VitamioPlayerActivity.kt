@@ -148,6 +148,8 @@ class VitamioPlayerActivity : Activity(), View.OnClickListener {
         btnVideoStartPause = findViewById<View>(R.id.btn_video_start_pause) as ImageButton
         btnVideoNext = findViewById<View>(R.id.btn_video_next) as ImageButton
         btnVideoSwichScreen = findViewById<View>(R.id.btn_video_switch_screen) as ImageButton
+        // 更多菜单目前只在系统播放器中提供
+        findViewById<View>(R.id.btn_video_more).visibility = View.GONE
         ll_loading = findViewById<View>(R.id.ll_loading) as LinearLayout
         ll_buffer = findViewById<View>(R.id.ll_buffer) as LinearLayout
         tv_loading_speed = findViewById<View>(R.id.tv_loading_speed) as TextView

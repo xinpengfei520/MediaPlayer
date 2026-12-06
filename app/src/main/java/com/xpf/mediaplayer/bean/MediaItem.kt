@@ -9,6 +9,7 @@ import java.io.Serializable
 class MediaItem : Serializable {
 
     var id: Long = 0
+    var albumId: Long = 0
     var name: String? = null
     var duration: Long = 0
     var size: Long = 0

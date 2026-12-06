@@ -54,6 +54,22 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tv_privacy).setOnClickListener {
             showPrivacyDialog()
         }
+        findViewById<TextView>(R.id.tv_about).setOnClickListener {
+            showAboutDialog()
+        }
+    }
+
+    private fun showAboutDialog() {
+        val version = try {
+            packageManager.getPackageInfo(packageName, 0).versionName
+        } catch (e: Exception) {
+            ""
+        }
+        AlertDialog.Builder(this)
+            .setTitle("关于 321 影音")
+            .setMessage("版本：$version\n\n本地音视频播放器，支持网络串流、播放历史、后台播放和自定义播放背景。")
+            .setPositiveButton("知道了", null)
+            .show()
     }
 
     private fun showNetworkStreamDialog() {

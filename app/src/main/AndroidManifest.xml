@@ -74,10 +74,11 @@
             android:theme="@style/noAnimation_Theme" />
         <activity
             android:name=".activity.SystemPlayerActivity"
-            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout"
             android:exported="true"
             android:label="@string/player_name"
             android:screenOrientation="portrait"
+            android:supportsPictureInPicture="true"
             android:theme="@style/noAnimation_Theme">
 
             <!-- android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" -->

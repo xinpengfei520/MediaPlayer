@@ -1,5 +1,6 @@
 package com.xpf.mediaplayer.activity
 
+import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
@@ -39,6 +40,10 @@ class HistoryActivity : AppCompatActivity() {
         listView = findViewById(R.id.listView)
         tvEmpty = findViewById(R.id.tv_empty)
         listView!!.onItemClickListener = MyOnItemClickListener()
+        listView!!.setOnItemLongClickListener { _, _, position, _ ->
+            showDeleteDialog(position)
+            true
+        }
 
         loadHistory()
     }
@@ -47,6 +52,21 @@ class HistoryActivity : AppCompatActivity() {
         super.onResume()
         // 从播放页返回时刷新
         loadHistory()
+    }
+
+    private fun showDeleteDialog(position: Int) {
+        val items = history ?: return
+        if (position < 0 || position >= items.size) return
+        val item = items[position]
+        AlertDialog.Builder(this)
+            .setTitle("删除播放记录")
+            .setMessage("确定删除「${item.name}」的播放记录吗？")
+            .setPositiveButton("删除") { _, _ ->
+                HistoryManager.remove(this, item.data ?: item.name)
+                loadHistory()
+            }
+            .setNegativeButton("取消", null)
+            .show()
     }
 
     private fun loadHistory() {

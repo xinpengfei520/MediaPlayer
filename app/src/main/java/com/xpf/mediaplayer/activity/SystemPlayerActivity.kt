@@ -2,12 +2,14 @@ package com.xpf.mediaplayer.activity
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.PictureInPictureParams
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.media.AudioManager
 import android.media.MediaPlayer
@@ -20,6 +22,7 @@ import android.os.Message
 import android.os.Vibrator
 import android.util.DisplayMetrics
 import android.util.Log
+import android.util.Rational
 import android.view.GestureDetector
 import android.view.GestureDetector.SimpleOnGestureListener
 import android.view.KeyEvent
@@ -82,6 +85,10 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
     private var btnVideoStartPause: ImageButton? = null
     private var btnVideoNext: ImageButton? = null
     private var btnVideoSwitchScreen: ImageButton? = null
+    private var btnVideoMore: ImageButton? = null
+    private var playbackSpeed = 1.0f
+    private var fillScreen = false
+    private var sleepRunnable: Runnable? = null
     private var utils: Utils? = null
     private var receiver: MyBroadcastReceiver? = null
     private var ll_loading: LinearLayout? = null
@@ -284,6 +291,7 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
         btnVideoStartPause = findViewById<View>(R.id.btn_video_start_pause) as ImageButton
         btnVideoNext = findViewById<View>(R.id.btn_video_next) as ImageButton
         btnVideoSwitchScreen = findViewById<View>(R.id.btn_video_switch_screen) as ImageButton
+        btnVideoMore = findViewById<View>(R.id.btn_video_more) as ImageButton
         ll_loading = findViewById<View>(R.id.ll_loading) as LinearLayout
         ll_buffer = findViewById<View>(R.id.ll_buffer) as LinearLayout
         tv_loading_speed = findViewById<View>(R.id.tv_loading_speed) as TextView
@@ -296,6 +304,7 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
         btnVideoStartPause!!.setOnClickListener(this)
         btnVideoNext!!.setOnClickListener(this)
         btnVideoSwitchScreen!!.setOnClickListener(this)
+        btnVideoMore!!.setOnClickListener(this)
 
         //设置最大音量
         seekbarVoice!!.max = maxVolume
@@ -372,6 +381,8 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
             //切换视频模式
             setVideoMode()
             // Handle clicks for btnVideoSwichScreen
+        } else if (v === btnVideoMore) {
+            showMoreMenu()
         }
         handler.removeMessages(HIDE_MEDIACONTROLL)
         handler.sendEmptyMessageDelayed(HIDE_MEDIACONTROLL, 5000)
@@ -401,6 +412,9 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
         } else {
             //播放
             videoview!!.start()
+            if (playbackSpeed != 1.0f) {
+                videoview!!.setPlaybackSpeed(playbackSpeed)
+            }
             //按钮-暂停
             btnVideoStartPause!!.setImageResource(R.drawable.btn_video_pause_selector)
         }
@@ -493,6 +507,9 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
 
             //开始播放
             videoview!!.start()
+            if (playbackSpeed != 1.0f) {
+                videoview!!.setPlaybackSpeed(playbackSpeed)
+            }
 
             //得到视频的总时长
             val duration = videoview!!.duration
@@ -788,6 +805,108 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
         llBottom!!.visibility = View.GONE
     }
 
+    private fun showMoreMenu() {
+        val options = mutableListOf(
+            "播放倍速（${playbackSpeed}x）",
+            "画面比例（${if (fillScreen) "铺满" else "适应"}）",
+            "定时关闭"
+        )
+        val supportsPip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+        if (supportsPip) {
+            options.add("进入画中画")
+        }
+        AlertDialog.Builder(this)
+            .setTitle("更多")
+            .setItems(options.toTypedArray()) { _, which ->
+                when (which) {
+                    0 -> showSpeedDialog()
+                    1 -> {
+                        fillScreen = !fillScreen
+                        applyVideoSize()
+                    }
+                    2 -> showSleepTimerDialog()
+                    3 -> enterPip()
+                }
+            }
+            .show()
+    }
+
+    private fun showSpeedDialog() {
+        val speeds = floatArrayOf(0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f)
+        val labels = arrayOf("0.5x", "0.75x", "1.0x", "1.25x", "1.5x", "2.0x")
+        val initial = speeds.indexOfFirst { it == playbackSpeed }.let { if (it >= 0) it else 2 }
+        AlertDialog.Builder(this)
+            .setTitle("播放倍速")
+            .setSingleChoiceItems(labels, initial) { dialog, which ->
+                playbackSpeed = speeds[which]
+                if (videoview!!.isPlaying) {
+                    videoview!!.setPlaybackSpeed(playbackSpeed)
+                }
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    private fun showSleepTimerDialog() {
+        val options = arrayOf("关闭定时", "15 分钟", "30 分钟", "60 分钟")
+        AlertDialog.Builder(this)
+            .setTitle("定时关闭")
+            .setItems(options) { _, which ->
+                val minutes = when (which) {
+                    1 -> 15
+                    2 -> 30
+                    3 -> 60
+                    else -> 0
+                }
+                setSleepTimer(minutes)
+            }
+            .show()
+    }
+
+    private fun setSleepTimer(minutes: Int) {
+        sleepRunnable?.let { handler.removeCallbacks(it) }
+        sleepRunnable = null
+        if (minutes <= 0) {
+            Toast.makeText(this, "已取消定时关闭", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val runnable = Runnable {
+            videoview?.pause()
+            btnVideoStartPause?.setImageResource(R.drawable.btn_video_start_selector)
+            Toast.makeText(this, "定时关闭：已暂停播放", Toast.LENGTH_SHORT).show()
+        }
+        sleepRunnable = runnable
+        handler.postDelayed(runnable, minutes * 60 * 1000L)
+        Toast.makeText(this, "${minutes} 分钟后自动暂停", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun enterPip() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                enterPictureInPictureMode(
+                    PictureInPictureParams.Builder()
+                        .setAspectRatio(Rational(16, 9))
+                        .build()
+                )
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    override fun onPictureInPictureModeChanged(
+        isInPictureInPictureMode: Boolean,
+        newConfig: Configuration
+    ) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        if (isInPictureInPictureMode) {
+            hideMediaController()
+        } else {
+            showMediaController()
+        }
+    }
+
     private fun setVideoMode() {
         if (isFullScreen) {
             //默认
@@ -823,6 +942,11 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
      * 根据当前屏幕方向和是否全屏重新设置视频显示尺寸。
      */
     private fun applyVideoSize() {
+        if (fillScreen) {
+            videoview!!.setVideoSize(screenWidth, screenHeight)
+            return
+        }
+
         //真实视频的宽和高
         val mVideoWidth = videoWidth
         val mVideoHeight = videoHeight

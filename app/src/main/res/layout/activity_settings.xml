@@ -75,4 +75,22 @@
         android:text="隐私政策"
         android:textColor="#333333"
         android:textSize="16sp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginLeft="16dp"
+        android:background="#EEEEEE" />
+
+    <TextView
+        android:id="@+id/tv_about"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
+        android:text="关于 321 影音"
+        android:textColor="#333333"
+        android:textSize="16sp" />
 </LinearLayout>

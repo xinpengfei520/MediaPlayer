@@ -26,4 +26,18 @@ class VideoView @JvmOverloads constructor(
         l.height = videoHeight
         layoutParams = l
     }
+
+    /**
+     * 设置播放倍速。VideoView 没有公开 MediaPlayer，这里通过反射获取。
+     */
+    fun setPlaybackSpeed(speed: Float) {
+        try {
+            val field = android.widget.VideoView::class.java.getDeclaredField("mMediaPlayer")
+            field.isAccessible = true
+            val mp = field.get(this) as? android.media.MediaPlayer ?: return
+            mp.playbackParams = mp.playbackParams.setSpeed(speed)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
 }

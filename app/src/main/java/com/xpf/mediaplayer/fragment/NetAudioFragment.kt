@@ -24,8 +24,7 @@ import org.xutils.x
  * Created by Vance on 2016/9/28.
  * Function: 在线音乐
  *
- * 原 Budejie 接口已超时不可用，这里改用 iTunes Search API：
- * 返回歌曲封面与 30 秒试听地址，点击条目会用系统播放器播放试听。
+ * 使用 Audius 公开 API 拉取热门曲目，返回封面与可完整播放的流地址。
  */
 class NetAudioFragment : BaseFragment() {
     private var listview: ListView? = null
@@ -93,27 +92,33 @@ class NetAudioFragment : BaseFragment() {
     }
 
     /**
-     * 解析 iTunes Search API 返回的数据。
+     * 解析 Audius 热门曲目数据。
      */
     private fun parseTracks(json: String): ArrayList<MediaItem> {
         val items = ArrayList<MediaItem>()
         try {
-            val results = JSONObject(json).optJSONArray("results") ?: return items
-            for (i in 0 until results.length()) {
-                val track = results.getJSONObject(i)
-                val preview = track.optString("previewUrl")
-                if (preview.isEmpty()) {
+            val data = JSONObject(json).optJSONArray("data") ?: return items
+            for (i in 0 until data.length()) {
+                val track = data.getJSONObject(i)
+                if (!track.optBoolean("is_streamable", true)) {
+                    continue
+                }
+                val trackId = track.optString("id")
+                if (trackId.isEmpty()) {
                     continue
                 }
                 val item = MediaItem()
-                item.name = track.optString("trackName")
-                item.desc = track.optString("artistName")
-                item.data = preview
-                // 把 100x100 的封面换成 300x300，列表里更清晰
-                item.imageUrl = track.optString("artworkUrl100")
-                    .replace("100x100bb", "300x300bb")
+                item.name = track.optString("title")
+                val user = track.optJSONObject("user")
+                item.artist = user?.optString("name") ?: user?.optString("handle") ?: ""
+                item.desc = item.artist
+                item.data = "${Constants.AUDIUS_STREAM_BASE}$trackId/stream?app_name=${Constants.AUDIUS_APP_NAME}"
+                val artwork = track.optJSONObject("artwork")
+                item.imageUrl = artwork?.optString("480x480")
+                    ?: artwork?.optString("150x150")
+                    ?: ""
                 // 适配器按秒展示时长
-                item.duration = track.optLong("trackTimeMillis") / 1000
+                item.duration = track.optLong("duration")
                 items.add(item)
             }
         } catch (e: Exception) {

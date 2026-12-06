@@ -128,7 +128,8 @@ class AudioFragment : BaseFragment() {
                         MediaStore.Audio.Media.DURATION,  //视频的时长，毫秒
                         MediaStore.Audio.Media.SIZE,  //文件大小，单位字节
                         MediaStore.Audio.Media.ARTIST,  //演唱者
-                        MediaStore.Audio.Media.DATA //在sdcard上路径
+                        MediaStore.Audio.Media.DATA, //在sdcard上路径
+                        MediaStore.Audio.Media.ALBUM_ID //专辑封面
                     )
 
                     val cursor = resolver?.query(uri, objs, null, null, null)
@@ -150,6 +151,7 @@ class AudioFragment : BaseFragment() {
                             mediaItem.artist = artist
                             val data = cursor.getString(4)
                             mediaItem.data = data
+                            mediaItem.albumId = cursor.getLong(5)
                         }
 
                         cursor.close() //关闭

@@ -1,12 +1,15 @@
 package com.xpf.mediaplayer.adapter
 
+import android.content.ContentUris
 import android.content.Context
+import android.net.Uri
 import android.text.format.Formatter
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
 import android.widget.ImageView
 import android.widget.TextView
+import com.bumptech.glide.Glide
 import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.bean.MediaItem
 import com.xpf.mediaplayer.utils.Utils
@@ -56,7 +59,20 @@ class VideoAndAudioAdapter(
         viewHolder.tv_size.text = Formatter.formatFileSize(context, mediaItem.size)
 
         if (!isVideo) {
-            viewHolder.iv_icon.setImageResource(R.drawable.music_default_bg)
+            if (mediaItem.albumId > 0) {
+                val albumUri = ContentUris.withAppendedId(
+                    Uri.parse("content://media/external/audio/albumart"),
+                    mediaItem.albumId
+                )
+                Glide.with(viewHolder.iv_icon)
+                    .load(albumUri)
+                    .centerCrop()
+                    .placeholder(R.drawable.music_default_bg)
+                    .error(R.drawable.music_default_bg)
+                    .into(viewHolder.iv_icon)
+            } else {
+                viewHolder.iv_icon.setImageResource(R.drawable.music_default_bg)
+            }
         }
 
         return view
