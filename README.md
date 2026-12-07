@@ -209,12 +209,13 @@ Open **Local Videos** or **Local Music** to browse local media. **Online Videos*
 
 ## Screenshots
 
-| | |
+| Online videos | Online music |
 | --- | --- |
-| ![Screenshot 1](image/example1.png) | ![Screenshot 2](image/example2.png) |
-| ![Screenshot 3](image/example3.png) | ![Screenshot 4](image/example4.png) |
-| ![Screenshot 5](image/example5.png) | ![Screenshot 6](image/example6.png) |
-| ![Screenshot 7](image/example7.png) | |
+| ![Online videos](image/screenshot-online-video.png) | ![Online music](image/screenshot-online-music.png) |
+
+| Settings | Player background |
+| --- | --- |
+| ![Settings](image/screenshot-settings.png) | ![Player background](image/screenshot-background.png) |
 
 ## Project structure
 

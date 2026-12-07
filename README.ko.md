@@ -209,12 +209,13 @@ adb shell am start -n com.xpf.mediaplayer/.activity.WelcomeActivity
 
 ## 스크린샷
 
-| | |
+| 온라인 동영상 | 온라인 음악 |
 | --- | --- |
-| ![스크린샷 1](image/example1.png) | ![스크린샷 2](image/example2.png) |
-| ![스크린샷 3](image/example3.png) | ![스크린샷 4](image/example4.png) |
-| ![스크린샷 5](image/example5.png) | ![스크린샷 6](image/example6.png) |
-| ![스크린샷 7](image/example7.png) | |
+| ![온라인 동영상](image/screenshot-online-video.png) | ![온라인 음악](image/screenshot-online-music.png) |
+
+| 설정 | 재생 화면 배경 |
+| --- | --- |
+| ![설정](image/screenshot-settings.png) | ![재생 화면 배경](image/screenshot-background.png) |
 
 ## 프로젝트 구조
 

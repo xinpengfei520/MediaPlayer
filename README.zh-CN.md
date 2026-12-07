@@ -209,12 +209,13 @@ adb shell am start -n com.xpf.mediaplayer/.activity.WelcomeActivity
 
 ## 截图
 
-| | |
+| 在线视频 | 在线音乐 |
 | --- | --- |
-| ![截图 1](image/example1.png) | ![截图 2](image/example2.png) |
-| ![截图 3](image/example3.png) | ![截图 4](image/example4.png) |
-| ![截图 5](image/example5.png) | ![截图 6](image/example6.png) |
-| ![截图 7](image/example7.png) | |
+| ![在线视频](image/screenshot-online-video.png) | ![在线音乐](image/screenshot-online-music.png) |
+
+| 设置 | 播放页背景 |
+| --- | --- |
+| ![设置](image/screenshot-settings.png) | ![播放页背景](image/screenshot-background.png) |
 
 ## 项目结构
 
