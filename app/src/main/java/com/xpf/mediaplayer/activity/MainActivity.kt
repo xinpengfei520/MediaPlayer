@@ -99,6 +99,10 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        if (savedInstanceState != null) {
+            position = savedInstanceState.getInt(KEY_TAB, 0).coerceIn(0, 3)
+        }
+
         setupMiniPlayer()
         initFragment()
 
@@ -106,7 +110,7 @@ class MainActivity : AppCompatActivity() {
          * 设置 RadioGroup 状态改变的监听
          */
         rg_main!!.setOnCheckedChangeListener(MyOnCheckedChangeListener())
-        rg_main!!.check(R.id.rb_main_video)
+        rg_main!!.check(tabIdFor(position))
 
         checkPrivacyConsent()
         PgyerApi.checkUpdate(this)
@@ -120,46 +124,40 @@ class MainActivity : AppCompatActivity() {
                 R.id.rb_net_video -> position = 2
                 R.id.rb_net_music -> position = 3
             }
-            // TODO: 2024/6/2 convert to if else
             val toFragment = getFragment(position)
-            //            switchFragment(toFragment);
-            switchFragment(context, toFragment)
+            switchFragment(toFragment)
         }
     }
 
     /**
-     * @param fromFragment : 在点击这个时刻正在显示
-     * @param toFragment   : 在点击后这个时刻马上要显示
+     * 只显示目标 Fragment，隐藏容器内其他已恢复的 Fragment。
      */
-    private fun switchFragment(fromFragment: Fragment?, toFragment: Fragment?) {
-        //fromFragment 传入的content
-        //fromFragment上一次显示
+    private fun switchFragment(toFragment: Fragment) {
+        if (toFragment === context) return
+        context = toFragment
 
-        if (toFragment !== context) { //才去显示
-//            context = fromFragment;
-            context = toFragment //videoFragment
+        val transaction = supportFragmentManager.beginTransaction()
 
-            if (toFragment != null) {
-                val transaction = supportFragmentManager.beginTransaction()
-
-                if (!toFragment.isAdded) {
-                    //隐藏之前显示的fromFragment
-                    if (fromFragment != null) {
-                        transaction.hide(fromFragment)
-                    }
-                    //添加toFragment
-                    transaction.add(R.id.fl_main_container, toFragment).commit()
-                    //                    transaction.commit();
-                } else {
-                    //隐藏之前显示fromFragment
-                    if (fromFragment != null) {
-                        transaction.hide(fromFragment)
-                    }
-                    //显示toFragment
-                    transaction.show(toFragment).commit()
-                }
+        // 隐藏所有其他 Fragment，避免 Activity 重建后多个页面叠加显示
+        fragments?.forEach { fragment ->
+            if (fragment !== toFragment && fragment.isAdded && !fragment.isHidden) {
+                transaction.hide(fragment)
             }
         }
+
+        // 兼容旧版本未打 tag 的 Fragment，升级后重建时清理掉
+        supportFragmentManager.fragments.forEach { fragment ->
+            if (fragment !== toFragment && fragment.tag == null && fragment.isAdded) {
+                transaction.remove(fragment)
+            }
+        }
+
+        if (!toFragment.isAdded) {
+            transaction.add(R.id.fl_main_container, toFragment, fragmentTag(toFragment))
+        } else {
+            transaction.show(toFragment)
+        }
+        transaction.commit()
 
 
         /* Fragment fragment = getFragment(0);
@@ -190,10 +188,37 @@ class MainActivity : AppCompatActivity() {
      */
     private fun initFragment() {
         fragments = ArrayList()
-        fragments!!.add(VideoFragment()) //本地视频
-        fragments!!.add(AudioFragment()) //本地音频
-        fragments!!.add(NetVideoFragment()) //网络视频
-        fragments!!.add(NetAudioFragment()) //网络音频
+        fragments!!.add(getOrCreateFragment(TAG_VIDEO) { VideoFragment() })
+        fragments!!.add(getOrCreateFragment(TAG_AUDIO) { AudioFragment() })
+        fragments!!.add(getOrCreateFragment(TAG_NET_VIDEO) { NetVideoFragment() })
+        fragments!!.add(getOrCreateFragment(TAG_NET_AUDIO) { NetAudioFragment() })
+    }
+
+    /**
+     * Activity 重建时优先复用 FragmentManager 恢复的实例，避免重复添加。
+     */
+    private fun getOrCreateFragment(tag: String, create: () -> BaseFragment): BaseFragment {
+        val existing = supportFragmentManager.findFragmentByTag(tag)
+        return if (existing is BaseFragment) existing else create()
+    }
+
+    private fun fragmentTag(fragment: Fragment): String {
+        return when (fragment) {
+            is VideoFragment -> TAG_VIDEO
+            is AudioFragment -> TAG_AUDIO
+            is NetVideoFragment -> TAG_NET_VIDEO
+            is NetAudioFragment -> TAG_NET_AUDIO
+            else -> fragment.javaClass.name
+        }
+    }
+
+    private fun tabIdFor(position: Int): Int {
+        return when (position) {
+            1 -> R.id.rb_main_music
+            2 -> R.id.rb_net_video
+            3 -> R.id.rb_net_music
+            else -> R.id.rb_main_video
+        }
     }
 
     private var isExit = false
@@ -322,6 +347,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt(KEY_TAB, position)
+        super.onSaveInstanceState(outState)
+    }
+
     override fun onStart() {
         super.onStart()
         if (!isBound) {
@@ -341,5 +371,13 @@ class MainActivity : AppCompatActivity() {
             isBound = false
         }
         service = null
+    }
+
+    companion object {
+        private const val KEY_TAB = "selected_tab"
+        private const val TAG_VIDEO = "tab_video"
+        private const val TAG_AUDIO = "tab_audio"
+        private const val TAG_NET_VIDEO = "tab_net_video"
+        private const val TAG_NET_AUDIO = "tab_net_audio"
     }
 }
