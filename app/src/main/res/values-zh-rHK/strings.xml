@@ -191,7 +191,6 @@
     <string name="media_net_video_empty">暫無影片，點擊重試</string>
 
     <!-- 歡迎頁 -->
-    <string name="welcome_starting">正在啟動中…</string>
 
     <!-- 權限 -->
     <string name="permission_video">需要讀取影片的權限</string>

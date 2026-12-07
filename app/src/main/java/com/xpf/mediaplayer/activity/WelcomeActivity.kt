@@ -27,7 +27,7 @@ class WelcomeActivity : AppCompatActivity() {
         setContentView(binding.root)
         lifecycleScope.launch {
             withContext(Dispatchers.IO) {
-                delay(1000)
+                delay(600)
             }
             startMainActivity()
         }

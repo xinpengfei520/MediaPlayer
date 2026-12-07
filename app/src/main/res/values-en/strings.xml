@@ -191,7 +191,6 @@
     <string name="media_net_video_empty">No videos. Tap to retry.</string>
 
     <!-- Welcome -->
-    <string name="welcome_starting">Starting…</string>
 
     <!-- Permissions -->
     <string name="permission_video">Video access permission is required</string>

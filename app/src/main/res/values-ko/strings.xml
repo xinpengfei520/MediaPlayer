@@ -191,7 +191,6 @@
     <string name="media_net_video_empty">동영상이 없습니다. 탭하여 다시 시도</string>
 
     <!-- 시작 화면 -->
-    <string name="welcome_starting">시작하는 중…</string>
 
     <!-- 권한 -->
     <string name="permission_video">동영상 접근 권한이 필요합니다</string>

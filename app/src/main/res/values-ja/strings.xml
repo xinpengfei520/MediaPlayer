@@ -191,7 +191,6 @@
     <string name="media_net_video_empty">動画がありません。タップして再試行</string>
 
     <!-- 起動画面 -->
-    <string name="welcome_starting">起動中…</string>
 
     <!-- 権限 -->
     <string name="permission_video">動画へのアクセス権限が必要です</string>

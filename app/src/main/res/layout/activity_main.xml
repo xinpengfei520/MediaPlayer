@@ -35,7 +35,7 @@
             android:layout_width="0dp"
             android:layout_height="56dp"
             android:layout_weight="1"
-            android:drawableTop="@drawable/rb_main_video"
+            android:drawableTop="@drawable/tab_video"
             android:text="@string/tab_local_video" />
 
         <RadioButton
@@ -44,7 +44,7 @@
             android:layout_width="0dp"
             android:layout_height="56dp"
             android:layout_weight="1"
-            android:drawableTop="@drawable/rb_main_music"
+            android:drawableTop="@drawable/tab_music"
             android:text="@string/tab_local_music" />
 
         <RadioButton
@@ -53,7 +53,7 @@
             android:layout_width="0dp"
             android:layout_height="56dp"
             android:layout_weight="1"
-            android:drawableTop="@drawable/rb_net_video"
+            android:drawableTop="@drawable/tab_net_video"
             android:text="@string/tab_online_video" />
 
         <RadioButton
@@ -62,7 +62,7 @@
             android:layout_width="0dp"
             android:layout_height="56dp"
             android:layout_weight="1"
-            android:drawableTop="@drawable/rb_net_music"
+            android:drawableTop="@drawable/tab_net_music"
             android:text="@string/tab_online_music" />
     </RadioGroup>
 
