@@ -10,11 +10,9 @@
     <string name="common_remove">삭제</string>
     <string name="common_search">검색</string>
     <string name="common_more">더보기</string>
-    <string name="common_settings">설정</string>
     <string name="common_known">확인</string>
     <string name="common_tip">알림</string>
     <string name="common_play">재생</string>
-    <string name="common_pause">일시정지</string>
     <string name="common_loading">불러오는 중…</string>
     <string name="common_buffering">버퍼링 중…</string>
     <string name="popup_input_hint">텍스트를 입력하세요</string>
@@ -161,7 +159,6 @@
 
     <!-- 미디어 라이브러리 -->
     <string name="media_empty_video">미디어를 찾을 수 없습니다…</string>
-    <string name="media_empty_audio">음악이 없습니다. 탭하여 다시 시도</string>
     <string name="media_net_error">데이터를 불러오지 못했습니다…</string>
     <string name="media_video_name">동영상 이름</string>
     <string name="media_video_desc">동영상 설명</string>
@@ -176,7 +173,6 @@
     <!-- 권한 -->
     <string name="permission_video">동영상 접근 권한이 필요합니다</string>
     <string name="permission_audio">음악 접근 권한이 필요합니다</string>
-    <string name="permission_rejected">권한이 거부되었습니다</string>
 
     <!-- 알림 및 미디어 세션 -->
     <string name="notification_channel_name">음악 재생</string>

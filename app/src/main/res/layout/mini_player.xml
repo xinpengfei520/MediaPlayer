@@ -5,8 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="56dp"
     android:background="@color/surface_secondary"
-    android:paddingLeft="12dp"
-    android:paddingRight="8dp"
+    android:paddingStart="12dp"
+    android:paddingEnd="8dp"
     android:visibility="gone">
 
     <ImageView
@@ -14,6 +14,7 @@
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:layout_centerVertical="true"
+        android:importantForAccessibility="no"
         android:scaleType="centerCrop"
         android:src="@drawable/video_default" />
 
@@ -21,10 +22,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_centerVertical="true"
-        android:layout_marginLeft="10dp"
-        android:layout_marginRight="6dp"
-        android:layout_toLeftOf="@id/btn_mini_play"
-        android:layout_toRightOf="@id/iv_mini_icon"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="6dp"
+        android:layout_toStartOf="@id/btn_mini_play"
+        android:layout_toEndOf="@id/iv_mini_icon"
         android:orientation="vertical">
 
         <TextView
@@ -54,7 +55,7 @@
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:layout_centerVertical="true"
-        android:layout_toLeftOf="@id/btn_mini_close"
+        android:layout_toStartOf="@id/btn_mini_close"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/player_play_pause"
         android:padding="8dp"
@@ -66,7 +67,7 @@
         android:id="@+id/btn_mini_close"
         android:layout_width="36dp"
         android:layout_height="36dp"
-        android:layout_alignParentRight="true"
+        android:layout_alignParentEnd="true"
         android:layout_centerVertical="true"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/common_close"

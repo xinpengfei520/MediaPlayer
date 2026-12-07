@@ -10,11 +10,9 @@
     <string name="common_remove">Remove</string>
     <string name="common_search">Search</string>
     <string name="common_more">More</string>
-    <string name="common_settings">Settings</string>
     <string name="common_known">Got it</string>
     <string name="common_tip">Notice</string>
     <string name="common_play">Play</string>
-    <string name="common_pause">Pause</string>
     <string name="common_loading">Loading…</string>
     <string name="common_buffering">Buffering…</string>
     <string name="popup_input_hint">Enter text</string>
@@ -161,7 +159,6 @@
 
     <!-- Media library -->
     <string name="media_empty_video">No media found…</string>
-    <string name="media_empty_audio">No music yet. Tap to retry.</string>
     <string name="media_net_error">Failed to load data…</string>
     <string name="media_video_name">Video name</string>
     <string name="media_video_desc">Video description</string>
@@ -176,7 +173,6 @@
     <!-- Permissions -->
     <string name="permission_video">Video access permission is required</string>
     <string name="permission_audio">Music access permission is required</string>
-    <string name="permission_rejected">Permission denied</string>
 
     <!-- Notification and media session -->
     <string name="notification_channel_name">Music playback</string>

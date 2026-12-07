@@ -13,7 +13,7 @@
         android:id="@+id/tv_search"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="12dp"
+        android:layout_marginStart="12dp"
         android:layout_weight="1"
         android:background="@drawable/tv_search_bg_selector"
         android:drawablePadding="5dp"
@@ -26,8 +26,8 @@
         android:id="@+id/iv_history"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="12dp"
-        android:layout_marginRight="12dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
         android:contentDescription="@string/title_history"
         android:src="@drawable/ic_topbanner_record" />
 
@@ -35,7 +35,7 @@
         android:id="@+id/iv_settings"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginRight="12dp"
+        android:layout_marginEnd="12dp"
         android:contentDescription="@string/title_settings"
         android:src="@drawable/ic_settings" />
 

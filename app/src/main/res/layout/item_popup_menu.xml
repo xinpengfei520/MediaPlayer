@@ -4,8 +4,8 @@
     android:layout_width="match_parent"
     android:layout_height="48dp"
     android:gravity="center_vertical"
-    android:paddingLeft="20dp"
-    android:paddingRight="20dp"
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp"
     android:textColor="@color/text_primary"
     android:textSize="15sp"
     app:xp_pressedAlpha="0.6" />

@@ -26,6 +26,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerHorizontal="true"
+            android:importantForAccessibility="no"
             android:src="@drawable/now_playing_matrix_01"
             android:visibility="gone" />
 
@@ -67,9 +68,9 @@
             android:id="@+id/tv_time"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="right"
-            android:layout_marginRight="8dp"
-            android:text="00:00/30:00"
+            android:layout_gravity="end"
+            android:layout_marginEnd="8dp"
+            tools:text="00:00/30:00"
             android:textColor="@android:color/white" />
 
         <SeekBar
@@ -140,9 +141,9 @@
         android:id="@+id/btn_audio_more"
         android:layout_width="40dp"
         android:layout_height="40dp"
-        android:layout_alignParentRight="true"
+        android:layout_alignParentEnd="true"
         android:layout_marginTop="30dp"
-        android:layout_marginRight="16dp"
+        android:layout_marginEnd="16dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/common_more"
         android:padding="8dp"
@@ -154,9 +155,9 @@
         android:id="@+id/btn_audio_queue"
         android:layout_width="40dp"
         android:layout_height="40dp"
-        android:layout_alignParentRight="true"
+        android:layout_alignParentEnd="true"
         android:layout_marginTop="80dp"
-        android:layout_marginRight="16dp"
+        android:layout_marginEnd="16dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/audio_queue"
         android:padding="8dp"

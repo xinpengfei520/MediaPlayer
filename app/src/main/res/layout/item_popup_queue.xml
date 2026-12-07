@@ -5,8 +5,8 @@
     android:layout_height="48dp"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingLeft="20dp"
-    android:paddingRight="8dp">
+    android:paddingStart="20dp"
+    android:paddingEnd="8dp">
 
     <com.pichs.xwidget.view.XTextView
         android:id="@+id/tv_queue_item"

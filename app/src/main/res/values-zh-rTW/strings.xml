@@ -10,13 +10,11 @@
     <string name="common_remove">移出</string>
     <string name="common_search">搜尋</string>
     <string name="common_more">更多</string>
-    <string name="common_settings">設定</string>
     <string name="common_known">知道了</string>
     <string name="common_tip">提示</string>
     <string name="common_play">播放</string>
-    <string name="common_pause">暫停</string>
-    <string name="common_loading">正在載入中...</string>
-    <string name="common_buffering">正在緩衝中...</string>
+    <string name="common_loading">正在載入中…</string>
+    <string name="common_buffering">正在緩衝中…</string>
     <string name="popup_input_hint">請輸入內容</string>
     <string name="background_preview">背景預覽</string>
     <string name="background_selected">已選中</string>
@@ -40,7 +38,7 @@
     <string name="search_empty_keyword">請輸入搜尋關鍵詞</string>
     <string name="search_permission">需要讀取本地媒體的權限</string>
     <string name="search_no_result">沒有找到本地影片或音樂</string>
-    <string name="search_init_failed">初始化出錯了...</string>
+    <string name="search_init_failed">初始化出錯了…</string>
 
     <!-- 設定 -->
     <string name="settings_background">播放頁背景</string>
@@ -93,7 +91,7 @@
     <string name="audio_play_mode_single">單曲播放</string>
     <string name="audio_play_mode_all">全部循環</string>
     <string name="audio_unknown_song">未知歌曲</string>
-    <string name="audio_no_lyric">沒有找到歌詞...</string>
+    <string name="audio_no_lyric">沒有找到歌詞…</string>
     <string name="audio_sleep_timer">睡眠定時</string>
     <string name="audio_equalizer">等化器</string>
     <string name="eq_title">等化器</string>
@@ -160,9 +158,8 @@
     <string name="sort_label">排序：%1$s</string>
 
     <!-- 媒體庫 -->
-    <string name="media_empty_video">沒有發現資源...</string>
-    <string name="media_empty_audio">暫無音樂，點擊重試</string>
-    <string name="media_net_error">請求資料失敗...</string>
+    <string name="media_empty_video">沒有發現資源…</string>
+    <string name="media_net_error">請求資料失敗…</string>
     <string name="media_video_name">影片的名稱</string>
     <string name="media_video_desc">影片描述資訊</string>
     <string name="media_video_duration">影片時長</string>
@@ -171,12 +168,11 @@
     <string name="media_net_video_empty">暫無影片，點擊重試</string>
 
     <!-- 歡迎頁 -->
-    <string name="welcome_starting">正在啟動中...</string>
+    <string name="welcome_starting">正在啟動中…</string>
 
     <!-- 權限 -->
     <string name="permission_video">需要讀取影片的權限</string>
     <string name="permission_audio">需要讀取音樂的權限</string>
-    <string name="permission_rejected">您拒絕了權限！</string>
 
     <!-- 通知與媒體會話 -->
     <string name="notification_channel_name">音樂播放</string>
