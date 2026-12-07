@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/window_background"
@@ -8,144 +7,18 @@
 
     <include layout="@layout/common_toolbar" />
 
-    <TextView
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingLeft="16dp"
-        android:paddingTop="18dp"
-        android:paddingRight="16dp"
-        android:text="@string/settings_background"
-        android:textColor="@color/text_primary"
-        android:textSize="16sp"
-        android:textStyle="bold" />
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:overScrollMode="never">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingLeft="16dp"
-        android:paddingTop="4dp"
-        android:paddingRight="16dp"
-        android:paddingBottom="8dp"
-        android:text="@string/settings_background_hint"
-        android:textColor="@color/text_hint"
-        android:textSize="12sp" />
-
-    <GridView
-        android:id="@+id/grid_background"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:columnWidth="150dp"
-        android:horizontalSpacing="12dp"
-        android:numColumns="2"
-        android:padding="16dp"
-        android:stretchMode="columnWidth"
-        android:verticalSpacing="12dp" />
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/divider" />
-
-    <com.pichs.xwidget.view.XTextView
-        android:id="@+id/tv_theme"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:gravity="center_vertical"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp"
-        android:text="@string/settings_theme"
-        android:textColor="@color/text_primary"
-        android:textSize="16sp"
-        app:xp_pressedAlpha="0.6" />
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginLeft="16dp"
-        android:background="@color/divider" />
-
-    <com.pichs.xwidget.view.XTextView
-        android:id="@+id/tv_language"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:gravity="center_vertical"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp"
-        android:text="@string/settings_language"
-        android:textColor="@color/text_primary"
-        android:textSize="16sp"
-        app:xp_pressedAlpha="0.6" />
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginLeft="16dp"
-        android:background="@color/divider" />
-
-    <com.pichs.xwidget.view.XTextView
-        android:id="@+id/tv_favorites"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:gravity="center_vertical"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp"
-        android:text="@string/settings_favorites"
-        android:textColor="@color/text_primary"
-        android:textSize="16sp"
-        app:xp_pressedAlpha="0.6" />
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginLeft="16dp"
-        android:background="@color/divider" />
-
-    <com.pichs.xwidget.view.XTextView
-        android:id="@+id/tv_network_stream"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:gravity="center_vertical"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp"
-        android:text="@string/settings_network_stream"
-        android:textColor="@color/text_primary"
-        android:textSize="16sp"
-        app:xp_pressedAlpha="0.6" />
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginLeft="16dp"
-        android:background="@color/divider" />
-
-    <com.pichs.xwidget.view.XTextView
-        android:id="@+id/tv_privacy"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:gravity="center_vertical"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp"
-        android:text="@string/settings_privacy"
-        android:textColor="@color/text_primary"
-        android:textSize="16sp"
-        app:xp_pressedAlpha="0.6" />
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginLeft="16dp"
-        android:background="@color/divider" />
-
-    <com.pichs.xwidget.view.XTextView
-        android:id="@+id/tv_about"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:gravity="center_vertical"
-        android:paddingLeft="16dp"
-        android:paddingRight="16dp"
-        android:text="@string/settings_about"
-        android:textColor="@color/text_primary"
-        android:textSize="16sp"
-        app:xp_pressedAlpha="0.6" />
+        <LinearLayout
+            android:id="@+id/settings_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="8dp" />
+    </ScrollView>
 </LinearLayout>

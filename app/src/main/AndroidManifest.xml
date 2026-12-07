@@ -361,6 +361,9 @@
             android:name=".activity.SettingsActivity"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".activity.BackgroundActivity"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".activity.FavoritesActivity"
             android:screenOrientation="portrait" />
     </application>
