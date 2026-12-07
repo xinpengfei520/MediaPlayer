@@ -15,6 +15,16 @@
         android:paddingRight="12dp"
         app:xp_pressedAlpha="0.6">
 
+        <ImageView
+            android:id="@+id/iv_entry_icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginRight="14dp"
+            android:importantForAccessibility="no"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_settings_background"
+            app:tint="@color/text_secondary" />
+
         <com.pichs.xwidget.view.XTextView
             android:id="@+id/tv_entry_title"
             android:layout_width="0dp"

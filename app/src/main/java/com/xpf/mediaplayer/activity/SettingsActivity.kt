@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -21,7 +22,11 @@ import com.xpf.mediaplayer.widget.AppPopup
  */
 class SettingsActivity : AppCompatActivity() {
 
-    private data class SettingsEntry(val title: String, val onClick: () -> Unit)
+    private data class SettingsEntry(
+        val iconRes: Int,
+        val title: String,
+        val onClick: () -> Unit
+    )
 
     private data class LanguageOption(val tag: String?, val label: String)
 
@@ -41,6 +46,7 @@ class SettingsActivity : AppCompatActivity() {
         for (entry in settingsEntries()) {
             val row = LayoutInflater.from(this)
                 .inflate(R.layout.item_settings_entry, container, false)
+            row.findViewById<ImageView>(R.id.iv_entry_icon).setImageResource(entry.iconRes)
             row.findViewById<TextView>(R.id.tv_entry_title).text = entry.title
             row.findViewById<View>(R.id.rl_entry).setOnClickListener { entry.onClick() }
             container.addView(row)
@@ -48,25 +54,46 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun settingsEntries(): List<SettingsEntry> = listOf(
-        SettingsEntry(getString(R.string.settings_background)) {
+        SettingsEntry(
+            R.drawable.ic_settings_background,
+            getString(R.string.settings_background)
+        ) {
             startActivity(Intent(this, BackgroundActivity::class.java))
         },
-        SettingsEntry(getString(R.string.settings_theme_current, currentThemeLabel())) {
+        SettingsEntry(
+            R.drawable.ic_settings_theme,
+            getString(R.string.settings_theme_current, currentThemeLabel())
+        ) {
             showThemeDialog()
         },
-        SettingsEntry(getString(R.string.settings_language_current, currentLanguageLabel())) {
+        SettingsEntry(
+            R.drawable.ic_settings_language,
+            getString(R.string.settings_language_current, currentLanguageLabel())
+        ) {
             showLanguageDialog()
         },
-        SettingsEntry(getString(R.string.settings_favorites)) {
+        SettingsEntry(
+            R.drawable.ic_settings_favorites,
+            getString(R.string.settings_favorites)
+        ) {
             startActivity(Intent(this, FavoritesActivity::class.java))
         },
-        SettingsEntry(getString(R.string.settings_network_stream)) {
+        SettingsEntry(
+            R.drawable.ic_settings_stream,
+            getString(R.string.settings_network_stream)
+        ) {
             showNetworkStreamDialog()
         },
-        SettingsEntry(getString(R.string.settings_privacy)) {
+        SettingsEntry(
+            R.drawable.ic_settings_privacy,
+            getString(R.string.settings_privacy)
+        ) {
             showPrivacyDialog()
         },
-        SettingsEntry(getString(R.string.settings_about)) {
+        SettingsEntry(
+            R.drawable.ic_settings_about,
+            getString(R.string.settings_about)
+        ) {
             showAboutDialog()
         }
     )
