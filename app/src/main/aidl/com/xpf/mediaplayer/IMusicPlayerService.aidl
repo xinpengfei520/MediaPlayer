@@ -129,4 +129,39 @@ interface IMusicPlayerService {
         * 当前播放位置
         */
        int getQueuePosition();
+
+       /**
+        * 设置播放倍速（0.5x - 2.0x）
+        */
+       void setPlaybackSpeed(float speed);
+
+       /**
+        * 得到当前播放倍速
+        */
+       float getPlaybackSpeed();
+
+       /**
+        * 调整播放队列顺序
+        */
+       void moveQueueItem(int from, int to);
+
+       /**
+        * 设置睡眠定时，0 表示取消
+        */
+       void setSleepTimer(int minutes);
+
+       /**
+        * 均衡器
+        */
+       int getEqualizerBandCount();
+       int getEqualizerBandLevel(int band);
+       int getEqualizerBandFrequency(int band);
+       int[] getEqualizerBandLevelRange();
+       void setEqualizerBandLevel(int band, int level);
+       void setEqualizerPreset(int preset);
+       int getEqualizerPreset();
+       String[] getEqualizerPresetNames();
+       void setEqualizerEnabled(boolean enabled);
+       boolean isEqualizerEnabled();
+       void resetEqualizer();
 }

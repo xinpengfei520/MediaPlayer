@@ -94,6 +94,23 @@
     <string name="audio_play_mode_all">Repeat all</string>
     <string name="audio_unknown_song">Unknown track</string>
     <string name="audio_no_lyric">No lyrics found…</string>
+    <string name="audio_sleep_timer">Sleep timer</string>
+    <string name="audio_equalizer">Equalizer</string>
+    <string name="eq_title">Equalizer</string>
+    <string name="eq_enabled">Enable equalizer</string>
+    <string name="eq_preset">Preset</string>
+    <string name="eq_custom">Custom</string>
+    <string name="eq_reset">Reset</string>
+    <string name="eq_unavailable">Play some music first</string>
+    <string name="eq_unsupported">Equalizer is not supported on this device</string>
+    <string name="queue_move_up">Move up</string>
+    <string name="queue_move_down">Move down</string>
+    <string name="player_subtitle_pick">Choose subtitle…</string>
+    <string name="player_subtitle_delay_plus">Subtitle delay +0.5s</string>
+    <string name="player_subtitle_delay_minus">Subtitle delay -0.5s</string>
+    <string name="player_subtitle_delay_reset">Reset subtitle delay</string>
+    <string name="player_subtitle_loaded">Subtitle loaded: %1$s</string>
+    <string name="player_subtitle_load_failed">Failed to load subtitle</string>
 
     <!-- Video player -->
     <string name="player_video_name">Video name</string>

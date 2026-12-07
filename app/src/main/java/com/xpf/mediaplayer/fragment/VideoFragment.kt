@@ -94,7 +94,7 @@ class VideoFragment : BaseFragment() {
                 override fun run() {
                     super.run()
                     val loaded = ArrayList<MediaItem>()
-                    val resolver = context!!.contentResolver
+                    val resolver = requireContext().contentResolver
                     val uri = MediaStore.Video.Media.EXTERNAL_CONTENT_URI
                     val objs = arrayOf(
                         MediaStore.Video.Media._ID,
@@ -235,7 +235,7 @@ class VideoFragment : BaseFragment() {
         val options = arrayListOf(getString(R.string.filter_all))
         options.addAll(buckets)
         val checked = if (selectedBucket == null) 0 else buckets.indexOf(selectedBucket) + 1
-        AppPopup.menu(context!!, getString(R.string.filter_by_folder), options, checked) { which ->
+        AppPopup.menu(requireContext(), getString(R.string.filter_by_folder), options, checked) { which ->
             selectedBucket = if (which == 0) null else buckets[which - 1]
             tvFilter?.text = getString(R.string.filter_category, options[which])
             applyFilter()
@@ -252,7 +252,7 @@ class VideoFragment : BaseFragment() {
 
     private fun showSortDialog() {
         val options = arrayOf(getString(R.string.sort_name), getString(R.string.sort_duration), getString(R.string.sort_size))
-        AppPopup.menu(context!!, getString(R.string.sort_title), options.toList()) { which ->
+        AppPopup.menu(requireContext(), getString(R.string.sort_title), options.toList()) { which ->
             sortOrder = when (which) {
                 0 -> "${MediaStore.Video.Media.DISPLAY_NAME} ASC"
                 1 -> "${MediaStore.Video.Media.DURATION} DESC"
@@ -265,12 +265,12 @@ class VideoFragment : BaseFragment() {
 
     private fun showFavoriteDialog(item: MediaItem) {
         AppPopup.confirm(
-            context!!,
+            requireContext(),
             getString(R.string.favorites_add),
             getString(R.string.favorites_confirm_message, item.name ?: ""),
             positive = getString(R.string.favorites_add),
             onPositive = {
-                val added = FavoritesManager.add(context!!, item)
+                val added = FavoritesManager.add(requireContext(), item)
                 Toast.makeText(
                     context,
                     if (added) getString(R.string.favorites_added) else getString(R.string.favorites_exists),
@@ -303,7 +303,7 @@ class VideoFragment : BaseFragment() {
 
             //传递位置
             intent.putExtra("position", position)
-            context!!.startActivity(intent)
+            requireContext().startActivity(intent)
         }
     }
 

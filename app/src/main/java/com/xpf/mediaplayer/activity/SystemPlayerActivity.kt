@@ -13,6 +13,7 @@ import android.media.AudioManager
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
+import android.provider.OpenableColumns
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -34,12 +35,14 @@ import android.widget.SeekBar
 import android.widget.SeekBar.OnSeekBarChangeListener
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.bean.MediaItem
 import com.xpf.mediaplayer.utils.HistoryManager
 import com.xpf.mediaplayer.utils.LogUtil
-import com.xpf.mediaplayer.utils.SrtParser
 import com.xpf.mediaplayer.utils.SubtitleCue
+import com.xpf.mediaplayer.utils.SubtitleLoader
 import com.xpf.mediaplayer.utils.Utils
 import com.xpf.mediaplayer.utils.VideoResumeManager
 import com.xpf.mediaplayer.view.VideoView
@@ -94,6 +97,16 @@ class SystemPlayerActivity : AppCompatActivity(), View.OnClickListener {
     private var tvSubtitle: TextView? = null
     private var subtitleCues: List<SubtitleCue> = emptyList()
     private var subtitleEnabled = true
+    private var subtitleDelayMs = 0
+    private var subtitleName: String? = null
+
+    private val subtitlePicker = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            loadPickedSubtitle(uri)
+        }
+    }
     private var utils: Utils? = null
     private var receiver: MyBroadcastReceiver? = null
     private var ll_loading: LinearLayout? = null
@@ -326,7 +339,12 @@ class SystemPlayerActivity : AppCompatActivity(), View.OnClickListener {
         receiver = MyBroadcastReceiver()
         val filter = IntentFilter()
         filter.addAction(Intent.ACTION_BATTERY_CHANGED)
-        registerReceiver(receiver, filter)
+        ContextCompat.registerReceiver(
+            this,
+            receiver,
+            filter,
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
 
         //2.创建手势识别器
         detector = GestureDetector(this, MySimpleOnGestureListener())
@@ -834,14 +852,22 @@ class SystemPlayerActivity : AppCompatActivity(), View.OnClickListener {
 
     private fun showMoreMenu() {
         val actions = mutableListOf<Pair<String, () -> Unit>>()
-        actions.add(getString(R.string.player_speed_label, playbackSpeed) to { showSpeedDialog() })
+        actions.add(getString(R.string.player_speed_label, playbackSpeed.toString()) to { showSpeedDialog() })
         actions.add(getString(R.string.player_aspect_label, getString(if (fillScreen) R.string.player_aspect_fill else R.string.player_aspect_fit)) to {
             fillScreen = !fillScreen
             applyVideoSize()
         })
         actions.add(getString(R.string.player_sleep_timer) to { showSleepTimerDialog() })
+        val path = currentPath()
+        val localPlayback = !path.isNullOrEmpty() && utils?.isNetUrl(path) != true
+        if (localPlayback) {
+            actions.add(getString(R.string.player_subtitle_pick) to { pickSubtitle() })
+        }
         if (subtitleCues.isNotEmpty()) {
             actions.add(getString(R.string.player_subtitle_label, getString(if (subtitleEnabled) R.string.player_subtitle_on else R.string.player_subtitle_off)) to { toggleSubtitle() })
+            actions.add(getString(R.string.player_subtitle_delay_plus) to { adjustSubtitleDelay(500) })
+            actions.add(getString(R.string.player_subtitle_delay_minus) to { adjustSubtitleDelay(-500) })
+            actions.add(getString(R.string.player_subtitle_delay_reset) to { setSubtitleDelay(0) })
         }
         val supportsPip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
                 packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
@@ -855,29 +881,93 @@ class SystemPlayerActivity : AppCompatActivity(), View.OnClickListener {
 
     private fun loadSubtitle(path: String?) {
         subtitleCues = emptyList()
+        subtitleName = null
+        subtitleDelayMs = 0
         tvSubtitle?.visibility = View.GONE
         if (path.isNullOrEmpty() || utils?.isNetUrl(path) == true) {
             return
         }
         val dot = path.lastIndexOf('.')
-        val srtPath = if (dot > 0) path.substring(0, dot) + ".srt" else "$path.srt"
-        val file = File(srtPath)
-        if (!file.exists()) {
-            return
-        }
+        val base = if (dot > 0) path.substring(0, dot) else path
+        val file = listOf("$base.srt", "$base.ass", "$base.ssa")
+            .map(::File)
+            .firstOrNull { it.exists() } ?: return
         Thread {
             try {
-                val cues = SrtParser.parse(file.readText())
-                runOnUiThread {
-                    subtitleCues = cues
-                    if (cues.isNotEmpty() && subtitleEnabled) {
-                        showSubtitleAt(videoview?.currentPosition ?: 0)
-                    }
+                val cues = SubtitleLoader.load(file)
+                if (cues.isNotEmpty()) {
+                    onSubtitleLoaded(cues, file.name)
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
             }
         }.start()
+    }
+
+    private fun pickSubtitle() {
+        try {
+            subtitlePicker.launch(arrayOf("*/*"))
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    private fun loadPickedSubtitle(uri: Uri) {
+        try {
+            contentResolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION
+            )
+        } catch (e: SecurityException) {
+            // 部分文件提供方不支持持久化授权，本次仍可读取
+        }
+        val name = queryDisplayName(uri) ?: uri.lastPathSegment ?: "subtitle"
+        Thread {
+            try {
+                val cues = contentResolver.openInputStream(uri)?.use {
+                    SubtitleLoader.load(it, name)
+                } ?: emptyList()
+                if (cues.isEmpty()) {
+                    throw IllegalStateException("empty subtitle")
+                }
+                onSubtitleLoaded(cues, name)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                runOnUiThread {
+                    Toast.makeText(
+                        this,
+                        getString(R.string.player_subtitle_load_failed),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }.start()
+    }
+
+    private fun queryDisplayName(uri: Uri): String? {
+        return try {
+            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                ?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0) else null
+                }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    private fun onSubtitleLoaded(cues: List<SubtitleCue>, name: String) {
+        runOnUiThread {
+            subtitleCues = cues
+            subtitleName = name
+            subtitleDelayMs = 0
+            subtitleEnabled = true
+            showSubtitleAt(videoview?.currentPosition ?: 0)
+            Toast.makeText(
+                this,
+                getString(R.string.player_subtitle_loaded, name),
+                Toast.LENGTH_SHORT
+            ).show()
+        }
     }
 
     private fun showSubtitleAt(position: Int) {
@@ -886,8 +976,9 @@ class SystemPlayerActivity : AppCompatActivity(), View.OnClickListener {
             view.visibility = View.GONE
             return
         }
+        val effectivePosition = position - subtitleDelayMs
         val cue = subtitleCues.firstOrNull {
-            position >= it.startMs && position <= it.endMs
+            effectivePosition >= it.startMs && effectivePosition <= it.endMs
         }
         if (cue != null) {
             view.text = cue.text
@@ -895,6 +986,16 @@ class SystemPlayerActivity : AppCompatActivity(), View.OnClickListener {
         } else {
             view.visibility = View.GONE
         }
+    }
+
+    private fun adjustSubtitleDelay(deltaMs: Int) {
+        subtitleDelayMs += deltaMs
+        showSubtitleAt(videoview?.currentPosition ?: 0)
+    }
+
+    private fun setSubtitleDelay(delayMs: Int) {
+        subtitleDelayMs = delayMs
+        showSubtitleAt(videoview?.currentPosition ?: 0)
     }
 
     private fun toggleSubtitle() {
@@ -1136,9 +1237,6 @@ class SystemPlayerActivity : AppCompatActivity(), View.OnClickListener {
         detector!!.onTouchEvent(event)
         when (event.action) {
             MotionEvent.ACTION_DOWN -> {
-                //                Intent intent = new Intent(this,TestB.class);
-//                startActivity(intent);
-//                return true;
                 //1.记录当前音量，滑动的起始位置，得到总距离，移除消息
                 mVol = am!!.getStreamVolume(AudioManager.STREAM_MUSIC)
                 rangTouch = min(screenHeight.toDouble(), screenWidth.toDouble()).toInt()

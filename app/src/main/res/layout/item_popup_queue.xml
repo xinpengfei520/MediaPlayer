@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingLeft="20dp"
+    android:paddingRight="8dp">
+
+    <com.pichs.xwidget.view.XTextView
+        android:id="@+id/tv_queue_item"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:gravity="center_vertical"
+        android:maxLines="1"
+        android:textColor="@color/text_primary"
+        android:textSize="15sp"
+        app:xp_pressedAlpha="0.6" />
+
+    <ImageButton
+        android:id="@+id/btn_queue_up"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/queue_move_up"
+        android:padding="9dp"
+        android:scaleType="fitCenter"
+        android:src="@android:drawable/arrow_up_float"
+        app:tint="@color/text_secondary" />
+
+    <ImageButton
+        android:id="@+id/btn_queue_down"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/queue_move_down"
+        android:padding="9dp"
+        android:scaleType="fitCenter"
+        android:src="@android:drawable/arrow_down_float"
+        app:tint="@color/text_secondary" />
+</LinearLayout>

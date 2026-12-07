@@ -67,7 +67,7 @@ class NetVideoFragment : BaseFragment() {
             bundle.putSerializable("medialist", mediaItems)
             intent.putExtra("position", position)
             intent.putExtras(bundle)
-            context!!.startActivity(intent)
+            requireContext().startActivity(intent)
         }
     }
 
@@ -80,9 +80,9 @@ class NetVideoFragment : BaseFragment() {
         progressbar?.visibility = View.VISIBLE
         tv_nodata?.visibility = View.GONE
 
-        mediaItems = SampleVideos.list(context!!)
+        mediaItems = SampleVideos.list(requireContext())
         if (!mediaItems.isNullOrEmpty()) {
-            adapter = NetVideoFragmentAdapter(context!!, mediaItems!!)
+            adapter = NetVideoFragmentAdapter(requireContext(), mediaItems!!)
             listview!!.adapter = adapter
             tv_nodata?.visibility = View.GONE
         } else {

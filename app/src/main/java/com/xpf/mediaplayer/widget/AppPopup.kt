@@ -110,6 +110,65 @@ object AppPopup {
         return popup
     }
 
+    /**
+     * 播放队列：点击跳转，上下箭头调整顺序。
+     */
+    fun queue(
+        context: Context,
+        title: CharSequence?,
+        items: List<String>,
+        checkedIndex: Int = -1,
+        onItem: (Int) -> Unit,
+        onMove: (Int, Int) -> Unit
+    ): BasePopupWindow {
+        val popup = SimplePopup(context)
+        popup.setContentView(R.layout.popup_queue)
+        popup.setPopupGravity(Gravity.CENTER)
+        popup.setBackgroundColor(MASK_COLOR)
+        popup.setOutSideDismiss(true)
+        popup.setBackPressEnable(true)
+
+        popup.findViewById<TextView>(R.id.popup_title).text = title
+
+        val container = popup.findViewById<LinearLayout>(R.id.popup_items)
+        items.forEachIndexed { index, text ->
+            val row = LayoutInflater.from(context)
+                .inflate(R.layout.item_popup_queue, container, false)
+            val label = row.findViewById<TextView>(R.id.tv_queue_item)
+            label.text = if (index == checkedIndex) "▶  $text" else text
+            if (index == checkedIndex) {
+                label.setTextColor(ContextCompat.getColor(context, R.color.dialog_checked))
+            }
+            label.setOnClickListener {
+                popup.dismiss()
+                onItem(index)
+            }
+
+            val up = row.findViewById<View>(R.id.btn_queue_up)
+            val down = row.findViewById<View>(R.id.btn_queue_down)
+            up.isEnabled = index > 0
+            down.isEnabled = index < items.lastIndex
+            up.alpha = if (up.isEnabled) 1f else 0.3f
+            down.alpha = if (down.isEnabled) 1f else 0.3f
+            up.setOnClickListener {
+                popup.dismiss()
+                onMove(index, index - 1)
+            }
+            down.setOnClickListener {
+                popup.dismiss()
+                onMove(index, index + 1)
+            }
+            container.addView(row)
+        }
+
+        val scroll = popup.findViewById<ScrollView>(R.id.popup_scroll)
+        val height = dp(context, minOf(items.size * 48 + 8, 360))
+        scroll.layoutParams = scroll.layoutParams.apply { this.height = height }
+
+        popup.showPopupWindow()
+        return popup
+    }
+
     fun input(
         context: Context,
         title: CharSequence?,

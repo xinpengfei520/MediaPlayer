@@ -2,6 +2,7 @@ package com.xpf.mediaplayer.activity
 
 import android.annotation.SuppressLint
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -377,7 +378,12 @@ class VitamioPlayerActivity : AppCompatActivity(), View.OnClickListener {
         receiver = MyBroadcastReceiver()
         val filter = IntentFilter()
         filter.addAction(Intent.ACTION_BATTERY_CHANGED)
-        registerReceiver(receiver, filter)
+        ContextCompat.registerReceiver(
+            this,
+            receiver,
+            filter,
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
 
         //2.创建手势识别器
         detector = GestureDetector(this, MySimpleOnGestureListener())

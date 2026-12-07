@@ -94,6 +94,23 @@
     <string name="audio_play_mode_all">전체 반복</string>
     <string name="audio_unknown_song">알 수 없는 곡</string>
     <string name="audio_no_lyric">가사를 찾을 수 없습니다…</string>
+    <string name="audio_sleep_timer">취침 타이머</string>
+    <string name="audio_equalizer">이퀄라이저</string>
+    <string name="eq_title">이퀄라이저</string>
+    <string name="eq_enabled">이퀄라이저 사용</string>
+    <string name="eq_preset">프리셋</string>
+    <string name="eq_custom">사용자 지정</string>
+    <string name="eq_reset">초기화</string>
+    <string name="eq_unavailable">먼저 음악을 재생하세요</string>
+    <string name="eq_unsupported">이 기기는 이퀄라이저를 지원하지 않습니다</string>
+    <string name="queue_move_up">위로</string>
+    <string name="queue_move_down">아래로</string>
+    <string name="player_subtitle_pick">자막 선택…</string>
+    <string name="player_subtitle_delay_plus">자막 지연 +0.5초</string>
+    <string name="player_subtitle_delay_minus">자막 지연 -0.5초</string>
+    <string name="player_subtitle_delay_reset">자막 지연 초기화</string>
+    <string name="player_subtitle_loaded">자막을 불러왔습니다: %1$s</string>
+    <string name="player_subtitle_load_failed">자막을 불러오지 못했습니다</string>
 
     <!-- 동영상 플레이어 -->
     <string name="player_video_name">동영상 이름</string>

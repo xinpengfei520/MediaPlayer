@@ -17,6 +17,7 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.MediaPlayer
+import android.media.audiofx.Equalizer
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Build
@@ -26,6 +27,7 @@ import android.os.Looper
 import android.os.RemoteException
 import android.provider.MediaStore
 import androidx.annotation.Nullable
+import androidx.core.content.ContextCompat
 import com.xpf.mediaplayer.IMusicPlayerService
 import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.activity.AudioPlayerActivity
@@ -159,6 +161,83 @@ class MusicPlayerService : Service() {
         override fun getQueuePosition(): Int {
             return position
         }
+
+        @Throws(RemoteException::class)
+        override fun setPlaybackSpeed(speed: Float) {
+            this@MusicPlayerService.setPlaybackSpeed(speed)
+        }
+
+        @Throws(RemoteException::class)
+        override fun getPlaybackSpeed(): Float {
+            return playbackSpeed
+        }
+
+        @Throws(RemoteException::class)
+        override fun moveQueueItem(from: Int, to: Int) {
+            this@MusicPlayerService.moveQueueItem(from, to)
+        }
+
+        @Throws(RemoteException::class)
+        override fun setSleepTimer(minutes: Int) {
+            this@MusicPlayerService.setSleepTimer(minutes)
+        }
+
+        @Throws(RemoteException::class)
+        override fun getEqualizerBandCount(): Int = eqBandCount
+
+        @Throws(RemoteException::class)
+        override fun getEqualizerBandLevel(band: Int): Int {
+            return try {
+                equalizer?.getBandLevel(band.toShort())?.toInt() ?: 0
+            } catch (e: Exception) {
+                0
+            }
+        }
+
+        @Throws(RemoteException::class)
+        override fun getEqualizerBandFrequency(band: Int): Int {
+            return try {
+                equalizer?.getCenterFreq(band.toShort()) ?: 0
+            } catch (e: Exception) {
+                0
+            }
+        }
+
+        @Throws(RemoteException::class)
+        override fun getEqualizerBandLevelRange(): IntArray {
+            return intArrayOf(eqLevelRange[0].toInt(), eqLevelRange[1].toInt())
+        }
+
+        @Throws(RemoteException::class)
+        override fun setEqualizerBandLevel(band: Int, level: Int) {
+            this@MusicPlayerService.setEqualizerBandLevel(band, level)
+        }
+
+        @Throws(RemoteException::class)
+        override fun setEqualizerPreset(preset: Int) {
+            this@MusicPlayerService.setEqualizerPreset(preset)
+        }
+
+        @Throws(RemoteException::class)
+        override fun getEqualizerPreset(): Int = eqPreset
+
+        @Throws(RemoteException::class)
+        override fun getEqualizerPresetNames(): Array<String> {
+            return this@MusicPlayerService.getEqualizerPresetNames()
+        }
+
+        @Throws(RemoteException::class)
+        override fun setEqualizerEnabled(enabled: Boolean) {
+            this@MusicPlayerService.setEqualizerEnabled(enabled)
+        }
+
+        @Throws(RemoteException::class)
+        override fun isEqualizerEnabled(): Boolean = eqEnabled
+
+        @Throws(RemoteException::class)
+        override fun resetEqualizer() {
+            this@MusicPlayerService.resetEqualizer()
+        }
     }
 
     private var mediaItems: ArrayList<MediaItem>? = null
@@ -189,6 +268,18 @@ class MusicPlayerService : Service() {
      * 播放模式
      */
     private var mPlayMode = REPEAT_NORMAL //默认为正常播放模式
+
+    private var playbackSpeed = 1.0f
+    private var sleepRunnable: Runnable? = null
+
+    private val effectPrefs by lazy {
+        getSharedPreferences("audio_effects", MODE_PRIVATE)
+    }
+    private var equalizer: Equalizer? = null
+    private var eqEnabled = true
+    private var eqPreset = -1
+    private var eqBandCount = 0
+    private var eqLevelRange = shortArrayOf(-1500, 1500)
 
     /**
      * 播放上一个
@@ -361,6 +452,162 @@ class MusicPlayerService : Service() {
         CacheUtils.savePlaymode(this, "playMode", playMode)
     }
 
+    private fun setPlaybackSpeed(speed: Float) {
+        playbackSpeed = speed.coerceIn(0.5f, 2.0f)
+        if (isPlaying()) {
+            applyPlaybackSpeed()
+        }
+    }
+
+    private fun applyPlaybackSpeed() {
+        val player = mediaPlayer ?: return
+        try {
+            val params = player.playbackParams
+            params.speed = playbackSpeed
+            player.playbackParams = params
+        } catch (e: Exception) {
+            // PlaybackParams 需要播放器已初始化，失败时忽略，下次 start 会重试
+            e.printStackTrace()
+        }
+    }
+
+    private fun moveQueueItem(from: Int, to: Int) {
+        val items = mediaItems ?: return
+        if (from !in items.indices || to !in items.indices || from == to) return
+        val current = mediaItem
+        val moved = items.removeAt(from)
+        items.add(to, moved)
+        val newPosition = items.indexOfFirst { it.data == current?.data }
+        position = if (newPosition >= 0) newPosition else 0
+    }
+
+    private fun setSleepTimer(minutes: Int) {
+        sleepRunnable?.let { mainHandler.removeCallbacks(it) }
+        sleepRunnable = null
+        if (minutes <= 0) return
+        val runnable = Runnable {
+            sleepRunnable = null
+            pause()
+            sendBroadcast(Intent(SLEEP_TIMER).setPackage(packageName))
+        }
+        sleepRunnable = runnable
+        mainHandler.postDelayed(runnable, minutes * 60_000L)
+    }
+
+    // ==================== 均衡器 ====================
+
+    private fun setupEqualizer(sessionId: Int) {
+        releaseEqualizer()
+        if (sessionId == 0) return
+        try {
+            val eq = Equalizer(0, sessionId)
+            equalizer = eq
+            eqBandCount = eq.numberOfBands.toInt()
+            eqLevelRange = eq.bandLevelRange
+            eq.enabled = eqEnabled
+            if (eqPreset in 0 until eq.numberOfPresets) {
+                eq.usePreset(eqPreset.toShort())
+            } else {
+                val saved = loadEqLevels()
+                for (i in 0 until eqBandCount) {
+                    val level = saved.getOrNull(i) ?: 0
+                    eq.setBandLevel(i.toShort(), level.toShort())
+                }
+            }
+            saveEqLevels(eq)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            equalizer = null
+            eqBandCount = 0
+        }
+    }
+
+    private fun releaseEqualizer() {
+        try {
+            equalizer?.enabled = false
+            equalizer?.release()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        equalizer = null
+        eqBandCount = 0
+    }
+
+    private fun loadEqLevels(): List<Int> {
+        val raw = effectPrefs.getString(KEY_EQ_LEVELS, null) ?: return emptyList()
+        return raw.split(',').mapNotNull { it.toIntOrNull() }
+    }
+
+    private fun saveEqLevels(eq: Equalizer) {
+        val levels = (0 until eq.numberOfBands.toInt()).map {
+            eq.getBandLevel(it.toShort()).toInt()
+        }
+        effectPrefs.edit()
+            .putString(KEY_EQ_LEVELS, levels.joinToString(","))
+            .putInt(KEY_EQ_PRESET, eqPreset)
+            .putBoolean(KEY_EQ_ENABLED, eqEnabled)
+            .apply()
+    }
+
+    private fun setEqualizerBandLevel(band: Int, level: Int) {
+        val eq = equalizer ?: return
+        try {
+            val range = eq.bandLevelRange
+            val clamped = level.coerceIn(range[0].toInt(), range[1].toInt())
+            eq.setBandLevel(band.toShort(), clamped.toShort())
+            eqPreset = -1
+            saveEqLevels(eq)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    private fun setEqualizerPreset(preset: Int) {
+        val eq = equalizer
+        if (eq == null || preset !in 0 until eq.numberOfPresets) return
+        try {
+            eq.usePreset(preset.toShort())
+            eqPreset = preset
+            saveEqLevels(eq)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    private fun getEqualizerPresetNames(): Array<String> {
+        val eq = equalizer ?: return emptyArray()
+        return try {
+            (0 until eq.numberOfPresets)
+                .map { eq.getPresetName(it.toShort()) ?: "" }
+                .toTypedArray()
+        } catch (e: Exception) {
+            emptyArray()
+        }
+    }
+
+    private fun setEqualizerEnabled(enabled: Boolean) {
+        eqEnabled = enabled
+        try {
+            equalizer?.enabled = enabled
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        effectPrefs.edit().putBoolean(KEY_EQ_ENABLED, enabled).apply()
+    }
+
+    private fun resetEqualizer() {
+        val eq = equalizer ?: return
+        try {
+            for (i in 0 until eq.numberOfBands.toInt()) {
+                eq.setBandLevel(i.toShort(), 0)
+            }
+            eqPreset = -1
+            saveEqLevels(eq)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
     private fun pause() {
         pauseMedia()
         abandonAudioFocus()
@@ -381,6 +628,7 @@ class MusicPlayerService : Service() {
             return
         }
         mediaPlayer?.start()
+        applyPlaybackSpeed()
         updatePlaybackState()
         // 以前台服务运行，保证后台播放不被回收，同时展示通知栏
         startForeground(NOTIFICATION_ID, buildNotification(true))
@@ -592,6 +840,9 @@ class MusicPlayerService : Service() {
      * 停止播放、关闭通知并结束服务
      */
     private fun stopPlayback() {
+        sleepRunnable?.let { mainHandler.removeCallbacks(it) }
+        sleepRunnable = null
+        releaseEqualizer()
         mediaPlayer?.let {
             if (it.isPlaying) {
                 it.stop()
@@ -618,7 +869,8 @@ class MusicPlayerService : Service() {
             mediaItem = item
             HistoryManager.record(this, item)
 
-            //释放MediaPlayer
+            //释放旧音效与MediaPlayer
+            releaseEqualizer()
             mediaPlayer?.let {
                 it.reset()
                 it.release()
@@ -677,6 +929,8 @@ class MusicPlayerService : Service() {
             updateMetadata()
             // 开始播放
             start()
+            // 绑定当前播放会话的均衡器
+            setupEqualizer(mp?.audioSessionId ?: 0)
             // 发送事件
             EventBus.getDefault().post(mediaItem)
         }
@@ -719,13 +973,17 @@ class MusicPlayerService : Service() {
     override fun onCreate() {
         super.onCreate()
         mPlayMode = CacheUtils.getPlaymode(this, "playMode")
+        eqEnabled = effectPrefs.getBoolean(KEY_EQ_ENABLED, true)
+        eqPreset = effectPrefs.getInt(KEY_EQ_PRESET, -1)
         manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         createNotificationChannel()
         initMediaSession()
-        registerReceiver(
+        ContextCompat.registerReceiver(
+            this,
             noisyReceiver,
-            IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
+            IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY),
+            ContextCompat.RECEIVER_NOT_EXPORTED
         )
         LogUtil.e(this.toString() + "------------")
         getData()
@@ -762,6 +1020,9 @@ class MusicPlayerService : Service() {
     }
 
     override fun onDestroy() {
+        sleepRunnable?.let { mainHandler.removeCallbacks(it) }
+        sleepRunnable = null
+        releaseEqualizer()
         mediaPlayer?.let {
             it.reset()
             it.release()
@@ -876,6 +1137,11 @@ class MusicPlayerService : Service() {
          * 当播放音乐成功的时候动作
          */
         const val OPEN_AUDIO = "com.xpf.mediapalyer.OPEN_AUDIO"
+        const val SLEEP_TIMER = "com.xpf.mediaplayer.action.SLEEP_TIMER"
+
+        private const val KEY_EQ_LEVELS = "eq_levels"
+        private const val KEY_EQ_PRESET = "eq_preset"
+        private const val KEY_EQ_ENABLED = "eq_enabled"
 
         /**
          * 顺序播放

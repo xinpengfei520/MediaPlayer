@@ -18,6 +18,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- 均衡器 -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
     <!-- 语音识别与频谱 -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- 播放器手势震动 -->
@@ -340,7 +343,6 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
-        <activity android:name=".activity.TestB" />
         <activity
             android:name=".activity.AudioPlayerActivity"
             android:launchMode="singleTask"
@@ -350,14 +352,7 @@
             android:screenOrientation="portrait" />
         <activity
             android:name=".activity.AudioFxActivity"
-            android:label="音乐跳动频谱"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".activity.ConversationActivity"
-            android:label="人机对话页面"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".activity.PhotoViewActivity"
+            android:label="@string/eq_title"
             android:screenOrientation="portrait" />
         <activity
             android:name=".activity.HistoryActivity"

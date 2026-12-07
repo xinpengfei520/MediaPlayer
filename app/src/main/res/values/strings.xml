@@ -94,6 +94,23 @@
     <string name="audio_play_mode_all">全部循环</string>
     <string name="audio_unknown_song">未知歌曲</string>
     <string name="audio_no_lyric">没有找到歌词...</string>
+    <string name="audio_sleep_timer">睡眠定时</string>
+    <string name="audio_equalizer">均衡器</string>
+    <string name="eq_title">均衡器</string>
+    <string name="eq_enabled">启用均衡器</string>
+    <string name="eq_preset">预设</string>
+    <string name="eq_custom">自定义</string>
+    <string name="eq_reset">重置</string>
+    <string name="eq_unavailable">请先在播放器中播放音乐</string>
+    <string name="eq_unsupported">当前设备不支持均衡器</string>
+    <string name="queue_move_up">上移</string>
+    <string name="queue_move_down">下移</string>
+    <string name="player_subtitle_pick">选择字幕…</string>
+    <string name="player_subtitle_delay_plus">字幕延迟 +0.5 秒</string>
+    <string name="player_subtitle_delay_minus">字幕延迟 -0.5 秒</string>
+    <string name="player_subtitle_delay_reset">重置字幕延迟</string>
+    <string name="player_subtitle_loaded">已加载字幕：%1$s</string>
+    <string name="player_subtitle_load_failed">字幕加载失败</string>
 
     <!-- 视频播放器 -->
     <string name="player_video_name">视频名称</string>

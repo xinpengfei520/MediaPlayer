@@ -9,27 +9,6 @@
     android:paddingBottom="8dp"
     android:orientation="horizontal">
 
-    <RelativeLayout
-        android:id="@+id/rl_game"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginLeft="12dp">
-
-        <TextView
-            android:id="@+id/tv_game"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginRight="5dp"
-            android:drawableLeft="@drawable/ic_topbanner_game" />
-
-        <ImageView
-            android:layout_width="4dp"
-            android:layout_height="4dp"
-            android:layout_alignRight="@id/tv_game"
-            android:layout_alignParentTop="true"
-            android:background="@drawable/iv_point_shape" />
-    </RelativeLayout>
-
     <TextView
         android:id="@+id/tv_search"
         android:layout_width="wrap_content"

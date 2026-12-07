@@ -46,7 +46,7 @@ class AudioFragment : BaseFragment() {
                 //有数据
                 tv_nomedia!!.visibility = View.GONE
                 //设置适配器
-                adapter = VideoAndAudioAdapter(context!!, mediaItems!!, false)
+                adapter = VideoAndAudioAdapter(requireContext(), mediaItems!!, false)
                 listView!!.adapter = adapter
             } else {
                 //没有数据
@@ -100,12 +100,12 @@ class AudioFragment : BaseFragment() {
         val options = arrayListOf(getString(R.string.filter_all))
         options.addAll(artists.map { if (it == UNKNOWN_ARTIST) getString(R.string.filter_unknown_artist) else it })
         val checked = if (selectedArtist == null) 0 else artists.indexOf(selectedArtist) + 1
-        AppPopup.menu(context!!, getString(R.string.filter_by_artist), options, checked) { which ->
+        AppPopup.menu(requireContext(), getString(R.string.filter_by_artist), options, checked) { which ->
             selectedArtist = if (which == 0) null else artists[which - 1]
             tvFilter?.text = getString(R.string.filter_category, options[which])
             applyFilter()
             //适配器持有列表引用，过滤后需要重建
-            adapter = VideoAndAudioAdapter(context!!, mediaItems ?: ArrayList(), false)
+            adapter = VideoAndAudioAdapter(requireContext(), mediaItems ?: ArrayList(), false)
             listView?.adapter = adapter
             tv_nomedia?.visibility =
                 if (mediaItems.isNullOrEmpty()) View.VISIBLE else View.GONE
@@ -114,7 +114,7 @@ class AudioFragment : BaseFragment() {
 
     private fun showSortDialog() {
         val options = arrayOf(getString(R.string.sort_name), getString(R.string.sort_duration), getString(R.string.sort_size))
-        AppPopup.menu(context!!, getString(R.string.sort_title), options.toList()) { which ->
+        AppPopup.menu(requireContext(), getString(R.string.sort_title), options.toList()) { which ->
             sortOrder = when (which) {
                 0 -> "${MediaStore.Audio.Media.DISPLAY_NAME} ASC"
                 1 -> "${MediaStore.Audio.Media.DURATION} DESC"
@@ -127,12 +127,12 @@ class AudioFragment : BaseFragment() {
 
     private fun showFavoriteDialog(item: MediaItem) {
         AppPopup.confirm(
-            context!!,
+            requireContext(),
             getString(R.string.favorites_add),
             getString(R.string.favorites_confirm_message, item.name ?: ""),
             positive = getString(R.string.favorites_add),
             onPositive = {
-                val added = FavoritesManager.add(context!!, item)
+                val added = FavoritesManager.add(requireContext(), item)
                 Toast.makeText(
                     context,
                     if (added) getString(R.string.favorites_added) else getString(R.string.favorites_exists),

@@ -26,6 +26,7 @@ import android.widget.SeekBar
 import android.widget.SeekBar.OnSeekBarChangeListener
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -63,6 +64,7 @@ class AudioPlayerActivity : AppCompatActivity(), View.OnClickListener {
     private var btnAudioNext: Button? = null
     private var btnAudioSwitchLyricCover: Button? = null
     private var btnAudioQueue: ImageButton? = null
+    private var btnAudioMore: ImageButton? = null
 
     /**
      * 显示歌词视图的对象
@@ -145,7 +147,13 @@ class AudioPlayerActivity : AppCompatActivity(), View.OnClickListener {
         receiver = MyBroadcastReceiver()
         val intentFilter = IntentFilter()
         intentFilter.addAction(MusicPlayerService.OPEN_AUDIO)
-        registerReceiver(receiver, intentFilter)
+        intentFilter.addAction(MusicPlayerService.SLEEP_TIMER)
+        ContextCompat.registerReceiver(
+            this,
+            receiver,
+            intentFilter,
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
         utils = Utils()
 
         //1.注册--this是AudioPlayerActivity
@@ -201,6 +209,15 @@ class AudioPlayerActivity : AppCompatActivity(), View.OnClickListener {
 
     internal inner class MyBroadcastReceiver : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == MusicPlayerService.SLEEP_TIMER) {
+                Toast.makeText(
+                    this@AudioPlayerActivity,
+                    getString(R.string.player_sleep_paused),
+                    Toast.LENGTH_SHORT
+                ).show()
+                btnAudioStartPause?.setBackgroundResource(R.drawable.btn_audio_start_selector)
+                return
+            }
             //得到歌曲名称和演唱者名称并且显示
             showData()
             //歌曲开始更新
@@ -268,6 +285,8 @@ class AudioPlayerActivity : AppCompatActivity(), View.OnClickListener {
         btnAudioSwitchLyricCover = findViewById<View>(R.id.btn_audio_swich_lyric_cover) as Button
         btnAudioQueue = findViewById(R.id.btn_audio_queue)
         btnAudioQueue?.setOnClickListener { showQueueDialog() }
+        btnAudioMore = findViewById(R.id.btn_audio_more)
+        btnAudioMore?.setOnClickListener { showMoreMenu() }
         baseVisualizerView = findViewById<View>(R.id.baseVisualizerView) as BaseVisualizerView
         show_lyric_view = findViewById<View>(R.id.show_lyric_view) as ShowLyricView
         iv_icon = findViewById<View>(R.id.iv_icon) as ImageView
@@ -371,12 +390,92 @@ class AudioPlayerActivity : AppCompatActivity(), View.OnClickListener {
                 } else {
                     "${names[i]} - $artist  ·  $time"
                 }
-            }.toTypedArray()
-            AppPopup.menu(this, getString(R.string.audio_queue), labels.toList(), s.queuePosition) { which ->
-                s.openAudio(which)
+            }
+            AppPopup.queue(
+                this,
+                getString(R.string.audio_queue),
+                labels,
+                s.queuePosition,
+                onItem = { which -> s.openAudio(which) },
+                onMove = { from, to ->
+                    try {
+                        s.moveQueueItem(from, to)
+                        showQueueDialog()
+                    } catch (e: RemoteException) {
+                        e.printStackTrace()
+                    }
+                }
+            )
+        } catch (e: RemoteException) {
+            e.printStackTrace()
+        }
+    }
+
+    private fun showMoreMenu() {
+        val actions = mutableListOf<Pair<String, () -> Unit>>()
+        actions.add(getString(R.string.audio_sleep_timer) to { showSleepTimerDialog() })
+        actions.add(getString(R.string.player_speed_title) to { showSpeedDialog() })
+        actions.add(getString(R.string.audio_equalizer) to {
+            startActivity(Intent(this, AudioFxActivity::class.java))
+        })
+        AppPopup.menu(this, getString(R.string.common_more), actions.map { it.first }) { which ->
+            actions[which].second()
+        }
+    }
+
+    private fun showSpeedDialog() {
+        val s = service ?: return
+        val speeds = floatArrayOf(0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f)
+        val labels = speeds.map { "${it}x" }
+        try {
+            val current = s.playbackSpeed
+            val initial = speeds.indexOfFirst { it == current }.let { if (it >= 0) it else 2 }
+            AppPopup.menu(this, getString(R.string.player_speed_title), labels, initial) { which ->
+                try {
+                    s.setPlaybackSpeed(speeds[which])
+                    Toast.makeText(
+                        this,
+                        getString(R.string.player_speed_label, speeds[which].toString()),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } catch (e: RemoteException) {
+                    e.printStackTrace()
+                }
             }
         } catch (e: RemoteException) {
             e.printStackTrace()
+        }
+    }
+
+    private fun showSleepTimerDialog() {
+        val options = arrayOf(
+            getString(R.string.player_sleep_off),
+            getString(R.string.player_sleep_15),
+            getString(R.string.player_sleep_30),
+            getString(R.string.player_sleep_60)
+        )
+        AppPopup.menu(this, getString(R.string.audio_sleep_timer), options.toList()) { which ->
+            val minutes = when (which) {
+                1 -> 15
+                2 -> 30
+                3 -> 60
+                else -> 0
+            }
+            try {
+                service?.setSleepTimer(minutes)
+            } catch (e: RemoteException) {
+                e.printStackTrace()
+                return@menu
+            }
+            if (minutes <= 0) {
+                Toast.makeText(this, getString(R.string.player_sleep_cancelled), Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(
+                    this,
+                    getString(R.string.player_sleep_minutes, minutes),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         }
     }
 

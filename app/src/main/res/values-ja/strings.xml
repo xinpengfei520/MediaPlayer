@@ -94,6 +94,23 @@
     <string name="audio_play_mode_all">全曲リピート</string>
     <string name="audio_unknown_song">不明な曲</string>
     <string name="audio_no_lyric">歌詞が見つかりません…</string>
+    <string name="audio_sleep_timer">スリープタイマー</string>
+    <string name="audio_equalizer">イコライザー</string>
+    <string name="eq_title">イコライザー</string>
+    <string name="eq_enabled">イコライザーを有効にする</string>
+    <string name="eq_preset">プリセット</string>
+    <string name="eq_custom">カスタム</string>
+    <string name="eq_reset">リセット</string>
+    <string name="eq_unavailable">先に音楽を再生してください</string>
+    <string name="eq_unsupported">この端末はイコライザーに対応していません</string>
+    <string name="queue_move_up">上へ</string>
+    <string name="queue_move_down">下へ</string>
+    <string name="player_subtitle_pick">字幕を選択…</string>
+    <string name="player_subtitle_delay_plus">字幕の遅延 +0.5秒</string>
+    <string name="player_subtitle_delay_minus">字幕の遅延 -0.5秒</string>
+    <string name="player_subtitle_delay_reset">字幕の遅延をリセット</string>
+    <string name="player_subtitle_loaded">字幕を読み込みました：%1$s</string>
+    <string name="player_subtitle_load_failed">字幕の読み込みに失敗しました</string>
 
     <!-- 動画プレーヤー -->
     <string name="player_video_name">動画名</string>

@@ -9,6 +9,16 @@
 - 全部界面文案、播放器菜单、通知、权限提示与示例视频说明均改为资源引用
 - 深色模式：基于 DayNight 主题，主界面、搜索、设置、收藏、历史、弹窗与迷你播放器均适配
 - 设置页新增主题切换：跟随系统 / 浅色 / 深色，选择后本地保存
+- 音频播放器新增睡眠定时、播放倍速（0.5x–2.0x）和播放队列排序
+- 新增真正作用于当前播放的均衡器：多频段调节（通常 5 段）、预设、启用开关，设置本地保存
+- 视频字幕支持选择字幕文件、ASS/SSA 解析、UTF-8/UTF-16/GBK 编码识别与 ±0.5 秒延迟调节
+
+### 清理
+
+- 移除 Manifest 中不存在的 `TestB` 组件
+- 移除无入口的 ConversationActivity、PhotoViewActivity、旧版在线音乐/搜索适配器及 demo 布局
+- 移除未使用的 Jzvd、PhotoView、Picasso、GifDrawable 依赖与示例音频
+- 修复 lint 报错（动态广播 receiver flag、`app:tint`、默认 dimen、context 用法），lint 0 error
 
 ## [1.0.7] - 2026-12-07
 

@@ -3630,4 +3630,5 @@
     <dimen name="dp_2998">2998.0000dp</dimen>
     <dimen name="dp_2999">2999.0000dp</dimen>
     <dimen name="dp_3000">3000.0000dp</dimen>
+    <dimen name="activity_horizontal_margin">16dp</dimen>
 </resources>
