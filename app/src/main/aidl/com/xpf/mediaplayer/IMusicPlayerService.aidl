@@ -20,6 +20,11 @@ interface IMusicPlayerService {
        void openAudio(int position);
 
        /**
+        * 根据路径播放对应的音频文件
+        */
+       void openAudioByPath(String path);
+
+       /**
         * 播放音乐
         */
         void start();

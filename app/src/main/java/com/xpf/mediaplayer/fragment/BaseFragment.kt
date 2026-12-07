@@ -57,4 +57,9 @@ abstract class BaseFragment : Fragment() {
      */
     open fun initData() {
     }
+
+    /**
+     * 退出多选模式。返回 true 表示已消费返回事件。
+     */
+    open fun exitSelection(): Boolean = false
 }

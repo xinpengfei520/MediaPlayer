@@ -64,6 +64,13 @@ class MusicPlayerService : Service() {
         }
 
         @Throws(RemoteException::class)
+        override fun openAudioByPath(path: String?) {
+            if (!path.isNullOrEmpty()) {
+                this@MusicPlayerService.openAudioByPath(path)
+            }
+        }
+
+        @Throws(RemoteException::class)
         override fun start() {
             this@MusicPlayerService.start()
         }
@@ -262,6 +269,7 @@ class MusicPlayerService : Service() {
     private var focusRequest: AudioFocusRequest? = null
     private var resumeOnFocusGain = false
     private var pendingPosition = -1
+    private var pendingPath: String? = null
     private var isLoading = false
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -907,6 +915,19 @@ class MusicPlayerService : Service() {
         stopSelf()
     }
 
+    private fun openAudioByPath(path: String) {
+        val items = mediaItems
+        if (items == null || !loadDataComplete) {
+            pendingPath = path
+            getData()
+            return
+        }
+        val index = items.indexOfFirst { it.data == path }
+        if (index >= 0) {
+            openAudio(index)
+        }
+    }
+
     private fun openAudio(position: Int) {
         // 切歌前保存上一首的播放进度
         if (this.position != position) {
@@ -1160,10 +1181,18 @@ class MusicPlayerService : Service() {
             isLoading = false
 
             // 加载完成后再补播用户之前点击的歌曲
+            val pathToOpen = pendingPath
+            pendingPath = null
+            val pathIndex = if (pathToOpen != null) {
+                items.indexOfFirst { it.data == pathToOpen }
+            } else {
+                -1
+            }
             val pending = pendingPosition
             pendingPosition = -1
-            if (pending >= 0 && items.isNotEmpty()) {
-                mainHandler.post { openAudio(pending) }
+            when {
+                pathIndex >= 0 -> mainHandler.post { openAudio(pathIndex) }
+                pending >= 0 && items.isNotEmpty() -> mainHandler.post { openAudio(pending) }
             }
         }.start()
     }

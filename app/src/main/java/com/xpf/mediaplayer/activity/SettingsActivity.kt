@@ -79,6 +79,12 @@ class SettingsActivity : AppCompatActivity() {
             startActivity(Intent(this, FavoritesActivity::class.java))
         },
         SettingsEntry(
+            R.drawable.ic_settings_playlist,
+            getString(R.string.playlist_title)
+        ) {
+            startActivity(Intent(this, PlaylistActivity::class.java))
+        },
+        SettingsEntry(
             R.drawable.ic_settings_stream,
             getString(R.string.settings_network_stream)
         ) {

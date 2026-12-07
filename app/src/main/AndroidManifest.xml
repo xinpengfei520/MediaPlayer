@@ -366,6 +366,12 @@
         <activity
             android:name=".activity.FavoritesActivity"
             android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.PlaylistActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.PlaylistDetailActivity"
+            android:screenOrientation="portrait" />
     </application>
 
 </manifest>

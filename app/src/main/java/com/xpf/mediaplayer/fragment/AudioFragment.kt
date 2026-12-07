@@ -19,6 +19,8 @@ import com.xpf.mediaplayer.activity.AudioPlayerActivity
 import com.xpf.mediaplayer.adapter.VideoAndAudioAdapter
 import com.xpf.mediaplayer.bean.MediaItem
 import com.xpf.mediaplayer.utils.FavoritesManager
+import com.xpf.mediaplayer.utils.PlaylistPicker
+import com.xpf.mediaplayer.utils.ShareUtils
 import com.xpf.mediaplayer.utils.Utils
 import com.xpf.mediaplayer.widget.AppPopup
 
@@ -38,6 +40,12 @@ class AudioFragment : BaseFragment() {
     private var sortOrder = "${MediaStore.Audio.Media.DISPLAY_NAME} ASC"
     private var selectedArtist: String? = null
 
+    private var llSort: View? = null
+    private var llSelection: View? = null
+    private var tvSelectionCount: TextView? = null
+    private var selectionMode = false
+    private val selectedPaths = HashSet<String>()
+
     @SuppressLint("HandlerLeak")
     private val handler: Handler = object : Handler() {
         override fun handleMessage(msg: Message) {
@@ -47,6 +55,7 @@ class AudioFragment : BaseFragment() {
                 tv_nomedia!!.visibility = View.GONE
                 //设置适配器
                 adapter = VideoAndAudioAdapter(requireContext(), mediaItems!!, false)
+                    .also { bindSelection(it) }
                 listView!!.adapter = adapter
             } else {
                 //没有数据
@@ -64,9 +73,11 @@ class AudioFragment : BaseFragment() {
         listView!!.onItemClickListener =
             MyOnItemClickListener()
         listView!!.setOnItemLongClickListener { _, _, position, _ ->
-            val item = mediaItems?.getOrNull(position)
-            if (item != null) {
-                showFavoriteDialog(item)
+            val item = mediaItems?.getOrNull(position) ?: return@setOnItemLongClickListener true
+            if (selectionMode) {
+                toggleSelection(item)
+            } else {
+                enterSelection(item)
             }
             true
         }
@@ -74,6 +85,15 @@ class AudioFragment : BaseFragment() {
         tvSort?.setOnClickListener { showSortDialog() }
         tvFilter = view.findViewById(R.id.tv_filter)
         tvFilter?.setOnClickListener { showFilterDialog() }
+
+        llSort = view.findViewById(R.id.ll_sort)
+        llSelection = view.findViewById(R.id.ll_selection)
+        tvSelectionCount = view.findViewById(R.id.tv_selection_count)
+        view.findViewById<View>(R.id.iv_selection_close).setOnClickListener { exitSelection() }
+        view.findViewById<View>(R.id.iv_selection_select_all).setOnClickListener { selectAll() }
+        view.findViewById<View>(R.id.iv_selection_favorite).setOnClickListener { favoriteSelected() }
+        view.findViewById<View>(R.id.iv_selection_share).setOnClickListener { shareSelected() }
+        view.findViewById<View>(R.id.iv_selection_playlist).setOnClickListener { playlistSelected() }
         return view
     }
 
@@ -106,6 +126,7 @@ class AudioFragment : BaseFragment() {
             applyFilter()
             //适配器持有列表引用，过滤后需要重建
             adapter = VideoAndAudioAdapter(requireContext(), mediaItems ?: ArrayList(), false)
+                .also { bindSelection(it) }
             listView?.adapter = adapter
             tv_nomedia?.visibility =
                 if (mediaItems.isNullOrEmpty()) View.VISIBLE else View.GONE
@@ -122,6 +143,94 @@ class AudioFragment : BaseFragment() {
             }
             tvSort?.text = getString(R.string.sort_label, options[which])
             data
+        }
+    }
+
+    private fun enterSelection(item: MediaItem) {
+        selectionMode = true
+        selectedPaths.clear()
+        item.data?.let { selectedPaths.add(it) }
+        updateSelectionUi()
+    }
+
+    private fun toggleSelection(item: MediaItem) {
+        val path = item.data ?: return
+        if (!selectedPaths.remove(path)) {
+            selectedPaths.add(path)
+        }
+        if (selectedPaths.isEmpty()) {
+            exitSelection()
+        } else {
+            updateSelectionUi()
+        }
+    }
+
+    private fun selectAll() {
+        mediaItems?.forEach { item ->
+            item.data?.let { selectedPaths.add(it) }
+        }
+        updateSelectionUi()
+    }
+
+    private fun selectedItems(): List<MediaItem> {
+        return mediaItems?.filter { it.data?.let { path -> selectedPaths.contains(path) } == true }
+            .orEmpty()
+    }
+
+    private fun bindSelection(a: VideoAndAudioAdapter?) {
+        a?.selectionMode = selectionMode
+        a?.isSelected = { item ->
+            selectionMode && item.data?.let { selectedPaths.contains(it) } == true
+        }
+    }
+
+    private fun updateSelectionUi() {
+        llSort?.visibility = if (selectionMode) View.GONE else View.VISIBLE
+        llSelection?.visibility = if (selectionMode) View.VISIBLE else View.GONE
+        tvSelectionCount?.text = getString(R.string.selection_count, selectedPaths.size)
+        bindSelection(adapter)
+        adapter?.notifyDataSetChanged()
+    }
+
+    override fun exitSelection(): Boolean {
+        if (!selectionMode) return false
+        selectionMode = false
+        selectedPaths.clear()
+        llSort?.visibility = View.VISIBLE
+        llSelection?.visibility = View.GONE
+        bindSelection(adapter)
+        adapter?.notifyDataSetChanged()
+        return true
+    }
+
+    private fun favoriteSelected() {
+        val items = selectedItems()
+        if (items.isEmpty()) return
+        var added = 0
+        items.forEach {
+            if (FavoritesManager.add(requireContext(), it)) added++
+        }
+        Toast.makeText(
+            requireContext(),
+            if (added > 0) getString(R.string.selection_favorited, added) else getString(R.string.favorites_exists),
+            Toast.LENGTH_SHORT
+        ).show()
+        exitSelection()
+    }
+
+    private fun shareSelected() {
+        val items = selectedItems()
+        if (items.isEmpty()) return
+        ShareUtils.share(requireContext(), items, false)
+        exitSelection()
+    }
+
+    private fun playlistSelected() {
+        val items = selectedItems()
+        if (items.isEmpty()) return
+        PlaylistPicker.show(requireContext(), items) { message ->
+            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+            exitSelection()
         }
     }
 
@@ -145,6 +254,10 @@ class AudioFragment : BaseFragment() {
     internal inner class MyOnItemClickListener : OnItemClickListener {
         override fun onItemClick(parent: AdapterView<*>?, view: View, position: Int, id: Long) {
             val mediaItem = mediaItems!![position]
+            if (selectionMode) {
+                toggleSelection(mediaItem)
+                return
+            }
 
             // Toast.makeText(context, "mediaItem=="+mediaItem, Toast.LENGTH_SHORT).show();
             //把系统的播放器调起来并且播放

@@ -27,6 +27,9 @@ class VideoAndAudioAdapter(
 
     private val utils = Utils()
 
+    var selectionMode = false
+    var isSelected: (MediaItem) -> Boolean = { false }
+
     override fun getCount(): Int {
         return mediaItems.size
     }
@@ -46,6 +49,7 @@ class VideoAndAudioAdapter(
             holder.tv_name = it.findViewById(R.id.tv_name)
             holder.tv_duration = it.findViewById(R.id.tv_duration)
             holder.tv_size = it.findViewById(R.id.tv_size)
+            holder.ivSelected = it.findViewById(R.id.iv_selected)
             //设置tag
             it.tag = holder
         }
@@ -57,6 +61,8 @@ class VideoAndAudioAdapter(
         //设置时间
         viewHolder.tv_duration.text = utils.stringForTime(mediaItem.duration.toInt())
         viewHolder.tv_size.text = Formatter.formatFileSize(context, mediaItem.size)
+        viewHolder.ivSelected.visibility =
+            if (selectionMode && isSelected(mediaItem)) View.VISIBLE else View.GONE
 
         if (!isVideo) {
             if (mediaItem.albumId > 0) {
@@ -83,5 +89,6 @@ class VideoAndAudioAdapter(
         lateinit var tv_name: TextView
         lateinit var tv_duration: TextView
         lateinit var tv_size: TextView
+        lateinit var ivSelected: ImageView
     }
 }

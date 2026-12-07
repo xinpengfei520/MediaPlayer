@@ -78,6 +78,7 @@ class AudioPlayerActivity : AppCompatActivity(), View.OnClickListener {
     private var mVisualizer: Visualizer? = null
 
     private var notification = false
+    private var audioPathExtra: String? = null
 
     /**
      * 服务的代理类-aidl文件动态生成的类
@@ -246,6 +247,7 @@ class AudioPlayerActivity : AppCompatActivity(), View.OnClickListener {
         get() {
             //true，来自状态栏，false：列表
             notification = intent.getBooleanExtra("notification", false)
+            audioPathExtra = intent.getStringExtra("audio_path")
             if (!notification) {
                 position = intent.getIntExtra("position", 0) //列表
             }
@@ -600,7 +602,10 @@ class AudioPlayerActivity : AppCompatActivity(), View.OnClickListener {
             service = IMusicPlayerService.Stub.asInterface(binder) //得到服务代理类
             //开始播放音乐
             try {
-                if (notification) {
+                val path = audioPathExtra
+                if (!path.isNullOrEmpty()) {
+                    service?.openAudioByPath(path)
+                } else if (notification) {
                     // 状态栏
                     service?.notifyChange(MusicPlayerService.OPEN_AUDIO)
                 } else {

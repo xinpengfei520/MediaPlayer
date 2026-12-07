@@ -226,6 +226,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
+            val current = context
+            if (current is BaseFragment && current.exitSelection()) {
+                return true
+            }
             if (0 != position) {
                 //把主页选中
                 position = 0
@@ -345,6 +349,14 @@ class MainActivity : AppCompatActivity() {
         } catch (e: RemoteException) {
             e.printStackTrace()
         }
+    }
+
+    override fun onBackPressed() {
+        val current = context
+        if (current is BaseFragment && current.exitSelection()) {
+            return
+        }
+        super.onBackPressed()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

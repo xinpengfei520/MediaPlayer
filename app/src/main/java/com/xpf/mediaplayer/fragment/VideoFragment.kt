@@ -25,6 +25,8 @@ import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.activity.SystemPlayerActivity
 import com.xpf.mediaplayer.bean.MediaItem
 import com.xpf.mediaplayer.utils.FavoritesManager
+import com.xpf.mediaplayer.utils.PlaylistPicker
+import com.xpf.mediaplayer.utils.ShareUtils
 import com.xpf.mediaplayer.utils.Utils
 import com.xpf.mediaplayer.widget.AppPopup
 
@@ -43,6 +45,12 @@ class VideoFragment : BaseFragment() {
     private var sortOrder = "${MediaStore.Video.Media.DISPLAY_NAME} ASC"
     private var selectedBucket: String? = null
 
+    private var llSort: View? = null
+    private var llSelection: View? = null
+    private var tvSelectionCount: TextView? = null
+    private var selectionMode = false
+    private val selectedPaths = HashSet<String>()
+
     /**
      * 获取一个工具类对象:用于转换系统时间
      */
@@ -57,9 +65,11 @@ class VideoFragment : BaseFragment() {
         listView!!.onItemClickListener =
             MyOnItemClickListener()
         listView!!.setOnItemLongClickListener { _, _, position, _ ->
-            val item = mediaItems?.getOrNull(position)
-            if (item != null) {
-                showFavoriteDialog(item)
+            val item = mediaItems?.getOrNull(position) ?: return@setOnItemLongClickListener true
+            if (selectionMode) {
+                toggleSelection(item)
+            } else {
+                enterSelection(item)
             }
             true
         }
@@ -67,6 +77,15 @@ class VideoFragment : BaseFragment() {
         tvSort?.setOnClickListener { showSortDialog() }
         tvFilter = view.findViewById(R.id.tv_filter)
         tvFilter?.setOnClickListener { showFilterDialog() }
+
+        llSort = view.findViewById(R.id.ll_sort)
+        llSelection = view.findViewById(R.id.ll_selection)
+        tvSelectionCount = view.findViewById(R.id.tv_selection_count)
+        view.findViewById<View>(R.id.iv_selection_close).setOnClickListener { exitSelection() }
+        view.findViewById<View>(R.id.iv_selection_select_all).setOnClickListener { selectAll() }
+        view.findViewById<View>(R.id.iv_selection_favorite).setOnClickListener { favoriteSelected() }
+        view.findViewById<View>(R.id.iv_selection_share).setOnClickListener { shareSelected() }
+        view.findViewById<View>(R.id.iv_selection_playlist).setOnClickListener { playlistSelected() }
         return view
     }
 
@@ -175,6 +194,7 @@ class VideoFragment : BaseFragment() {
                 viewHolder.tv_duration =
                     convertView.findViewById<View>(R.id.tv_duration) as TextView
                 viewHolder.tv_size = convertView.findViewById<View>(R.id.tv_size) as TextView
+                viewHolder.ivSelected = convertView.findViewById(R.id.iv_selected)
 
                 //设置tag
                 convertView.tag = viewHolder
@@ -193,6 +213,9 @@ class VideoFragment : BaseFragment() {
             viewHolder.tv_duration!!.text = utils.stringForTime(mediaItem.duration.toInt())
             //格式化文件的存储大小
             viewHolder.tv_size!!.text = Formatter.formatFileSize(context, mediaItem.size)
+            val selected = selectionMode &&
+                    mediaItem.data?.let { selectedPaths.contains(it) } == true
+            viewHolder.ivSelected?.visibility = if (selected) View.VISIBLE else View.GONE
 
             //加载视频缩略图
             val thumbnailUri = ContentUris.withAppendedId(
@@ -214,6 +237,7 @@ class VideoFragment : BaseFragment() {
         var tv_name: TextView? = null
         var tv_duration: TextView? = null
         var tv_size: TextView? = null
+        var ivSelected: ImageView? = null
     }
 
     private fun applyFilter() {
@@ -263,6 +287,85 @@ class VideoFragment : BaseFragment() {
         }
     }
 
+    private fun enterSelection(item: MediaItem) {
+        selectionMode = true
+        selectedPaths.clear()
+        item.data?.let { selectedPaths.add(it) }
+        updateSelectionUi()
+    }
+
+    private fun toggleSelection(item: MediaItem) {
+        val path = item.data ?: return
+        if (!selectedPaths.remove(path)) {
+            selectedPaths.add(path)
+        }
+        if (selectedPaths.isEmpty()) {
+            exitSelection()
+        } else {
+            updateSelectionUi()
+        }
+    }
+
+    private fun selectAll() {
+        mediaItems?.forEach { item ->
+            item.data?.let { selectedPaths.add(it) }
+        }
+        updateSelectionUi()
+    }
+
+    private fun selectedItems(): List<MediaItem> {
+        return mediaItems?.filter { it.data?.let { path -> selectedPaths.contains(path) } == true }
+            .orEmpty()
+    }
+
+    private fun updateSelectionUi() {
+        llSort?.visibility = if (selectionMode) View.GONE else View.VISIBLE
+        llSelection?.visibility = if (selectionMode) View.VISIBLE else View.GONE
+        tvSelectionCount?.text = getString(R.string.selection_count, selectedPaths.size)
+        adapter?.notifyDataSetChanged()
+    }
+
+    override fun exitSelection(): Boolean {
+        if (!selectionMode) return false
+        selectionMode = false
+        selectedPaths.clear()
+        llSort?.visibility = View.VISIBLE
+        llSelection?.visibility = View.GONE
+        adapter?.notifyDataSetChanged()
+        return true
+    }
+
+    private fun favoriteSelected() {
+        val items = selectedItems()
+        if (items.isEmpty()) return
+        var added = 0
+        items.forEach {
+            if (FavoritesManager.add(requireContext(), it)) added++
+        }
+        Toast.makeText(
+            requireContext(),
+            if (added > 0) getString(R.string.selection_favorited, added) else getString(R.string.favorites_exists),
+            Toast.LENGTH_SHORT
+        ).show()
+        exitSelection()
+    }
+
+    private fun shareSelected() {
+        val items = selectedItems()
+        if (items.isEmpty()) return
+        ShareUtils.share(requireContext(), items, true)
+        exitSelection()
+    }
+
+    private fun playlistSelected() {
+        val items = selectedItems()
+        if (items.isEmpty()) return
+        PlaylistPicker.show(requireContext(), items) { message ->
+            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+            exitSelection()
+        }
+    }
+
     private fun showFavoriteDialog(item: MediaItem) {
         AppPopup.confirm(
             requireContext(),
@@ -282,6 +385,11 @@ class VideoFragment : BaseFragment() {
 
     private inner class MyOnItemClickListener : OnItemClickListener {
         override fun onItemClick(parent: AdapterView<*>?, view: View, position: Int, id: Long) {
+            val item = mediaItems?.getOrNull(position) ?: return
+            if (selectionMode) {
+                toggleSelection(item)
+                return
+            }
             //把系统的播放器调起来并且播放
 //            Intent intent = new Intent();
 //            intent.setDataAndType(Uri.parse(mediaItem.getData()),"video/*");
