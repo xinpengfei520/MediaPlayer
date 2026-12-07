@@ -11,18 +11,33 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.widget.Toolbar
+import androidx.core.os.LocaleListCompat
 import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.utils.PlayerBackgroundManager
 import com.xpf.mediaplayer.widget.AppPopup
 
 /**
- * 设置页：目前提供播放页背景设置。
+ * 设置页：播放页背景、语言、收藏、网络串流、隐私政策与关于。
  */
 class SettingsActivity : AppCompatActivity() {
 
     private var gridView: GridView? = null
     private var adapter: BackgroundAdapter? = null
+    private var languageRow: TextView? = null
+
+    private data class LanguageOption(val tag: String?, val label: String)
+
+    private fun languageOptions(): List<LanguageOption> = listOf(
+        LanguageOption(null, getString(R.string.language_system)),
+        LanguageOption("zh-CN", "简体中文"),
+        LanguageOption("en", "English"),
+        LanguageOption("ja", "日本語"),
+        LanguageOption("ko", "한국어"),
+        LanguageOption("zh-HK", "繁體中文（香港）"),
+        LanguageOption("zh-TW", "繁體中文（台灣）")
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,7 +46,7 @@ class SettingsActivity : AppCompatActivity() {
         val toolbar = findViewById<View>(R.id.toolbar) as Toolbar
         setSupportActionBar(toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        supportActionBar?.title = "设置"
+        supportActionBar?.title = getString(R.string.title_settings)
         toolbar.setNavigationOnClickListener { finish() }
 
         gridView = findViewById(R.id.grid_background)
@@ -42,10 +57,14 @@ class SettingsActivity : AppCompatActivity() {
             adapter?.notifyDataSetChanged()
             Toast.makeText(
                 this,
-                "已切换为「${PlayerBackgroundManager.options[position].name}」背景",
+                getString(R.string.settings_background_changed, getString(PlayerBackgroundManager.options[position].nameRes)),
                 Toast.LENGTH_SHORT
             ).show()
         }
+
+        languageRow = findViewById(R.id.tv_language)
+        refreshLanguageRow()
+        languageRow?.setOnClickListener { showLanguageDialog() }
 
         findViewById<TextView>(R.id.tv_favorites).setOnClickListener {
             startActivity(Intent(this, FavoritesActivity::class.java))
@@ -61,6 +80,42 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
+    private fun showLanguageDialog() {
+        val options = languageOptions()
+        val currentTag = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+        val checked = options.indexOfFirst { option ->
+            if (option.tag == null) {
+                AppCompatDelegate.getApplicationLocales().isEmpty
+            } else {
+                option.tag.equals(currentTag, ignoreCase = true)
+            }
+        }
+        AppPopup.menu(
+            this,
+            getString(R.string.settings_language),
+            options.map { it.label },
+            checked
+        ) { which ->
+            AppCompatDelegate.setApplicationLocales(
+                options[which].tag?.let { LocaleListCompat.forLanguageTags(it) }
+                    ?: LocaleListCompat.getEmptyLocaleList()
+            )
+        }
+    }
+
+    private fun refreshLanguageRow() {
+        val locales = AppCompatDelegate.getApplicationLocales()
+        val current = if (locales.isEmpty) {
+            getString(R.string.language_system)
+        } else {
+            val tag = locales.toLanguageTags()
+            languageOptions().firstOrNull { it.tag.equals(tag, ignoreCase = true) }?.label
+                ?: locales.get(0)?.displayName
+                ?: getString(R.string.language_system)
+        }
+        languageRow?.text = getString(R.string.settings_language_current, current)
+    }
+
     private fun showAboutDialog() {
         val version = try {
             packageManager.getPackageInfo(packageName, 0).versionName
@@ -69,9 +124,9 @@ class SettingsActivity : AppCompatActivity() {
         }
         AppPopup.confirm(
             this,
-            "关于 321 影音",
-            "版本：$version\n\n本地音视频播放器，支持网络串流、播放历史、后台播放和自定义播放背景。",
-            positive = "知道了",
+            getString(R.string.settings_about),
+            getString(R.string.settings_about_message, version),
+            positive = getString(R.string.common_known),
             negative = null,
             onPositive = {}
         )
@@ -80,13 +135,13 @@ class SettingsActivity : AppCompatActivity() {
     private fun showNetworkStreamDialog() {
         AppPopup.input(
             this,
-            "打开网络串流",
-            "输入 http / https / rtsp 地址",
-            positive = "播放",
+            getString(R.string.settings_network_stream),
+            getString(R.string.settings_network_hint),
+            positive = getString(R.string.common_play),
             onPositive = { value ->
                 var url = value.trim()
                 if (url.isEmpty()) {
-                    Toast.makeText(this, "请输入播放地址", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.settings_network_empty), Toast.LENGTH_SHORT).show()
                     return@input
                 }
                 if (!url.startsWith("http") && !url.startsWith("rtsp")) {
@@ -106,13 +161,9 @@ class SettingsActivity : AppCompatActivity() {
     private fun showPrivacyDialog() {
         AppPopup.confirm(
             this,
-            "隐私政策",
-            "321影音仅在本机读取您的音视频媒体信息，用于展示播放列表；" +
-                    "不会上传本地媒体文件。\n\n" +
-                    "在线播放、语音识别、崩溃统计等功能会访问网络；" +
-                    "相关第三方服务仅在对应功能使用时初始化。\n\n" +
-                    "播放历史、背景设置、续播进度均保存在本机。",
-            positive = "知道了",
+            getString(R.string.privacy_title),
+            getString(R.string.privacy_message_settings),
+            positive = getString(R.string.common_known),
             negative = null,
             onPositive = {}
         )
@@ -138,7 +189,7 @@ class SettingsActivity : AppCompatActivity() {
             val option = PlayerBackgroundManager.options[position]
 
             holder.preview.setImageResource(option.resId)
-            holder.name.text = option.name
+            holder.name.text = getString(option.nameRes)
             holder.check.visibility =
                 if (PlayerBackgroundManager.getIndex(this@SettingsActivity) == position) {
                     View.VISIBLE

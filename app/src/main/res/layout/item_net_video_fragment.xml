@@ -39,7 +39,7 @@
             android:id="@+id/tv_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="视频的名称"
+            android:text="@string/media_video_name"
             android:textColor="@android:color/black"
             android:textSize="14sp" />
 
@@ -48,7 +48,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="视频描述信息"
+            android:text="@string/media_video_desc"
             android:textColor="@android:color/darker_gray"
             android:textSize="10sp" />
     </LinearLayout>
@@ -61,7 +61,7 @@
         android:layout_alignParentRight="true"
         android:layout_marginBottom="8dp"
         android:layout_marginRight="8dp"
-        android:text="视频时长"
+        android:text="@string/media_video_duration"
         android:textColor="@android:color/darker_gray"
         android:textSize="10sp" />
 

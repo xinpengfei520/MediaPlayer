@@ -14,7 +14,7 @@
         android:paddingLeft="16dp"
         android:paddingTop="18dp"
         android:paddingRight="16dp"
-        android:text="播放页背景"
+        android:text="@string/settings_background"
         android:textColor="#333333"
         android:textSize="16sp"
         android:textStyle="bold" />
@@ -26,7 +26,7 @@
         android:paddingTop="4dp"
         android:paddingRight="16dp"
         android:paddingBottom="8dp"
-        android:text="选择后立即生效，重新进入播放页即可看到"
+        android:text="@string/settings_background_hint"
         android:textColor="#999999"
         android:textSize="12sp" />
 
@@ -48,13 +48,31 @@
         android:background="#EEEEEE" />
 
     <com.pichs.xwidget.view.XTextView
+        android:id="@+id/tv_language"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:gravity="center_vertical"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
+        android:text="@string/settings_language"
+        android:textColor="#333333"
+        android:textSize="16sp"
+        app:xp_pressedAlpha="0.6" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginLeft="16dp"
+        android:background="#EEEEEE" />
+
+    <com.pichs.xwidget.view.XTextView
         android:id="@+id/tv_favorites"
         android:layout_width="match_parent"
         android:layout_height="52dp"
         android:gravity="center_vertical"
         android:paddingLeft="16dp"
         android:paddingRight="16dp"
-        android:text="我的收藏"
+        android:text="@string/settings_favorites"
         android:textColor="#333333"
         android:textSize="16sp"
         app:xp_pressedAlpha="0.6" />
@@ -72,7 +90,7 @@
         android:gravity="center_vertical"
         android:paddingLeft="16dp"
         android:paddingRight="16dp"
-        android:text="打开网络串流"
+        android:text="@string/settings_network_stream"
         android:textColor="#333333"
         android:textSize="16sp"
         app:xp_pressedAlpha="0.6" />
@@ -90,7 +108,7 @@
         android:gravity="center_vertical"
         android:paddingLeft="16dp"
         android:paddingRight="16dp"
-        android:text="隐私政策"
+        android:text="@string/settings_privacy"
         android:textColor="#333333"
         android:textSize="16sp"
         app:xp_pressedAlpha="0.6" />
@@ -108,7 +126,7 @@
         android:gravity="center_vertical"
         android:paddingLeft="16dp"
         android:paddingRight="16dp"
-        android:text="关于 321 影音"
+        android:text="@string/settings_about"
         android:textColor="#333333"
         android:textSize="16sp"
         app:xp_pressedAlpha="0.6" />

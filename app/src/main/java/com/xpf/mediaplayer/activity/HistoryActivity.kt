@@ -34,7 +34,7 @@ class HistoryActivity : AppCompatActivity() {
         val toolbar = findViewById<View>(R.id.toolbar) as Toolbar
         setSupportActionBar(toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        supportActionBar?.title = "播放历史"
+        supportActionBar?.title = getString(R.string.title_history)
         toolbar.setNavigationOnClickListener { finish() }
 
         listView = findViewById(R.id.listView)
@@ -60,9 +60,9 @@ class HistoryActivity : AppCompatActivity() {
         val item = items[position]
         AppPopup.confirm(
             this,
-            "删除播放记录",
-            "确定删除「${item.name}」的播放记录吗？",
-            positive = "删除",
+            getString(R.string.history_delete_title),
+            getString(R.string.history_delete_message, item.name ?: ""),
+            positive = getString(R.string.common_delete),
             onPositive = {
                 HistoryManager.remove(this, item.data ?: item.name)
                 loadHistory()
@@ -84,7 +84,7 @@ class HistoryActivity : AppCompatActivity() {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menu.add(0, MENU_CLEAR, 0, "清空")
+        menu.add(0, MENU_CLEAR, 0, getString(R.string.history_clear))
         return true
     }
 

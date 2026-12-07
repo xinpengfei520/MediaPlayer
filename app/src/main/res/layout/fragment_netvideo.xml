@@ -33,7 +33,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerInParent="true"
-        android:text="请求数据失败..."
+        android:text="@string/media_net_error"
         android:visibility="gone" />
 
 </RelativeLayout>

@@ -21,7 +21,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:padding="16dp"
-        android:text="暂无数据，点击重试"
+        android:text="@string/media_net_audio_empty"
         android:textColor="@android:color/darker_gray"
         android:textSize="16sp"
         android:visibility="gone" />

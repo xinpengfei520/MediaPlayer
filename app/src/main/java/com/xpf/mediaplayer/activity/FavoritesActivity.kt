@@ -31,12 +31,12 @@ class FavoritesActivity : AppCompatActivity() {
         val toolbar = findViewById<View>(R.id.toolbar) as Toolbar
         setSupportActionBar(toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        supportActionBar?.title = "我的收藏"
+        supportActionBar?.title = getString(R.string.title_favorites)
         toolbar.setNavigationOnClickListener { finish() }
 
         listView = findViewById(R.id.listView)
         tvEmpty = findViewById(R.id.tv_empty)
-        tvEmpty?.text = "暂无收藏"
+        tvEmpty?.text = getString(R.string.favorites_empty)
 
         listView!!.onItemClickListener = AdapterView.OnItemClickListener { _, _, position, _ ->
             val items = favorites ?: return@OnItemClickListener
@@ -80,9 +80,9 @@ class FavoritesActivity : AppCompatActivity() {
         val item = items[position]
         AppPopup.confirm(
             this,
-            "取消收藏",
-            "确定将「${item.name}」移出收藏吗？",
-            positive = "移出",
+            getString(R.string.favorites_remove_title),
+            getString(R.string.favorites_remove_message, item.name ?: ""),
+            positive = getString(R.string.common_remove),
             onPositive = {
                 FavoritesManager.remove(this, item.data ?: item.name)
                 loadFavorites()

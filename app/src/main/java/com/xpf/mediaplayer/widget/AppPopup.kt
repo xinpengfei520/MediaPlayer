@@ -26,8 +26,8 @@ object AppPopup {
         context: Context,
         title: CharSequence?,
         message: CharSequence?,
-        positive: String = "确定",
-        negative: String? = "取消",
+        positive: String = context.getString(R.string.common_ok),
+        negative: String? = context.getString(R.string.common_cancel),
         cancelable: Boolean = true,
         onPositive: () -> Unit,
         onNegative: (() -> Unit)? = null
@@ -114,7 +114,7 @@ object AppPopup {
         title: CharSequence?,
         hint: CharSequence?,
         initial: String = "",
-        positive: String = "确定",
+        positive: String = context.getString(R.string.common_ok),
         onPositive: (String) -> Unit
     ): BasePopupWindow {
         val popup = SimplePopup(context)

@@ -1,7 +1,7 @@
 package com.xpf.mediaplayer.activity
 
 import android.annotation.SuppressLint
-import android.app.Activity
+import androidx.appcompat.app.AppCompatActivity
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -48,7 +48,7 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import java.io.File
 
-class AudioPlayerActivity : Activity(), View.OnClickListener {
+class AudioPlayerActivity : AppCompatActivity(), View.OnClickListener {
 
     private var iv_icon: ImageView? = null
     private var ivPlayerBg: ImageView? = null
@@ -356,7 +356,7 @@ class AudioPlayerActivity : Activity(), View.OnClickListener {
         try {
             val names = s.queueNames
             if (names.isEmpty()) {
-                Toast.makeText(this, "播放队列为空", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.audio_queue_empty), Toast.LENGTH_SHORT).show()
                 return
             }
             val artists = s.queueArtists
@@ -372,7 +372,7 @@ class AudioPlayerActivity : Activity(), View.OnClickListener {
                     "${names[i]} - $artist  ·  $time"
                 }
             }.toTypedArray()
-            AppPopup.menu(this, "播放队列", labels.toList(), s.queuePosition) { which ->
+            AppPopup.menu(this, getString(R.string.audio_queue), labels.toList(), s.queuePosition) { which ->
                 s.openAudio(which)
             }
         } catch (e: RemoteException) {
@@ -453,15 +453,15 @@ class AudioPlayerActivity : Activity(), View.OnClickListener {
 
             if (playmode == MusicPlayerService.REPEAT_NORMAL) {
                 btnAudioPlayMode!!.setBackgroundResource(R.drawable.btn_audio_playmode_normal_selector)
-                Toast.makeText(this@AudioPlayerActivity, "顺序播放", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@AudioPlayerActivity, getString(R.string.audio_play_mode_normal), Toast.LENGTH_SHORT).show()
             } else if (playmode == MusicPlayerService.REPEAT_SINGLE) {
                 btnAudioPlayMode!!.setBackgroundResource(R.drawable.btn_audio_playmode_single_selector)
-                Toast.makeText(this@AudioPlayerActivity, "单曲播放", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@AudioPlayerActivity, getString(R.string.audio_play_mode_single), Toast.LENGTH_SHORT).show()
             } else if (playmode == MusicPlayerService.REPEAT_ALL) {
                 btnAudioPlayMode!!.setBackgroundResource(R.drawable.btn_audio_playmode_all_selector)
-                Toast.makeText(this@AudioPlayerActivity, "全部循环", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@AudioPlayerActivity, getString(R.string.audio_play_mode_all), Toast.LENGTH_SHORT).show()
             } else {
-                Toast.makeText(this@AudioPlayerActivity, "顺序播放", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@AudioPlayerActivity, getString(R.string.audio_play_mode_normal), Toast.LENGTH_SHORT).show()
                 btnAudioPlayMode!!.setBackgroundResource(R.drawable.btn_audio_playmode_normal_selector)
             }
         } catch (e: RemoteException) {

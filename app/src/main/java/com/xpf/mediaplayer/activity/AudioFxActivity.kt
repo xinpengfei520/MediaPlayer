@@ -46,7 +46,7 @@ class AudioFxActivity : AppCompatActivity() {
                 if (deniedList.isEmpty()) {
                     initMediaPlayer()
                 } else {
-                    Toast.makeText(this@AudioFxActivity, "您拒绝了权限！", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@AudioFxActivity, getString(R.string.permission_rejected), Toast.LENGTH_SHORT).show()
                 }
             }
     }

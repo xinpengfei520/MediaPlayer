@@ -36,7 +36,7 @@
             android:layout_height="56dp"
             android:layout_weight="1"
             android:drawableTop="@drawable/rb_main_video"
-            android:text="本地视频" />
+            android:text="@string/tab_local_video" />
 
         <RadioButton
             android:id="@+id/rb_main_music"
@@ -45,7 +45,7 @@
             android:layout_height="56dp"
             android:layout_weight="1"
             android:drawableTop="@drawable/rb_main_music"
-            android:text="本地音乐" />
+            android:text="@string/tab_local_music" />
 
         <RadioButton
             android:id="@+id/rb_net_video"
@@ -54,7 +54,7 @@
             android:layout_height="56dp"
             android:layout_weight="1"
             android:drawableTop="@drawable/rb_net_video"
-            android:text="在线视频" />
+            android:text="@string/tab_online_video" />
 
         <RadioButton
             android:id="@+id/rb_net_music"
@@ -63,7 +63,7 @@
             android:layout_height="56dp"
             android:layout_weight="1"
             android:drawableTop="@drawable/rb_net_music"
-            android:text="在线音乐" />
+            android:text="@string/tab_online_music" />
     </RadioGroup>
 
 </LinearLayout>

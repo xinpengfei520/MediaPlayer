@@ -1,0 +1,189 @@
+<resources>
+    <string name="app_name">MediaPlayer</string>
+    <string name="player_name">321メディアプレーヤー（システム）</string>
+
+    <!-- 共通 -->
+    <string name="common_ok">OK</string>
+    <string name="common_cancel">キャンセル</string>
+    <string name="common_close">閉じる</string>
+    <string name="common_delete">削除</string>
+    <string name="common_remove">削除</string>
+    <string name="common_search">検索</string>
+    <string name="common_more">その他</string>
+    <string name="common_settings">設定</string>
+    <string name="common_known">OK</string>
+    <string name="common_tip">お知らせ</string>
+    <string name="common_play">再生</string>
+    <string name="common_pause">一時停止</string>
+    <string name="common_loading">読み込み中…</string>
+    <string name="common_buffering">バッファリング中…</string>
+    <string name="popup_input_hint">テキストを入力</string>
+    <string name="background_preview">背景プレビュー</string>
+    <string name="background_selected">選択中</string>
+    <string name="filter_category_all">カテゴリ：すべて</string>
+    <string name="sort_name_label">並び替え：名前</string>
+    <string name="audio_play_background">再生背景</string>
+
+    <!-- 下部タブ -->
+    <string name="tab_local_video">ローカル動画</string>
+    <string name="tab_local_music">ローカル音楽</string>
+    <string name="tab_online_video">オンライン動画</string>
+    <string name="tab_online_music">オンライン音楽</string>
+
+    <!-- タイトルと検索 -->
+    <string name="title_search_hint">ローカルメディアを検索</string>
+    <string name="title_history">再生履歴</string>
+    <string name="title_settings">設定</string>
+    <string name="title_favorites">お気に入り</string>
+    <string name="search_hint">ローカル動画/音楽を検索</string>
+    <string name="search_voice">音声検索</string>
+    <string name="search_empty_keyword">検索キーワードを入力してください</string>
+    <string name="search_permission">メディアへのアクセス権限が必要です</string>
+    <string name="search_no_result">ローカル動画または音楽が見つかりません</string>
+    <string name="search_init_failed">初期化に失敗しました…</string>
+
+    <!-- 設定 -->
+    <string name="settings_background">再生画面の背景</string>
+    <string name="settings_background_hint">選択後すぐに反映されます。再生画面を開き直すと確認できます</string>
+    <string name="settings_favorites">お気に入り</string>
+    <string name="settings_language">言語</string>
+    <string name="settings_network_stream">ネットワークストリームを開く</string>
+    <string name="settings_privacy">プライバシーポリシー</string>
+    <string name="settings_about">321メディアプレーヤーについて</string>
+    <string name="settings_about_message">バージョン：%1$s\n\nネットワークストリーム、再生履歴、バックグラウンド再生、背景のカスタマイズに対応したローカル音声・動画プレーヤーです。</string>
+    <string name="settings_background_changed">「%1$s」の背景に切り替えました</string>
+    <string name="settings_network_hint">http / https / rtsp のアドレスを入力</string>
+    <string name="settings_network_empty">再生アドレスを入力してください</string>
+    <string name="language_system">システムに従う</string>
+    <string name="settings_language_current">言語：%1$s</string>
+
+    <!-- 再生背景 -->
+    <string name="bg_wood">ウッド</string>
+    <string name="bg_night">ミッドナイト</string>
+    <string name="bg_sunset">サンセット</string>
+    <string name="bg_forest">フォレスト</string>
+    <string name="bg_starry">スターリー</string>
+
+    <!-- 再生履歴 -->
+    <string name="history_empty">再生履歴はありません</string>
+    <string name="history_delete_title">再生履歴を削除</string>
+    <string name="history_delete_message">「%1$s」の再生履歴を削除しますか？</string>
+    <string name="history_clear">すべて削除</string>
+
+    <!-- お気に入り -->
+    <string name="favorites_empty">お気に入りはありません</string>
+    <string name="favorites_remove_title">お気に入りから削除</string>
+    <string name="favorites_remove_message">「%1$s」をお気に入りから削除しますか？</string>
+    <string name="favorites_add">お気に入り</string>
+    <string name="favorites_added">お気に入りに追加しました</string>
+    <string name="favorites_exists">すでにお気に入りに追加されています</string>
+    <string name="favorites_confirm_message">「%1$s」をお気に入りに追加しますか？</string>
+
+    <!-- 音声プレーヤー -->
+    <string name="audio_artist">アーティスト</string>
+    <string name="audio_song">曲名</string>
+    <string name="audio_queue">再生キュー</string>
+    <string name="audio_queue_empty">再生キューは空です</string>
+    <string name="audio_play_mode_normal">順番に再生</string>
+    <string name="audio_play_mode_single">1曲リピート</string>
+    <string name="audio_play_mode_all">全曲リピート</string>
+    <string name="audio_unknown_song">不明な曲</string>
+    <string name="audio_no_lyric">歌詞が見つかりません…</string>
+
+    <!-- 動画プレーヤー -->
+    <string name="player_video_name">動画名</string>
+    <string name="player_exit">終了</string>
+    <string name="player_pre">前へ</string>
+    <string name="player_next">次へ</string>
+    <string name="player_play_pause">再生/一時停止</string>
+    <string name="player_fullscreen">全画面表示を切り替え</string>
+    <string name="player_no_data">再生するデータが渡されていません</string>
+    <string name="player_last_video">最後の動画を再生しています</string>
+    <string name="player_resumed">前回の位置から再開しました</string>
+    <string name="player_speed_label">再生速度（%1$sx）</string>
+    <string name="player_aspect_label">アスペクト比（%1$s）</string>
+    <string name="player_aspect_fit">フィット</string>
+    <string name="player_aspect_fill">画面いっぱい</string>
+    <string name="player_sleep_timer">スリープタイマー</string>
+    <string name="player_sleep_off">オフ</string>
+    <string name="player_sleep_15">15分</string>
+    <string name="player_sleep_30">30分</string>
+    <string name="player_sleep_60">60分</string>
+    <string name="player_sleep_cancelled">スリープタイマーを解除しました</string>
+    <string name="player_sleep_paused">スリープタイマー：再生を一時停止しました</string>
+    <string name="player_sleep_minutes">%1$d分後に自動で一時停止します</string>
+    <string name="player_subtitle_label">字幕：%1$s</string>
+    <string name="player_subtitle_on">オン</string>
+    <string name="player_subtitle_off">オフ</string>
+    <string name="player_subtitle_on_toast">字幕をオンにしました</string>
+    <string name="player_subtitle_off_toast">字幕をオフにしました</string>
+    <string name="player_pip">ピクチャーインピクチャーを開始</string>
+    <string name="player_switch_system">現在システムプレーヤーで再生しています。音声のみで映像が表示されない場合は、万能プレーヤーに切り替えてください。</string>
+    <string name="player_switch_vitamio">現在万能プレーヤーで再生しています。再生品質が不十分な場合は、システムプレーヤーをお試しください。</string>
+    <string name="player_error_message">この動画を再生できませんでした。ネットワーク接続またはファイルの破損を確認してください。</string>
+    <string name="player_speed_title">再生速度</string>
+
+    <!-- 分類と並び替え -->
+    <string name="filter_all">すべて</string>
+    <string name="filter_unknown_artist">不明なアーティスト</string>
+    <string name="filter_by_artist">アーティスト別に分類</string>
+    <string name="filter_by_folder">フォルダ別に分類</string>
+    <string name="filter_category">カテゴリ：%1$s</string>
+    <string name="filter_empty_videos">分類できる動画がありません</string>
+    <string name="filter_empty_music">分類できる音楽がありません</string>
+    <string name="sort_title">並び替え</string>
+    <string name="sort_name">名前 A-Z</string>
+    <string name="sort_duration">再生時間 長い順</string>
+    <string name="sort_size">サイズ 大きい順</string>
+    <string name="sort_label">並び替え：%1$s</string>
+
+    <!-- メディアライブラリ -->
+    <string name="media_empty_video">メディアが見つかりません…</string>
+    <string name="media_empty_audio">音楽がありません。タップして再試行</string>
+    <string name="media_net_error">データの取得に失敗しました…</string>
+    <string name="media_video_name">動画名</string>
+    <string name="media_video_desc">動画の説明</string>
+    <string name="media_video_duration">再生時間</string>
+    <string name="media_seconds">%1$d秒</string>
+    <string name="media_net_audio_empty">データがありません。タップして再試行</string>
+    <string name="media_net_video_empty">動画がありません。タップして再試行</string>
+
+    <!-- 起動画面 -->
+    <string name="welcome_starting">起動中…</string>
+
+    <!-- 権限 -->
+    <string name="permission_video">動画へのアクセス権限が必要です</string>
+    <string name="permission_audio">音楽へのアクセス権限が必要です</string>
+    <string name="permission_rejected">権限が拒否されました</string>
+
+    <!-- 通知とメディアセッション -->
+    <string name="notification_channel_name">音楽再生</string>
+    <string name="notification_channel_desc">再生中の音楽を表示します</string>
+    <string name="notification_playing">再生中</string>
+    <string name="notification_paused">一時停止中</string>
+    <string name="notification_pause">一時停止</string>
+    <string name="notification_play">再生</string>
+    <string name="notification_close">閉じる</string>
+
+    <!-- 終了 -->
+    <string name="exit_hint">もう一度戻るボタンを押すと終了します</string>
+
+    <!-- オンラインサンプル動画 -->
+    <string name="sample_sintel_trailer">Sintel 予告編</string>
+    <string name="sample_bbb_trailer">Big Buck Bunny 予告編</string>
+    <string name="sample_bbb">Big Buck Bunny</string>
+    <string name="sample_html5">HTML5 Video</string>
+    <string name="sample_oceans">Oceans</string>
+    <string name="sample_flower">Flower</string>
+    <string name="sample_blender_source">Blender Foundation · 公開サンプル</string>
+    <string name="sample_w3c_source">W3C · 公開サンプル</string>
+    <string name="sample_videojs_source">Video.js · 公開サンプル</string>
+    <string name="sample_mdn_source">MDN · 公開サンプル</string>
+
+    <!-- プライバシー -->
+    <string name="privacy_title">プライバシーポリシー</string>
+    <string name="privacy_agree">同意して続行</string>
+    <string name="privacy_exit">終了</string>
+    <string name="privacy_message_main">321メディアプレーヤーへようこそ。\n\n本アプリは、ライブラリを表示するためだけに端末内の音声・動画のメタデータを読み取ります。ローカルメディアファイルをアップロードすることはありません。再生履歴、背景設定、再開位置はすべて端末内に保存されます。\n\nオンライン再生、音声認識、クラッシュレポートはネットワークにアクセスします。続行することで、上記に同意したものとみなされます。</string>
+    <string name="privacy_message_settings">321メディアプレーヤーは、ライブラリを表示するためだけに端末内の音声・動画のメタデータを読み取り、ローカルメディアファイルをアップロードすることはありません。\n\nオンライン再生、音声認識、クラッシュレポートはネットワークにアクセスします。サードパーティサービスは、対応する機能を使用するときにのみ初期化されます。\n\n再生履歴、背景設定、再開位置はすべて端末内に保存されます。</string>
+</resources>

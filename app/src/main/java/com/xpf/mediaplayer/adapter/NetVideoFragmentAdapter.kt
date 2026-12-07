@@ -80,7 +80,7 @@ class NetVideoFragmentAdapter(
                 .into(viewHolder.iv_icon);*/
 
         viewHolder.tv_desc.text = mediaItem.desc
-        viewHolder.tv_duration.text = mediaItem.duration.toInt().toString() + "秒"
+        viewHolder.tv_duration.text = context.getString(R.string.media_seconds, mediaItem.duration.toInt())
 
         return view
     }

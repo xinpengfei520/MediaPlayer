@@ -1,7 +1,7 @@
 package com.xpf.mediaplayer.activity
 
 import android.annotation.SuppressLint
-import android.app.Activity
+import androidx.appcompat.app.AppCompatActivity
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -47,7 +47,7 @@ import kotlin.math.min
  * 作者：created by Vance on 2016/9/28 16:20
  * 作用：系统播放器
  */
-class VitamioPlayerActivity : Activity(), View.OnClickListener {
+class VitamioPlayerActivity : AppCompatActivity(), View.OnClickListener {
     private var videoView: VitamioVideoView? = null
     private var uri: Uri? = null
 
@@ -212,8 +212,8 @@ class VitamioPlayerActivity : Activity(), View.OnClickListener {
     private fun showSwichPlayerDialog() {
         AppPopup.confirm(
             this,
-            "提示",
-            "当前使用万能播放器播放视频，如果播放效果达不到您的要求，请切换到系统播放器播放试试",
+            getString(R.string.common_tip),
+            getString(R.string.player_switch_vitamio),
             onPositive = { startSystemPlayer() }
         )
     }
@@ -355,7 +355,7 @@ class VitamioPlayerActivity : Activity(), View.OnClickListener {
             videoView!!.setVideoURI(uri)
             tvName!!.text = uri.toString()
         } else {
-            Toast.makeText(this@VitamioPlayerActivity, "没有传递数据进入播放器", Toast.LENGTH_SHORT)
+            Toast.makeText(this@VitamioPlayerActivity, getString(R.string.player_no_data), Toast.LENGTH_SHORT)
                 .show()
         }
 
@@ -705,7 +705,7 @@ class VitamioPlayerActivity : Activity(), View.OnClickListener {
                 if (position == mediaItems!!.size - 1) {
                     Toast.makeText(
                         this@VitamioPlayerActivity,
-                        "播放最后一个视频",
+                        getString(R.string.player_last_video),
                         Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -769,9 +769,9 @@ class VitamioPlayerActivity : Activity(), View.OnClickListener {
     private fun showErrorDialog() {
         AppPopup.confirm(
             this,
-            "提示",
-            "播放当前视频失败，请检查网络或者视频文件是否有损坏",
-            positive = "确定",
+            getString(R.string.common_tip),
+            getString(R.string.player_error_message),
+            positive = getString(R.string.common_ok),
             negative = null,
             onPositive = { finish() }
         )

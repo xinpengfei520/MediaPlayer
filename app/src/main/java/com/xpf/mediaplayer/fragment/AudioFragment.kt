@@ -93,16 +93,16 @@ class AudioFragment : BaseFragment() {
     private fun showFilterDialog() {
         val all = allItems
         if (all.isNullOrEmpty()) {
-            Toast.makeText(context, "暂无可分类的音乐", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, getString(R.string.filter_empty_music), Toast.LENGTH_SHORT).show()
             return
         }
         val artists = all.map { normalizeArtist(it.artist) }.distinct().sorted()
-        val options = arrayListOf("全部")
-        options.addAll(artists.map { if (it == UNKNOWN_ARTIST) "未知艺术家" else it })
+        val options = arrayListOf(getString(R.string.filter_all))
+        options.addAll(artists.map { if (it == UNKNOWN_ARTIST) getString(R.string.filter_unknown_artist) else it })
         val checked = if (selectedArtist == null) 0 else artists.indexOf(selectedArtist) + 1
-        AppPopup.menu(context!!, "按艺术家分类", options, checked) { which ->
+        AppPopup.menu(context!!, getString(R.string.filter_by_artist), options, checked) { which ->
             selectedArtist = if (which == 0) null else artists[which - 1]
-            tvFilter?.text = "分类：${options[which]}"
+            tvFilter?.text = getString(R.string.filter_category, options[which])
             applyFilter()
             //适配器持有列表引用，过滤后需要重建
             adapter = VideoAndAudioAdapter(context!!, mediaItems ?: ArrayList(), false)
@@ -113,14 +113,14 @@ class AudioFragment : BaseFragment() {
     }
 
     private fun showSortDialog() {
-        val options = arrayOf("名称 A-Z", "时长 长-短", "大小 大-小")
-        AppPopup.menu(context!!, "排序方式", options.toList()) { which ->
+        val options = arrayOf(getString(R.string.sort_name), getString(R.string.sort_duration), getString(R.string.sort_size))
+        AppPopup.menu(context!!, getString(R.string.sort_title), options.toList()) { which ->
             sortOrder = when (which) {
                 0 -> "${MediaStore.Audio.Media.DISPLAY_NAME} ASC"
                 1 -> "${MediaStore.Audio.Media.DURATION} DESC"
                 else -> "${MediaStore.Audio.Media.SIZE} DESC"
             }
-            tvSort?.text = "排序：${options[which].substringBefore(' ')}"
+            tvSort?.text = getString(R.string.sort_label, options[which])
             data
         }
     }
@@ -128,14 +128,14 @@ class AudioFragment : BaseFragment() {
     private fun showFavoriteDialog(item: MediaItem) {
         AppPopup.confirm(
             context!!,
-            "收藏",
-            "将「${item.name}」加入收藏？",
-            positive = "收藏",
+            getString(R.string.favorites_add),
+            getString(R.string.favorites_confirm_message, item.name ?: ""),
+            positive = getString(R.string.favorites_add),
             onPositive = {
                 val added = FavoritesManager.add(context!!, item)
                 Toast.makeText(
                     context,
-                    if (added) "已加入收藏" else "已在收藏中",
+                    if (added) getString(R.string.favorites_added) else getString(R.string.favorites_exists),
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -180,7 +180,7 @@ class AudioFragment : BaseFragment() {
                 if (deniedList.isEmpty()) {
                     data
                 } else {
-                    Toast.makeText(context, "需要读取音乐的权限", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, getString(R.string.permission_audio), Toast.LENGTH_SHORT).show()
                 }
             }
     }

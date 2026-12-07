@@ -11,14 +11,14 @@ object PlayerBackgroundManager {
     private const val PREF_NAME = "player_settings"
     private const val KEY_INDEX = "background_index"
 
-    data class Option(val name: String, val resId: Int)
+    data class Option(val nameRes: Int, val resId: Int)
 
     val options = listOf(
-        Option("原木", R.drawable.base_bg),
-        Option("深夜", R.drawable.bg_player_night),
-        Option("日落", R.drawable.bg_player_sunset),
-        Option("森林", R.drawable.bg_player_forest),
-        Option("星空", R.drawable.bg_player_starry)
+        Option(R.string.bg_wood, R.drawable.base_bg),
+        Option(R.string.bg_night, R.drawable.bg_player_night),
+        Option(R.string.bg_sunset, R.drawable.bg_player_sunset),
+        Option(R.string.bg_forest, R.drawable.bg_player_forest),
+        Option(R.string.bg_starry, R.drawable.bg_player_starry)
     )
 
     fun getIndex(context: Context): Int {
@@ -36,5 +36,7 @@ object PlayerBackgroundManager {
 
     fun getCurrentRes(context: Context): Int = options[getIndex(context)].resId
 
-    fun getCurrentName(context: Context): String = options[getIndex(context)].name
+    fun getCurrentName(context: Context): String {
+        return context.getString(options[getIndex(context)].nameRes)
+    }
 }

@@ -26,7 +26,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/tv_search_bg_selector"
-                android:hint="搜索本地视频/音乐"
+                android:hint="@string/search_hint"
                 android:paddingLeft="8dp"
                 android:paddingRight="36dp"
                 android:singleLine="true"
@@ -39,7 +39,7 @@
                 android:layout_height="20dp"
                 android:layout_gravity="center_vertical|right"
                 android:layout_marginRight="10dp"
-                android:contentDescription="语音搜索"
+                android:contentDescription="@string/search_voice"
                 android:scaleType="fitCenter"
                 android:src="@drawable/mic_white_icon"
                 android:tint="#666666" />
@@ -51,7 +51,7 @@
             android:layout_height="wrap_content"
             android:layout_marginLeft="12dp"
             android:layout_marginRight="8dp"
-            android:text="搜索"
+            android:text="@string/common_search"
             android:textColor="@android:color/white"
             android:textSize="18sp" />
     </LinearLayout>
@@ -77,7 +77,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
-            android:text="没有搜索到内容..."
+            android:text="@string/search_no_result"
             android:visibility="gone" />
 
     </RelativeLayout>

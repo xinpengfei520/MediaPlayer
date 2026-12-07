@@ -1,4 +1,189 @@
 <resources>
     <string name="app_name">MediaPlayer</string>
     <string name="player_name">321影音(系统推荐)</string>
+
+    <!-- 通用 -->
+    <string name="common_ok">确定</string>
+    <string name="common_cancel">取消</string>
+    <string name="common_close">关闭</string>
+    <string name="common_delete">删除</string>
+    <string name="common_remove">移出</string>
+    <string name="common_search">搜索</string>
+    <string name="common_more">更多</string>
+    <string name="common_settings">设置</string>
+    <string name="common_known">知道了</string>
+    <string name="common_tip">提示</string>
+    <string name="common_play">播放</string>
+    <string name="common_pause">暂停</string>
+    <string name="common_loading">正在加载中...</string>
+    <string name="common_buffering">正在缓冲中...</string>
+    <string name="popup_input_hint">请输入内容</string>
+    <string name="background_preview">背景预览</string>
+    <string name="background_selected">已选中</string>
+    <string name="filter_category_all">分类：全部</string>
+    <string name="sort_name_label">排序：名称</string>
+    <string name="audio_play_background">播放背景</string>
+
+    <!-- 底部 tab -->
+    <string name="tab_local_video">本地视频</string>
+    <string name="tab_local_music">本地音乐</string>
+    <string name="tab_online_video">在线视频</string>
+    <string name="tab_online_music">在线音乐</string>
+
+    <!-- 标题栏与搜索 -->
+    <string name="title_search_hint">搜索本地媒体</string>
+    <string name="title_history">播放历史</string>
+    <string name="title_settings">设置</string>
+    <string name="title_favorites">我的收藏</string>
+    <string name="search_hint">搜索本地视频/音乐</string>
+    <string name="search_voice">语音搜索</string>
+    <string name="search_empty_keyword">请输入搜索关键词</string>
+    <string name="search_permission">需要读取本地媒体的权限</string>
+    <string name="search_no_result">没有找到本地视频或音乐</string>
+    <string name="search_init_failed">初始化出错了...</string>
+
+    <!-- 设置 -->
+    <string name="settings_background">播放页背景</string>
+    <string name="settings_background_hint">选择后立即生效，重新进入播放页即可看到</string>
+    <string name="settings_favorites">我的收藏</string>
+    <string name="settings_language">语言</string>
+    <string name="settings_network_stream">打开网络串流</string>
+    <string name="settings_privacy">隐私政策</string>
+    <string name="settings_about">关于 321 影音</string>
+    <string name="settings_about_message">版本：%1$s\n\n本地音视频播放器，支持网络串流、播放历史、后台播放和自定义播放背景。</string>
+    <string name="settings_background_changed">已切换为「%1$s」背景</string>
+    <string name="settings_network_hint">输入 http / https / rtsp 地址</string>
+    <string name="settings_network_empty">请输入播放地址</string>
+    <string name="language_system">跟随系统</string>
+    <string name="settings_language_current">语言：%1$s</string>
+
+    <!-- 播放页背景 -->
+    <string name="bg_wood">原木</string>
+    <string name="bg_night">深夜</string>
+    <string name="bg_sunset">日落</string>
+    <string name="bg_forest">森林</string>
+    <string name="bg_starry">星空</string>
+
+    <!-- 播放历史 -->
+    <string name="history_empty">暂无播放记录</string>
+    <string name="history_delete_title">删除播放记录</string>
+    <string name="history_delete_message">确定删除「%1$s」的播放记录吗？</string>
+    <string name="history_clear">清空</string>
+
+    <!-- 收藏 -->
+    <string name="favorites_empty">暂无收藏</string>
+    <string name="favorites_remove_title">取消收藏</string>
+    <string name="favorites_remove_message">确定将「%1$s」移出收藏吗？</string>
+    <string name="favorites_add">收藏</string>
+    <string name="favorites_added">已加入收藏</string>
+    <string name="favorites_exists">已在收藏中</string>
+    <string name="favorites_confirm_message">将「%1$s」加入收藏？</string>
+
+    <!-- 音频播放页 -->
+    <string name="audio_artist">艺术家</string>
+    <string name="audio_song">歌曲名</string>
+    <string name="audio_queue">播放队列</string>
+    <string name="audio_queue_empty">播放队列为空</string>
+    <string name="audio_play_mode_normal">顺序播放</string>
+    <string name="audio_play_mode_single">单曲播放</string>
+    <string name="audio_play_mode_all">全部循环</string>
+    <string name="audio_unknown_song">未知歌曲</string>
+    <string name="audio_no_lyric">没有找到歌词...</string>
+
+    <!-- 视频播放器 -->
+    <string name="player_video_name">视频名称</string>
+    <string name="player_exit">退出</string>
+    <string name="player_pre">上一个</string>
+    <string name="player_next">下一个</string>
+    <string name="player_play_pause">播放暂停</string>
+    <string name="player_fullscreen">切换全屏</string>
+    <string name="player_no_data">没有传递数据进入播放器</string>
+    <string name="player_last_video">播放最后一个视频</string>
+    <string name="player_resumed">已定位到上次观看位置</string>
+    <string name="player_speed_label">播放倍速（%1$sx）</string>
+    <string name="player_aspect_label">画面比例（%1$s）</string>
+    <string name="player_aspect_fit">适应</string>
+    <string name="player_aspect_fill">铺满</string>
+    <string name="player_sleep_timer">定时关闭</string>
+    <string name="player_sleep_off">关闭定时</string>
+    <string name="player_sleep_15">15 分钟</string>
+    <string name="player_sleep_30">30 分钟</string>
+    <string name="player_sleep_60">60 分钟</string>
+    <string name="player_sleep_cancelled">已取消定时关闭</string>
+    <string name="player_sleep_paused">定时关闭：已暂停播放</string>
+    <string name="player_sleep_minutes">%1$d 分钟后自动暂停</string>
+    <string name="player_subtitle_label">字幕：%1$s</string>
+    <string name="player_subtitle_on">开</string>
+    <string name="player_subtitle_off">关</string>
+    <string name="player_subtitle_on_toast">字幕已开启</string>
+    <string name="player_subtitle_off_toast">字幕已关闭</string>
+    <string name="player_pip">进入画中画</string>
+    <string name="player_switch_system">当前使用系统播放器播放视频，如果只有声音没有画面，请切换到万能播放器播放</string>
+    <string name="player_switch_vitamio">当前使用万能播放器播放视频，如果播放效果达不到您的要求，请切换到系统播放器播放试试</string>
+    <string name="player_error_message">播放当前视频失败，请检查网络或者视频文件是否有损坏</string>
+    <string name="player_speed_title">播放倍速</string>
+
+    <!-- 分类与排序 -->
+    <string name="filter_all">全部</string>
+    <string name="filter_unknown_artist">未知艺术家</string>
+    <string name="filter_by_artist">按艺术家分类</string>
+    <string name="filter_by_folder">按文件夹分类</string>
+    <string name="filter_category">分类：%1$s</string>
+    <string name="filter_empty_videos">暂无可分类的视频</string>
+    <string name="filter_empty_music">暂无可分类的音乐</string>
+    <string name="sort_title">排序方式</string>
+    <string name="sort_name">名称 A-Z</string>
+    <string name="sort_duration">时长 长-短</string>
+    <string name="sort_size">大小 大-小</string>
+    <string name="sort_label">排序：%1$s</string>
+
+    <!-- 媒体库 -->
+    <string name="media_empty_video">没有发现资源...</string>
+    <string name="media_empty_audio">暂无音乐，点击重试</string>
+    <string name="media_net_error">请求数据失败...</string>
+    <string name="media_video_name">视频的名称</string>
+    <string name="media_video_desc">视频描述信息</string>
+    <string name="media_video_duration">视频时长</string>
+    <string name="media_seconds">%1$d 秒</string>
+    <string name="media_net_audio_empty">暂无数据，点击重试</string>
+    <string name="media_net_video_empty">暂无视频，点击重试</string>
+
+    <!-- 欢迎页 -->
+    <string name="welcome_starting">正在启动中...</string>
+
+    <!-- 权限 -->
+    <string name="permission_video">需要读取视频的权限</string>
+    <string name="permission_audio">需要读取音乐的权限</string>
+    <string name="permission_rejected">您拒绝了权限！</string>
+
+    <!-- 通知与媒体会话 -->
+    <string name="notification_channel_name">音乐播放</string>
+    <string name="notification_channel_desc">显示当前播放的音乐</string>
+    <string name="notification_playing">正在播放</string>
+    <string name="notification_paused">已暂停</string>
+    <string name="notification_pause">暂停</string>
+    <string name="notification_play">播放</string>
+    <string name="notification_close">关闭</string>
+
+    <!-- 退出 -->
+    <string name="exit_hint">再点击一次退出~</string>
+
+    <!-- 在线示例视频 -->
+    <string name="sample_sintel_trailer">Sintel 预告片</string>
+    <string name="sample_bbb_trailer">Big Buck Bunny 预告片</string>
+    <string name="sample_bbb">Big Buck Bunny</string>
+    <string name="sample_html5">HTML5 Video</string>
+    <string name="sample_oceans">Oceans</string>
+    <string name="sample_flower">Flower</string>
+    <string name="sample_blender_source">Blender Foundation · 公开示例</string>
+    <string name="sample_w3c_source">W3C · 公开示例</string>
+    <string name="sample_videojs_source">Video.js · 公开示例</string>
+    <string name="sample_mdn_source">MDN · 公开示例</string>
+
+    <!-- 隐私 -->
+    <string name="privacy_title">隐私政策</string>
+    <string name="privacy_agree">同意并继续</string>
+    <string name="privacy_exit">退出</string>
+    <string name="privacy_message_main">欢迎使用 321影音。\n\n应用仅在本机读取音视频媒体信息用于展示播放列表，不会上传本地媒体文件；播放历史、背景设置和续播进度均保存在本机。\n\n在线播放、语音识别、崩溃统计等功能会访问网络。继续使用即表示您同意上述说明。</string>
+    <string name="privacy_message_settings">321影音仅在本机读取您的音视频媒体信息，用于展示播放列表；不会上传本地媒体文件。\n\n在线播放、语音识别、崩溃统计等功能会访问网络；相关第三方服务仅在对应功能使用时初始化。\n\n播放历史、背景设置、续播进度均保存在本机。</string>
 </resources>

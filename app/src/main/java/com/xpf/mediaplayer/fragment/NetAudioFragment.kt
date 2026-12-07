@@ -86,7 +86,7 @@ class NetAudioFragment : BaseFragment() {
     }
 
     private fun showEmpty() {
-        tv_nodata?.text = "暂无数据，点击重试"
+        tv_nodata?.text = getString(R.string.media_net_audio_empty)
         tv_nodata?.visibility = View.VISIBLE
         listview?.adapter = null
     }

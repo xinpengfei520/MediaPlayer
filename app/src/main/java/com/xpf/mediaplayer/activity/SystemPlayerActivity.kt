@@ -1,6 +1,6 @@
 package com.xpf.mediaplayer.activity
 
-import android.app.Activity
+import androidx.appcompat.app.AppCompatActivity
 import android.app.PictureInPictureParams
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -55,7 +55,7 @@ import kotlin.math.min
  * Created by Vance on 2016/9/28.
  * Function:系统播放器
  */
-class SystemPlayerActivity : Activity(), View.OnClickListener {
+class SystemPlayerActivity : AppCompatActivity(), View.OnClickListener {
     /**
      * 记录按下这个时刻的当前音量
      */
@@ -206,7 +206,7 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
             videoview!!.setVideoURI(uri)
             tvName!!.text = uri.toString()
         } else {
-            Toast.makeText(this@SystemPlayerActivity, "没有传递数据进入播放器", Toast.LENGTH_SHORT)
+            Toast.makeText(this@SystemPlayerActivity, getString(R.string.player_no_data), Toast.LENGTH_SHORT)
                 .show()
         }
 
@@ -400,8 +400,8 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
     private fun showSwitchPlayerDialog() {
         AppPopup.confirm(
             this,
-            "提示",
-            "当前使用系统播放器播放视频，如果只有声音没有画面，请切换到万能播放器播放",
+            getString(R.string.common_tip),
+            getString(R.string.player_switch_system),
             onPositive = { startVitamioPlayer() }
         )
     }
@@ -469,7 +469,7 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
                 if (position == mediaItems!!.size - 1) {
                     Toast.makeText(
                         this@SystemPlayerActivity,
-                        "播放最后一个视频",
+                        getString(R.string.player_last_video),
                         Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -509,7 +509,7 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
                 videoview!!.seekTo(resumePosition)
                 Toast.makeText(
                     this@SystemPlayerActivity,
-                    "已定位到上次观看位置",
+                    getString(R.string.player_resumed),
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -834,21 +834,21 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
 
     private fun showMoreMenu() {
         val actions = mutableListOf<Pair<String, () -> Unit>>()
-        actions.add("播放倍速（${playbackSpeed}x）" to { showSpeedDialog() })
-        actions.add("画面比例（${if (fillScreen) "铺满" else "适应"}）" to {
+        actions.add(getString(R.string.player_speed_label, playbackSpeed) to { showSpeedDialog() })
+        actions.add(getString(R.string.player_aspect_label, getString(if (fillScreen) R.string.player_aspect_fill else R.string.player_aspect_fit)) to {
             fillScreen = !fillScreen
             applyVideoSize()
         })
-        actions.add("定时关闭" to { showSleepTimerDialog() })
+        actions.add(getString(R.string.player_sleep_timer) to { showSleepTimerDialog() })
         if (subtitleCues.isNotEmpty()) {
-            actions.add("字幕：${if (subtitleEnabled) "开" else "关"}" to { toggleSubtitle() })
+            actions.add(getString(R.string.player_subtitle_label, getString(if (subtitleEnabled) R.string.player_subtitle_on else R.string.player_subtitle_off)) to { toggleSubtitle() })
         }
         val supportsPip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
                 packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
         if (supportsPip) {
-            actions.add("进入画中画" to { enterPip() })
+            actions.add(getString(R.string.player_pip) to { enterPip() })
         }
-        AppPopup.menu(this, "更多", actions.map { it.first }) { which ->
+        AppPopup.menu(this, getString(R.string.common_more), actions.map { it.first }) { which ->
             actions[which].second()
         }
     }
@@ -906,7 +906,7 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
         }
         Toast.makeText(
             this,
-            if (subtitleEnabled) "字幕已开启" else "字幕已关闭",
+            if (subtitleEnabled) getString(R.string.player_subtitle_on_toast) else getString(R.string.player_subtitle_off_toast),
             Toast.LENGTH_SHORT
         ).show()
     }
@@ -915,7 +915,7 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
         val speeds = floatArrayOf(0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f)
         val labels = arrayOf("0.5x", "0.75x", "1.0x", "1.25x", "1.5x", "2.0x")
         val initial = speeds.indexOfFirst { it == playbackSpeed }.let { if (it >= 0) it else 2 }
-        AppPopup.menu(this, "播放倍速", labels.toList(), initial) { which ->
+        AppPopup.menu(this, getString(R.string.player_speed_title), labels.toList(), initial) { which ->
             playbackSpeed = speeds[which]
             if (videoview!!.isPlaying) {
                 videoview!!.setPlaybackSpeed(playbackSpeed)
@@ -924,8 +924,8 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
     }
 
     private fun showSleepTimerDialog() {
-        val options = arrayOf("关闭定时", "15 分钟", "30 分钟", "60 分钟")
-        AppPopup.menu(this, "定时关闭", options.toList()) { which ->
+        val options = arrayOf(getString(R.string.player_sleep_off), getString(R.string.player_sleep_15), getString(R.string.player_sleep_30), getString(R.string.player_sleep_60))
+        AppPopup.menu(this, getString(R.string.player_sleep_timer), options.toList()) { which ->
             val minutes = when (which) {
                 1 -> 15
                 2 -> 30
@@ -940,17 +940,17 @@ class SystemPlayerActivity : Activity(), View.OnClickListener {
         sleepRunnable?.let { handler.removeCallbacks(it) }
         sleepRunnable = null
         if (minutes <= 0) {
-            Toast.makeText(this, "已取消定时关闭", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.player_sleep_cancelled), Toast.LENGTH_SHORT).show()
             return
         }
         val runnable = Runnable {
             videoview?.pause()
             btnVideoStartPause?.setImageResource(R.drawable.btn_video_start_selector)
-            Toast.makeText(this, "定时关闭：已暂停播放", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.player_sleep_paused), Toast.LENGTH_SHORT).show()
         }
         sleepRunnable = runnable
         handler.postDelayed(runnable, minutes * 60 * 1000L)
-        Toast.makeText(this, "${minutes} 分钟后自动暂停", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.player_sleep_minutes, minutes), Toast.LENGTH_SHORT).show()
     }
 
     private fun enterPip() {

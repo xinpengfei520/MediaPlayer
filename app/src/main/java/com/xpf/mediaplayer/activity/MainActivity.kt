@@ -20,8 +20,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentActivity
 import cn.jzvd.Jzvd
 import com.xpf.mediaplayer.IMusicPlayerService
 import com.xpf.mediaplayer.R
@@ -38,7 +38,7 @@ import com.xsir.pgyerappupdate.library.PgyerApi
  * Created by Vance on 2016/9/28.
  * Function:MainActivity
  */
-class MainActivity : FragmentActivity() {
+class MainActivity : AppCompatActivity() {
     private var rg_main: RadioGroup? = null
 
     /**
@@ -208,7 +208,7 @@ class MainActivity : FragmentActivity() {
                 return true
             } else if (!isExit) {
                 isExit = true
-                Toast.makeText(this@MainActivity, "再点击一次退出~", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@MainActivity, getString(R.string.exit_hint), Toast.LENGTH_SHORT).show()
                 handler.postDelayed({ isExit = false }, 2000)
 
                 return true
@@ -237,13 +237,10 @@ class MainActivity : FragmentActivity() {
         }
         AppPopup.confirm(
             this,
-            "隐私政策",
-            "欢迎使用 321影音。\n\n" +
-                    "应用仅在本机读取音视频媒体信息用于展示播放列表，不会上传本地媒体文件；" +
-                    "播放历史、背景设置和续播进度均保存在本机。\n\n" +
-                    "在线播放、语音识别、崩溃统计等功能会访问网络。继续使用即表示您同意上述说明。",
-            positive = "同意并继续",
-            negative = "退出",
+            getString(R.string.privacy_title),
+            getString(R.string.privacy_message_main),
+            positive = getString(R.string.privacy_agree),
+            negative = getString(R.string.privacy_exit),
             cancelable = false,
             onPositive = {
                 prefs.edit().putBoolean("privacy_agreed", true).apply()

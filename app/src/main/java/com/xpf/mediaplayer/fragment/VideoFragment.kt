@@ -83,7 +83,7 @@ class VideoFragment : BaseFragment() {
                 if (deniedList.isEmpty()) {
                     data
                 } else {
-                    Toast.makeText(context, "需要读取视频的权限", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, getString(R.string.permission_video), Toast.LENGTH_SHORT).show()
                 }
             }
     }
@@ -228,16 +228,16 @@ class VideoFragment : BaseFragment() {
     private fun showFilterDialog() {
         val all = allItems
         if (all.isNullOrEmpty()) {
-            Toast.makeText(context, "暂无可分类的视频", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, getString(R.string.filter_empty_videos), Toast.LENGTH_SHORT).show()
             return
         }
         val buckets = all.mapNotNull { it.bucket }.distinct().sorted()
-        val options = arrayListOf("全部")
+        val options = arrayListOf(getString(R.string.filter_all))
         options.addAll(buckets)
         val checked = if (selectedBucket == null) 0 else buckets.indexOf(selectedBucket) + 1
-        AppPopup.menu(context!!, "按文件夹分类", options, checked) { which ->
+        AppPopup.menu(context!!, getString(R.string.filter_by_folder), options, checked) { which ->
             selectedBucket = if (which == 0) null else buckets[which - 1]
-            tvFilter?.text = "分类：${options[which]}"
+            tvFilter?.text = getString(R.string.filter_category, options[which])
             applyFilter()
             if (adapter == null) {
                 adapter = MyAdapter()
@@ -251,14 +251,14 @@ class VideoFragment : BaseFragment() {
     }
 
     private fun showSortDialog() {
-        val options = arrayOf("名称 A-Z", "时长 长-短", "大小 大-小")
-        AppPopup.menu(context!!, "排序方式", options.toList()) { which ->
+        val options = arrayOf(getString(R.string.sort_name), getString(R.string.sort_duration), getString(R.string.sort_size))
+        AppPopup.menu(context!!, getString(R.string.sort_title), options.toList()) { which ->
             sortOrder = when (which) {
                 0 -> "${MediaStore.Video.Media.DISPLAY_NAME} ASC"
                 1 -> "${MediaStore.Video.Media.DURATION} DESC"
                 else -> "${MediaStore.Video.Media.SIZE} DESC"
             }
-            tvSort?.text = "排序：${options[which].substringBefore(' ')}"
+            tvSort?.text = getString(R.string.sort_label, options[which])
             data
         }
     }
@@ -266,14 +266,14 @@ class VideoFragment : BaseFragment() {
     private fun showFavoriteDialog(item: MediaItem) {
         AppPopup.confirm(
             context!!,
-            "收藏",
-            "将「${item.name}」加入收藏？",
-            positive = "收藏",
+            getString(R.string.favorites_add),
+            getString(R.string.favorites_confirm_message, item.name ?: ""),
+            positive = getString(R.string.favorites_add),
             onPositive = {
                 val added = FavoritesManager.add(context!!, item)
                 Toast.makeText(
                     context,
-                    if (added) "已加入收藏" else "已在收藏中",
+                    if (added) getString(R.string.favorites_added) else getString(R.string.favorites_exists),
                     Toast.LENGTH_SHORT
                 ).show()
             }

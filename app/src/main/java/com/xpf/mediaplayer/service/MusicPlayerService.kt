@@ -323,7 +323,7 @@ class MusicPlayerService : Service() {
      * 获取歌曲的名
      */
     private fun getName(): String {
-        return mediaItem?.name ?: "未知歌曲"
+        return mediaItem?.name ?: getString(R.string.audio_unknown_song)
     }
 
     /**
@@ -557,7 +557,7 @@ class MusicPlayerService : Service() {
         }
         builder.setSmallIcon(R.drawable.notification_music_playing)
             .setContentTitle(getName())
-            .setContentText((if (playing) "正在播放" else "已暂停") + " · " + getArtist())
+            .setContentText((if (playing) getString(R.string.notification_playing) else getString(R.string.notification_paused)) + " · " + getArtist())
             .setContentIntent(pending)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -574,14 +574,14 @@ class MusicPlayerService : Service() {
                         if (playing) android.R.drawable.ic_media_pause
                         else android.R.drawable.ic_media_play
                     ),
-                    if (playing) "暂停" else "播放",
+                    if (playing) getString(R.string.notification_pause) else getString(R.string.notification_play),
                     toggleIntent
                 ).build()
             )
             .addAction(
                 Notification.Action.Builder(
                     Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel),
-                    "关闭",
+                    getString(R.string.notification_close),
                     stopIntent
                 ).build()
             )
@@ -735,10 +735,10 @@ class MusicPlayerService : Service() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "音乐播放",
+                getString(R.string.notification_channel_name),
                 NotificationManager.IMPORTANCE_LOW
             )
-            channel.description = "显示当前播放的音乐"
+            channel.description = getString(R.string.notification_channel_desc)
             channel.setShowBadge(false)
             manager?.createNotificationChannel(channel)
         }

@@ -1,6 +1,7 @@
 package com.xpf.mediaplayer.view
 
 import android.content.Context
+import com.xpf.mediaplayer.R
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -154,7 +155,7 @@ class ShowLyricView(context: Context, attrs: AttributeSet?) : AppCompatTextView(
 
         } else {
             //没有歌词
-            canvas.drawText("没有找到歌词...", lyricWidth / 2f, lyricHeight / 2f, paint)
+            canvas.drawText(context.getString(R.string.audio_no_lyric), lyricWidth / 2f, lyricHeight / 2f, paint)
         }
     }
 

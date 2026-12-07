@@ -1,6 +1,6 @@
 package com.xpf.mediaplayer.activity
 
-import android.app.Activity
+import androidx.appcompat.app.AppCompatActivity
 import android.content.Intent
 import android.os.Bundle
 import android.provider.MediaStore
@@ -32,7 +32,7 @@ import org.json.JSONObject
 /**
  * 搜索页面：搜索本地视频与音乐，同时保留语音输入。
  */
-class SearchActivity : Activity(), View.OnClickListener {
+class SearchActivity : AppCompatActivity(), View.OnClickListener {
     private var etSearch: EditText? = null
     private var ivVoice: ImageView? = null
     private var tvSearch: TextView? = null
@@ -82,7 +82,7 @@ class SearchActivity : Activity(), View.OnClickListener {
     private fun doSearch() {
         val keyword = etSearch!!.text.toString().trim()
         if (keyword.isEmpty()) {
-            Toast.makeText(this, "请输入搜索关键词", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.search_empty_keyword), Toast.LENGTH_SHORT).show()
             return
         }
         XXPermissions.with(this)
@@ -92,7 +92,7 @@ class SearchActivity : Activity(), View.OnClickListener {
                 if (deniedList.isEmpty()) {
                     searchLocal(keyword)
                 } else {
-                    Toast.makeText(this, "需要读取本地媒体的权限", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.search_permission), Toast.LENGTH_SHORT).show()
                 }
             }
     }
@@ -173,7 +173,7 @@ class SearchActivity : Activity(), View.OnClickListener {
                     adapter = null
                     listview!!.adapter = null
                     tvNodata!!.visibility = View.VISIBLE
-                    tvNodata!!.text = "没有找到本地视频或音乐"
+                    tvNodata!!.text = getString(R.string.search_no_result)
                 } else {
                     tvNodata!!.visibility = View.GONE
                     adapter = HistoryAdapter(this, found)
@@ -197,7 +197,7 @@ class SearchActivity : Activity(), View.OnClickListener {
     internal inner class MyInitListener : InitListener {
         override fun onInit(i: Int) {
             if (i != ErrorCode.SUCCESS) {
-                Toast.makeText(this@SearchActivity, "初始化出错了...", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@SearchActivity, getString(R.string.search_init_failed), Toast.LENGTH_SHORT).show()
             }
         }
     }

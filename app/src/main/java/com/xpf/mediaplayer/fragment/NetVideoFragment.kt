@@ -80,13 +80,13 @@ class NetVideoFragment : BaseFragment() {
         progressbar?.visibility = View.VISIBLE
         tv_nodata?.visibility = View.GONE
 
-        mediaItems = SampleVideos.list()
+        mediaItems = SampleVideos.list(context!!)
         if (!mediaItems.isNullOrEmpty()) {
             adapter = NetVideoFragmentAdapter(context!!, mediaItems!!)
             listview!!.adapter = adapter
             tv_nodata?.visibility = View.GONE
         } else {
-            tv_nodata?.text = "暂无视频，点击重试"
+            tv_nodata?.text = getString(R.string.media_net_video_empty)
             tv_nodata?.visibility = View.VISIBLE
         }
 

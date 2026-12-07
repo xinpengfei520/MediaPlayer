@@ -24,7 +24,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:padding="16dp"
-            android:text="暂无播放记录"
+            android:text="@string/history_empty"
             android:textColor="@android:color/darker_gray"
             android:textSize="16sp"
             android:visibility="gone" />
