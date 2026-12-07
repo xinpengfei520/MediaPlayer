@@ -32,6 +32,7 @@ import com.xpf.mediaplayer.IMusicPlayerService
 import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.activity.AudioPlayerActivity
 import com.xpf.mediaplayer.bean.MediaItem
+import com.xpf.mediaplayer.utils.AudioResumeManager
 import com.xpf.mediaplayer.utils.CacheUtils
 import com.xpf.mediaplayer.utils.HistoryManager
 import com.xpf.mediaplayer.utils.LogUtil
@@ -275,6 +276,9 @@ class MusicPlayerService : Service() {
     private val effectPrefs by lazy {
         getSharedPreferences("audio_effects", MODE_PRIVATE)
     }
+    private val statePrefs by lazy {
+        getSharedPreferences("playback_state", MODE_PRIVATE)
+    }
     private var equalizer: Equalizer? = null
     private var eqEnabled = true
     private var eqPreset = -1
@@ -454,6 +458,7 @@ class MusicPlayerService : Service() {
 
     private fun setPlaybackSpeed(speed: Float) {
         playbackSpeed = speed.coerceIn(0.5f, 2.0f)
+        statePrefs.edit().putFloat(KEY_SPEED, playbackSpeed).apply()
         if (isPlaying()) {
             applyPlaybackSpeed()
         }
@@ -479,6 +484,45 @@ class MusicPlayerService : Service() {
         items.add(to, moved)
         val newPosition = items.indexOfFirst { it.data == current?.data }
         position = if (newPosition >= 0) newPosition else 0
+        saveQueueOrder(items)
+    }
+
+    private fun saveQueueOrder(items: List<MediaItem>) {
+        val order = items.mapNotNull { it.data }.joinToString("\n")
+        statePrefs.edit().putString(KEY_QUEUE_ORDER, order).apply()
+    }
+
+    private fun applySavedQueueOrder(items: ArrayList<MediaItem>) {
+        val raw = statePrefs.getString(KEY_QUEUE_ORDER, null)
+        if (raw.isNullOrEmpty()) return
+        val order = raw.split('\n').filter { it.isNotEmpty() }
+        if (order.isEmpty()) return
+
+        val byPath = items.associateBy { it.data ?: "" }
+        val reordered = ArrayList<MediaItem>(items.size)
+        for (path in order) {
+            byPath[path]?.let { reordered.add(it) }
+        }
+        for (item in items) {
+            if (reordered.none { it === item }) {
+                reordered.add(item)
+            }
+        }
+        items.clear()
+        items.addAll(reordered)
+    }
+
+    private fun saveResumePosition() {
+        val player = mediaPlayer ?: return
+        val path = mediaItem?.data ?: return
+        val duration = player.duration
+        if (duration <= 0) return
+        val position = player.currentPosition
+        if (position > 5000 && position < duration - 5000) {
+            AudioResumeManager.save(this, path, position)
+        } else if (position >= duration - 5000) {
+            AudioResumeManager.clear(this, path)
+        }
     }
 
     private fun setSleepTimer(minutes: Int) {
@@ -614,6 +658,7 @@ class MusicPlayerService : Service() {
     }
 
     private fun pauseMedia() {
+        saveResumePosition()
         mediaPlayer?.pause()
         updatePlaybackState()
         // 暂停后保留通知栏，方便直接继续播放
@@ -842,6 +887,7 @@ class MusicPlayerService : Service() {
     private fun stopPlayback() {
         sleepRunnable?.let { mainHandler.removeCallbacks(it) }
         sleepRunnable = null
+        saveResumePosition()
         releaseEqualizer()
         mediaPlayer?.let {
             if (it.isPlaying) {
@@ -862,6 +908,10 @@ class MusicPlayerService : Service() {
     }
 
     private fun openAudio(position: Int) {
+        // 切歌前保存上一首的播放进度
+        if (this.position != position) {
+            saveResumePosition()
+        }
         this.position = position
         val items = mediaItems
         if (items != null && items.size > 0) {
@@ -927,6 +977,15 @@ class MusicPlayerService : Service() {
     inner class MyOnPreparedListener : MediaPlayer.OnPreparedListener {
         override fun onPrepared(mp: MediaPlayer?) {
             updateMetadata()
+            // 续播：定位到上次播放的位置
+            val player = mp
+            val path = mediaItem?.data
+            if (player != null && !path.isNullOrEmpty()) {
+                val resume = AudioResumeManager.get(this@MusicPlayerService, path)
+                if (resume > 5000 && resume < player.duration - 5000) {
+                    player.seekTo(resume)
+                }
+            }
             // 开始播放
             start()
             // 绑定当前播放会话的均衡器
@@ -975,6 +1034,7 @@ class MusicPlayerService : Service() {
         mPlayMode = CacheUtils.getPlaymode(this, "playMode")
         eqEnabled = effectPrefs.getBoolean(KEY_EQ_ENABLED, true)
         eqPreset = effectPrefs.getInt(KEY_EQ_PRESET, -1)
+        playbackSpeed = statePrefs.getFloat(KEY_SPEED, 1.0f).coerceIn(0.5f, 2.0f)
         manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         createNotificationChannel()
@@ -1022,6 +1082,7 @@ class MusicPlayerService : Service() {
     override fun onDestroy() {
         sleepRunnable?.let { mainHandler.removeCallbacks(it) }
         sleepRunnable = null
+        saveResumePosition()
         releaseEqualizer()
         mediaPlayer?.let {
             it.reset()
@@ -1094,6 +1155,7 @@ class MusicPlayerService : Service() {
                 }
             }
 
+            applySavedQueueOrder(items)
             loadDataComplete = true
             isLoading = false
 
@@ -1142,6 +1204,8 @@ class MusicPlayerService : Service() {
         private const val KEY_EQ_LEVELS = "eq_levels"
         private const val KEY_EQ_PRESET = "eq_preset"
         private const val KEY_EQ_ENABLED = "eq_enabled"
+        private const val KEY_SPEED = "playback_speed"
+        private const val KEY_QUEUE_ORDER = "queue_order"
 
         /**
          * 顺序播放
