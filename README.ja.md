@@ -4,12 +4,12 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md)
 
-[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](https://github.com/xinpengfei520/MediaPlayer/releases)
+[![Version](https://img.shields.io/badge/version-1.2.1-blue.svg)](https://github.com/xinpengfei520/MediaPlayer/releases)
 [![Platform](https://img.shields.io/badge/Platform-Android%2024%2B-3DDC84.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![Kotlin](https://img.shields.io/badge/Kotlin-1.9.22-7F52FF.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![Gradle](https://img.shields.io/badge/Gradle-8.7-02303A.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Download](https://img.shields.io/badge/Download-v1.2.0-success.svg)](https://github.com/xinpengfei520/MediaPlayer/releases/latest)
+[![Download](https://img.shields.io/badge/Download-v1.2.1-success.svg)](https://github.com/xinpengfei520/MediaPlayer/releases/latest)
 
 [![GitHub stars](https://img.shields.io/github/stars/xinpengfei520/MediaPlayer.svg?style=social)](https://github.com/xinpengfei520/MediaPlayer/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/xinpengfei520/MediaPlayer.svg?style=social)](https://github.com/xinpengfei520/MediaPlayer/network/members)
@@ -26,7 +26,7 @@
 
 <p align="center">
   <a href="https://github.com/xinpengfei520/MediaPlayer/releases/latest">
-    <img src="https://img.shields.io/badge/Download_v1.2.0-success?style=for-the-badge" alt="MediaPlayer をダウンロード" />
+    <img src="https://img.shields.io/badge/Download_v1.2.1-success?style=for-the-badge" alt="MediaPlayer をダウンロード" />
   </a>
 </p>
 
@@ -169,7 +169,7 @@ graph TB
 
 ### 方法 1: ビルド済みリリースをインストール
 
-[GitHub Releases](https://github.com/xinpengfei520/MediaPlayer/releases/latest) から最新の APK（`v1.2.0`）をダウンロードします。Google Play 以外で配布されているため、先にブラウザまたはファイルマネージャーで「提供元不明のアプリ」を許可してください。
+[GitHub Releases](https://github.com/xinpengfei520/MediaPlayer/releases/latest) から最新の APK（`v1.2.1`）をダウンロードします。Google Play 以外で配布されているため、先にブラウザまたはファイルマネージャーで「提供元不明のアプリ」を許可してください。
 
 本アプリはスコープドメディア権限を使用し、**すべてのファイルへのアクセスは要求しません**：
 
@@ -184,13 +184,13 @@ cd MediaPlayer
 ./gradlew :app:assembleDebug
 ```
 
-debug APK は `app/build/outputs/apk/debug/MediaPlayer-V1.2.0-<date>.apk` に出力されます。難読化ビルドは次のとおりです。
+debug APK は `app/build/outputs/apk/debug/MediaPlayer-V1.2.1-<date>.apk` に出力されます。難読化ビルドは次のとおりです。
 
 ```bash
 ./gradlew :app:assembleRelease
 ```
 
-release APK は `app/build/outputs/apk/release/MediaPlayer-V1.2.0-<date>.apk` に出力されます。
+release APK は `app/build/outputs/apk/release/MediaPlayer-V1.2.1-<date>.apk` に出力されます。
 
 > リリース署名はローカルの git 管理外 `keystore.properties`（`storeFile`、`storePassword`、`keyAlias`、`keyPassword`）から設定します。このファイルがない場合、release ビルドは署名されません。
 

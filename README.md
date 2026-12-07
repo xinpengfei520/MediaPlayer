@@ -4,12 +4,12 @@
 
 **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](https://github.com/xinpengfei520/MediaPlayer/releases)
+[![Version](https://img.shields.io/badge/version-1.2.1-blue.svg)](https://github.com/xinpengfei520/MediaPlayer/releases)
 [![Platform](https://img.shields.io/badge/Platform-Android%2024%2B-3DDC84.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![Kotlin](https://img.shields.io/badge/Kotlin-1.9.22-7F52FF.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![Gradle](https://img.shields.io/badge/Gradle-8.7-02303A.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Download](https://img.shields.io/badge/Download-v1.2.0-success.svg)](https://github.com/xinpengfei520/MediaPlayer/releases/latest)
+[![Download](https://img.shields.io/badge/Download-v1.2.1-success.svg)](https://github.com/xinpengfei520/MediaPlayer/releases/latest)
 
 [![GitHub stars](https://img.shields.io/github/stars/xinpengfei520/MediaPlayer.svg?style=social)](https://github.com/xinpengfei520/MediaPlayer/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/xinpengfei520/MediaPlayer.svg?style=social)](https://github.com/xinpengfei520/MediaPlayer/network/members)
@@ -26,7 +26,7 @@
 
 <p align="center">
   <a href="https://github.com/xinpengfei520/MediaPlayer/releases/latest">
-    <img src="https://img.shields.io/badge/Download_v1.2.0-success?style=for-the-badge" alt="Download MediaPlayer" />
+    <img src="https://img.shields.io/badge/Download_v1.2.1-success?style=for-the-badge" alt="Download MediaPlayer" />
   </a>
 </p>
 
@@ -169,7 +169,7 @@ graph TB
 
 ### Option 1: Install the prebuilt release
 
-Download the latest APK from [GitHub Releases](https://github.com/xinpengfei520/MediaPlayer/releases/latest) (`v1.2.0`). The app is distributed outside Google Play, so enable "Install unknown apps" for your browser or file manager first.
+Download the latest APK from [GitHub Releases](https://github.com/xinpengfei520/MediaPlayer/releases/latest) (`v1.2.1`). The app is distributed outside Google Play, so enable "Install unknown apps" for your browser or file manager first.
 
 The app uses scoped media permissions, **not** all-files access:
 
@@ -184,13 +184,13 @@ cd MediaPlayer
 ./gradlew :app:assembleDebug
 ```
 
-The debug APK is written to `app/build/outputs/apk/debug/MediaPlayer-V1.2.0-<date>.apk`. For a minified build:
+The debug APK is written to `app/build/outputs/apk/debug/MediaPlayer-V1.2.1-<date>.apk`. For a minified build:
 
 ```bash
 ./gradlew :app:assembleRelease
 ```
 
-The release APK is written to `app/build/outputs/apk/release/MediaPlayer-V1.2.0-<date>.apk`.
+The release APK is written to `app/build/outputs/apk/release/MediaPlayer-V1.2.1-<date>.apk`.
 
 > Release signing is configured from a local, git-ignored `keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). Without it, release builds are unsigned.
 

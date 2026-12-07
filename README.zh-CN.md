@@ -4,12 +4,12 @@
 
 [English](README.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](https://github.com/xinpengfei520/MediaPlayer/releases)
+[![Version](https://img.shields.io/badge/version-1.2.1-blue.svg)](https://github.com/xinpengfei520/MediaPlayer/releases)
 [![Platform](https://img.shields.io/badge/Platform-Android%2024%2B-3DDC84.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![Kotlin](https://img.shields.io/badge/Kotlin-1.9.22-7F52FF.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![Gradle](https://img.shields.io/badge/Gradle-8.7-02303A.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Download](https://img.shields.io/badge/Download-v1.2.0-success.svg)](https://github.com/xinpengfei520/MediaPlayer/releases/latest)
+[![Download](https://img.shields.io/badge/Download-v1.2.1-success.svg)](https://github.com/xinpengfei520/MediaPlayer/releases/latest)
 
 [![GitHub stars](https://img.shields.io/github/stars/xinpengfei520/MediaPlayer.svg?style=social)](https://github.com/xinpengfei520/MediaPlayer/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/xinpengfei520/MediaPlayer.svg?style=social)](https://github.com/xinpengfei520/MediaPlayer/network/members)
@@ -26,7 +26,7 @@
 
 <p align="center">
   <a href="https://github.com/xinpengfei520/MediaPlayer/releases/latest">
-    <img src="https://img.shields.io/badge/Download_v1.2.0-success?style=for-the-badge" alt="下载 MediaPlayer" />
+    <img src="https://img.shields.io/badge/Download_v1.2.1-success?style=for-the-badge" alt="下载 MediaPlayer" />
   </a>
 </p>
 
@@ -169,7 +169,7 @@ graph TB
 
 ### 方式一：安装预编译版本
 
-从 [GitHub Releases](https://github.com/xinpengfei520/MediaPlayer/releases/latest) 下载最新 APK（`v1.2.0`）。应用不在 Google Play 分发，因此请先为浏览器或文件管理器开启「安装未知应用」权限。
+从 [GitHub Releases](https://github.com/xinpengfei520/MediaPlayer/releases/latest) 下载最新 APK（`v1.2.1`）。应用不在 Google Play 分发，因此请先为浏览器或文件管理器开启「安装未知应用」权限。
 
 应用使用分区媒体权限，**而非**所有文件访问：
 
@@ -184,13 +184,13 @@ cd MediaPlayer
 ./gradlew :app:assembleDebug
 ```
 
-debug APK 输出到 `app/build/outputs/apk/debug/MediaPlayer-V1.2.0-<date>.apk`。如需混淆构建：
+debug APK 输出到 `app/build/outputs/apk/debug/MediaPlayer-V1.2.1-<date>.apk`。如需混淆构建：
 
 ```bash
 ./gradlew :app:assembleRelease
 ```
 
-release APK 输出到 `app/build/outputs/apk/release/MediaPlayer-V1.2.0-<date>.apk`。
+release APK 输出到 `app/build/outputs/apk/release/MediaPlayer-V1.2.1-<date>.apk`。
 
 > Release 签名从本地被 Git 忽略的 `keystore.properties` 读取（`storeFile`、`storePassword`、`keyAlias`、`keyPassword`）。没有该文件时，release 构建不签名。
 

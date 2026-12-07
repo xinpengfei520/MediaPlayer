@@ -4,12 +4,12 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어**
 
-[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](https://github.com/xinpengfei520/MediaPlayer/releases)
+[![Version](https://img.shields.io/badge/version-1.2.1-blue.svg)](https://github.com/xinpengfei520/MediaPlayer/releases)
 [![Platform](https://img.shields.io/badge/Platform-Android%2024%2B-3DDC84.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![Kotlin](https://img.shields.io/badge/Kotlin-1.9.22-7F52FF.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![Gradle](https://img.shields.io/badge/Gradle-8.7-02303A.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Download](https://img.shields.io/badge/Download-v1.2.0-success.svg)](https://github.com/xinpengfei520/MediaPlayer/releases/latest)
+[![Download](https://img.shields.io/badge/Download-v1.2.1-success.svg)](https://github.com/xinpengfei520/MediaPlayer/releases/latest)
 
 [![GitHub stars](https://img.shields.io/github/stars/xinpengfei520/MediaPlayer.svg?style=social)](https://github.com/xinpengfei520/MediaPlayer/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/xinpengfei520/MediaPlayer.svg?style=social)](https://github.com/xinpengfei520/MediaPlayer/network/members)
@@ -26,7 +26,7 @@
 
 <p align="center">
   <a href="https://github.com/xinpengfei520/MediaPlayer/releases/latest">
-    <img src="https://img.shields.io/badge/Download_v1.2.0-success?style=for-the-badge" alt="MediaPlayer 다운로드" />
+    <img src="https://img.shields.io/badge/Download_v1.2.1-success?style=for-the-badge" alt="MediaPlayer 다운로드" />
   </a>
 </p>
 
@@ -169,7 +169,7 @@ graph TB
 
 ### 방법 1: 빌드된 릴리스 설치
 
-[GitHub Releases](https://github.com/xinpengfei520/MediaPlayer/releases/latest)에서 최신 APK(`v1.2.0`)를 내려받습니다. Google Play 외부에서 배포되므로, 먼저 브라우저나 파일 관리자에 "출처를 알 수 없는 앱 설치"를 허용해야 합니다.
+[GitHub Releases](https://github.com/xinpengfei520/MediaPlayer/releases/latest)에서 최신 APK(`v1.2.1`)를 내려받습니다. Google Play 외부에서 배포되므로, 먼저 브라우저나 파일 관리자에 "출처를 알 수 없는 앱 설치"를 허용해야 합니다.
 
 앱은 모든 파일 접근이 아니라 **스코프 미디어 권한**을 사용합니다:
 
@@ -184,13 +184,13 @@ cd MediaPlayer
 ./gradlew :app:assembleDebug
 ```
 
-디버그 APK는 `app/build/outputs/apk/debug/MediaPlayer-V1.2.0-<date>.apk`에 생성됩니다. 난독화 빌드는 다음과 같습니다:
+디버그 APK는 `app/build/outputs/apk/debug/MediaPlayer-V1.2.1-<date>.apk`에 생성됩니다. 난독화 빌드는 다음과 같습니다:
 
 ```bash
 ./gradlew :app:assembleRelease
 ```
 
-릴리스 APK는 `app/build/outputs/apk/release/MediaPlayer-V1.2.0-<date>.apk`에 생성됩니다.
+릴리스 APK는 `app/build/outputs/apk/release/MediaPlayer-V1.2.1-<date>.apk`에 생성됩니다.
 
 > 릴리스 서명은 로컬의 git 무시 대상인 `keystore.properties`(`storeFile`, `storePassword`, `keyAlias`, `keyPassword`)에서 설정합니다. 이 파일이 없으면 릴리스 빌드는 서명되지 않습니다.
 
