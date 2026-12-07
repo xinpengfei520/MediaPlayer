@@ -1,14 +1,18 @@
 <resources>
 
     <!-- Base application theme. -->
-    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
         <!-- Customize your theme here. -->
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
 
-        <!-- 溢出菜单图标颜色，可以自己设置成任意的颜色-->
-        <item name="colorControlNormal">@android:color/white</item>
+        <!-- 深色/浅色模式下的窗口与基础文字颜色 -->
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:textColorHint">@color/text_hint</item>
+        <item name="colorControlNormal">@color/text_primary</item>
     </style>
 
     <!-- 自定义 Toolbar 的 style -->
@@ -26,7 +30,7 @@
 
     <style name="toolbarTextStyle">
         <item name="android:textSize">20sp</item>
-        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textColor">@color/toolbar_text</item>
     </style>
 
     <style name="bottom_style_tab">

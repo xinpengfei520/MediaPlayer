@@ -2,6 +2,7 @@ package com.xpf.mediaplayer.widget
 
 import android.content.Context
 import android.graphics.Color
+import androidx.core.content.ContextCompat
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -92,7 +93,7 @@ object AppPopup {
                 .inflate(R.layout.item_popup_menu, container, false) as TextView
             row.text = if (index == checkedIndex) "✓  $text" else text
             if (index == checkedIndex) {
-                row.setTextColor(Color.parseColor("#2679CA"))
+                row.setTextColor(ContextCompat.getColor(context, R.color.dialog_checked))
             }
             row.setOnClickListener {
                 popup.dismiss()

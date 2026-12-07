@@ -47,6 +47,11 @@
     <string name="settings_background_hint">選択後すぐに反映されます。再生画面を開き直すと確認できます</string>
     <string name="settings_favorites">お気に入り</string>
     <string name="settings_language">言語</string>
+    <string name="settings_theme">テーマ</string>
+    <string name="settings_theme_current">テーマ：%1$s</string>
+    <string name="theme_system">システムに従う</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_dark">ダーク</string>
     <string name="settings_network_stream">ネットワークストリームを開く</string>
     <string name="settings_privacy">プライバシーポリシー</string>
     <string name="settings_about">321メディアプレーヤーについて</string>

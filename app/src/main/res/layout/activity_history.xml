@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/white"
+    android:background="@color/window_background"
     android:orientation="vertical">
 
     <include layout="@layout/common_toolbar" />
@@ -25,7 +25,7 @@
             android:layout_gravity="center"
             android:padding="16dp"
             android:text="@string/history_empty"
-            android:textColor="@android:color/darker_gray"
+            android:textColor="@color/text_secondary"
             android:textSize="16sp"
             android:visibility="gone" />
     </FrameLayout>

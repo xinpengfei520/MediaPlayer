@@ -6,6 +6,6 @@
     android:gravity="center_vertical"
     android:paddingLeft="20dp"
     android:paddingRight="20dp"
-    android:textColor="#333333"
+    android:textColor="@color/text_primary"
     android:textSize="15sp"
     app:xp_pressedAlpha="0.6" />

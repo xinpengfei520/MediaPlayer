@@ -30,7 +30,7 @@
                 android:paddingLeft="8dp"
                 android:paddingRight="36dp"
                 android:singleLine="true"
-                android:textColor="#333333"
+                android:textColor="@color/search_field_text"
                 android:textSize="14sp" />
 
             <ImageView
@@ -42,7 +42,7 @@
                 android:contentDescription="@string/search_voice"
                 android:scaleType="fitCenter"
                 android:src="@drawable/mic_white_icon"
-                android:tint="#666666" />
+                android:tint="@color/search_field_icon" />
         </FrameLayout>
 
         <TextView

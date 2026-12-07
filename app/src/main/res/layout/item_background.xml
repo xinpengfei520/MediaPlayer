@@ -8,7 +8,7 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="110dp"
-        android:background="#EEEEEE">
+        android:background="@color/background_item">
 
         <ImageView
             android:id="@+id/iv_preview"
@@ -34,6 +34,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:gravity="center"
-        android:textColor="#333333"
+        android:textColor="@color/text_primary"
         android:textSize="14sp" />
 </LinearLayout>

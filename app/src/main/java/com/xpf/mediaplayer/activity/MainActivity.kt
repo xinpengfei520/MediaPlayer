@@ -31,6 +31,7 @@ import com.xpf.mediaplayer.fragment.NetAudioFragment
 import com.xpf.mediaplayer.fragment.NetVideoFragment
 import com.xpf.mediaplayer.fragment.VideoFragment
 import com.xpf.mediaplayer.service.MusicPlayerService
+import com.xpf.mediaplayer.utils.ThemeManager
 import com.xpf.mediaplayer.widget.AppPopup
 import com.xsir.pgyerappupdate.library.PgyerApi
 
@@ -78,7 +79,7 @@ class MainActivity : AppCompatActivity() {
         window.navigationBarColor = Color.TRANSPARENT
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = false
-            isAppearanceLightNavigationBars = true
+            isAppearanceLightNavigationBars = !ThemeManager.isNight(this@MainActivity)
         }
 
         // 标题栏的蓝色背景延伸到状态栏下方，内容仍保持在状态栏之下。

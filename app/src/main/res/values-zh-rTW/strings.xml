@@ -47,6 +47,11 @@
     <string name="settings_background_hint">選擇後立即生效，重新進入播放頁即可看到</string>
     <string name="settings_favorites">我的收藏</string>
     <string name="settings_language">語言</string>
+    <string name="settings_theme">主題</string>
+    <string name="settings_theme_current">主題：%1$s</string>
+    <string name="theme_system">跟隨系統</string>
+    <string name="theme_light">淺色</string>
+    <string name="theme_dark">深色</string>
     <string name="settings_network_stream">開啟網路串流</string>
     <string name="settings_privacy">隱私政策</string>
     <string name="settings_about">關於 321 影音</string>

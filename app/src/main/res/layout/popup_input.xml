@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="300dp"
     android:layout_height="wrap_content"
-    android:background="#FFFFFF"
+    android:background="@color/dialog_surface"
     android:orientation="vertical"
     app:xp_radius="16dp">
 
@@ -14,7 +14,7 @@
         android:paddingLeft="20dp"
         android:paddingTop="20dp"
         android:paddingRight="20dp"
-        android:textColor="#222222"
+        android:textColor="@color/text_primary"
         android:textSize="17sp"
         android:textStyle="bold" />
 
@@ -25,13 +25,13 @@
         android:layout_marginLeft="20dp"
         android:layout_marginTop="16dp"
         android:layout_marginRight="20dp"
-        android:background="#F5F5F5"
+        android:background="@color/input_background"
         android:hint="@string/popup_input_hint"
         android:inputType="textUri"
         android:padding="12dp"
         android:singleLine="true"
-        android:textColor="#333333"
-        android:textColorHint="#999999"
+        android:textColor="@color/text_primary"
+        android:textColorHint="@color/text_hint"
         android:textSize="14sp" />
 
     <LinearLayout
@@ -45,10 +45,10 @@
             android:layout_width="0dp"
             android:layout_height="44dp"
             android:layout_weight="1"
-            android:background="#F2F2F2"
+            android:background="@color/dialog_button_bg"
             android:gravity="center"
             android:text="@string/common_cancel"
-            android:textColor="#666666"
+            android:textColor="@color/text_secondary"
             android:textSize="15sp"
             app:xp_pressedAlpha="0.7"
             app:xp_radius="22dp" />

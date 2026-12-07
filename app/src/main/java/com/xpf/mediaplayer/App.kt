@@ -4,6 +4,7 @@ import android.app.Application
 import com.iflytek.cloud.SpeechConstant
 import com.iflytek.cloud.SpeechUtility
 import com.tencent.bugly.crashreport.CrashReport
+import com.xpf.mediaplayer.utils.ThemeManager
 import org.xutils.x
 
 
@@ -15,6 +16,8 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // 应用用户保存的深色模式设置
+        ThemeManager.apply(this)
         //初始化xUtils3
         x.Ext.init(this)
         //上线后要设置false

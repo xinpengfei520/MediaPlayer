@@ -3,4 +3,25 @@
     <color name="colorPrimary">#3F51B5</color>
     <color name="colorPrimaryDark">#303F9F</color>
     <color name="colorAccent">#FF4081</color>
+
+    <!-- 语义颜色：浅色模式 -->
+    <color name="window_background">#FFFFFF</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_secondary">#F7F7F7</color>
+    <color name="background_item">#EEEEEE</color>
+    <color name="text_primary">#222222</color>
+    <color name="text_secondary">#666666</color>
+    <color name="text_hint">#999999</color>
+    <color name="divider">#EEEEEE</color>
+    <color name="tab_text">#363636</color>
+    <color name="tab_text_selected">#3097FD</color>
+    <color name="dialog_surface">#FFFFFF</color>
+    <color name="dialog_button_bg">#F2F2F2</color>
+    <color name="input_background">#F5F5F5</color>
+    <color name="warning_text">#FF0000</color>
+    <color name="toolbar_text">#FFFFFF</color>
+    <color name="dialog_checked">#2679CA</color>
+    <!-- 搜索框在蓝色工具栏内，不随深浅色变化 -->
+    <color name="search_field_text">#333333</color>
+    <color name="search_field_icon">#666666</color>
 </resources>

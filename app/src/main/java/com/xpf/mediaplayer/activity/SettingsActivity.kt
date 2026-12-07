@@ -16,6 +16,7 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.os.LocaleListCompat
 import com.xpf.mediaplayer.R
 import com.xpf.mediaplayer.utils.PlayerBackgroundManager
+import com.xpf.mediaplayer.utils.ThemeManager
 import com.xpf.mediaplayer.widget.AppPopup
 
 /**
@@ -26,6 +27,7 @@ class SettingsActivity : AppCompatActivity() {
     private var gridView: GridView? = null
     private var adapter: BackgroundAdapter? = null
     private var languageRow: TextView? = null
+    private var themeRow: TextView? = null
 
     private data class LanguageOption(val tag: String?, val label: String)
 
@@ -62,6 +64,10 @@ class SettingsActivity : AppCompatActivity() {
             ).show()
         }
 
+        themeRow = findViewById(R.id.tv_theme)
+        refreshThemeRow()
+        themeRow?.setOnClickListener { showThemeDialog() }
+
         languageRow = findViewById(R.id.tv_language)
         refreshLanguageRow()
         languageRow?.setOnClickListener { showLanguageDialog() }
@@ -77,6 +83,35 @@ class SettingsActivity : AppCompatActivity() {
         }
         findViewById<TextView>(R.id.tv_about).setOnClickListener {
             showAboutDialog()
+        }
+    }
+
+    private data class ThemeOption(val mode: String, val labelRes: Int)
+
+    private fun themeOptions(): List<ThemeOption> = listOf(
+        ThemeOption(ThemeManager.MODE_SYSTEM, R.string.theme_system),
+        ThemeOption(ThemeManager.MODE_LIGHT, R.string.theme_light),
+        ThemeOption(ThemeManager.MODE_DARK, R.string.theme_dark)
+    )
+
+    private fun refreshThemeRow() {
+        val mode = ThemeManager.getMode(this)
+        val labelRes = themeOptions().firstOrNull { it.mode == mode }?.labelRes
+            ?: R.string.theme_system
+        themeRow?.text = getString(R.string.settings_theme_current, getString(labelRes))
+    }
+
+    private fun showThemeDialog() {
+        val options = themeOptions()
+        val checked = options.indexOfFirst { it.mode == ThemeManager.getMode(this) }
+        AppPopup.menu(
+            this,
+            getString(R.string.settings_theme),
+            options.map { getString(it.labelRes) },
+            checked
+        ) { which ->
+            ThemeManager.setMode(this, options[which].mode)
+            ThemeManager.apply(this)
         }
     }
 

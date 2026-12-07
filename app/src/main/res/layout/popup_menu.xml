@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="300dp"
     android:layout_height="wrap_content"
-    android:background="#FFFFFF"
+    android:background="@color/dialog_surface"
     android:orientation="vertical"
     app:xp_radius="16dp">
 
@@ -15,7 +15,7 @@
         android:paddingTop="18dp"
         android:paddingRight="20dp"
         android:paddingBottom="8dp"
-        android:textColor="#222222"
+        android:textColor="@color/text_primary"
         android:textSize="16sp"
         android:textStyle="bold" />
 

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/white"
+    android:background="@color/window_background"
     android:orientation="vertical">
 
     <include layout="@layout/common_toolbar" />
@@ -15,7 +15,7 @@
         android:paddingTop="18dp"
         android:paddingRight="16dp"
         android:text="@string/settings_background"
-        android:textColor="#333333"
+        android:textColor="@color/text_primary"
         android:textSize="16sp"
         android:textStyle="bold" />
 
@@ -27,7 +27,7 @@
         android:paddingRight="16dp"
         android:paddingBottom="8dp"
         android:text="@string/settings_background_hint"
-        android:textColor="#999999"
+        android:textColor="@color/text_hint"
         android:textSize="12sp" />
 
     <GridView
@@ -45,7 +45,25 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="#EEEEEE" />
+        android:background="@color/divider" />
+
+    <com.pichs.xwidget.view.XTextView
+        android:id="@+id/tv_theme"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:gravity="center_vertical"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
+        android:text="@string/settings_theme"
+        android:textColor="@color/text_primary"
+        android:textSize="16sp"
+        app:xp_pressedAlpha="0.6" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginLeft="16dp"
+        android:background="@color/divider" />
 
     <com.pichs.xwidget.view.XTextView
         android:id="@+id/tv_language"
@@ -55,7 +73,7 @@
         android:paddingLeft="16dp"
         android:paddingRight="16dp"
         android:text="@string/settings_language"
-        android:textColor="#333333"
+        android:textColor="@color/text_primary"
         android:textSize="16sp"
         app:xp_pressedAlpha="0.6" />
 
@@ -63,7 +81,7 @@
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginLeft="16dp"
-        android:background="#EEEEEE" />
+        android:background="@color/divider" />
 
     <com.pichs.xwidget.view.XTextView
         android:id="@+id/tv_favorites"
@@ -73,7 +91,7 @@
         android:paddingLeft="16dp"
         android:paddingRight="16dp"
         android:text="@string/settings_favorites"
-        android:textColor="#333333"
+        android:textColor="@color/text_primary"
         android:textSize="16sp"
         app:xp_pressedAlpha="0.6" />
 
@@ -81,7 +99,7 @@
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginLeft="16dp"
-        android:background="#EEEEEE" />
+        android:background="@color/divider" />
 
     <com.pichs.xwidget.view.XTextView
         android:id="@+id/tv_network_stream"
@@ -91,7 +109,7 @@
         android:paddingLeft="16dp"
         android:paddingRight="16dp"
         android:text="@string/settings_network_stream"
-        android:textColor="#333333"
+        android:textColor="@color/text_primary"
         android:textSize="16sp"
         app:xp_pressedAlpha="0.6" />
 
@@ -99,7 +117,7 @@
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginLeft="16dp"
-        android:background="#EEEEEE" />
+        android:background="@color/divider" />
 
     <com.pichs.xwidget.view.XTextView
         android:id="@+id/tv_privacy"
@@ -109,7 +127,7 @@
         android:paddingLeft="16dp"
         android:paddingRight="16dp"
         android:text="@string/settings_privacy"
-        android:textColor="#333333"
+        android:textColor="@color/text_primary"
         android:textSize="16sp"
         app:xp_pressedAlpha="0.6" />
 
@@ -117,7 +135,7 @@
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginLeft="16dp"
-        android:background="#EEEEEE" />
+        android:background="@color/divider" />
 
     <com.pichs.xwidget.view.XTextView
         android:id="@+id/tv_about"
@@ -127,7 +145,7 @@
         android:paddingLeft="16dp"
         android:paddingRight="16dp"
         android:text="@string/settings_about"
-        android:textColor="#333333"
+        android:textColor="@color/text_primary"
         android:textSize="16sp"
         app:xp_pressedAlpha="0.6" />
 </LinearLayout>
