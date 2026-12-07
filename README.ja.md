@@ -1,15 +1,15 @@
 # MediaPlayer
 
-**321 Mobile Media Player —— システム MediaPlayer と Vitamio のデュアル再生エンジン、バックグラウンド音楽サービス、同期歌詞、オーディオビジュアライザーを備えた Android 音声・動画プレイヤーのサンプル。**
+**321 Media Player — デュアル再生エンジン、バックグラウンド音楽再生、字幕、プレイリスト、ダークモード、6 言語 UI を備えた、ローカルファーストの Android 音声・動画プレイヤー。**
 
 [English](README.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md)
 
-[![Version](https://img.shields.io/badge/version-1.0.6-blue.svg)](https://github.com/xinpengfei520/MediaPlayer/releases)
+[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](https://github.com/xinpengfei520/MediaPlayer/releases)
 [![Platform](https://img.shields.io/badge/Platform-Android%2024%2B-3DDC84.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![Kotlin](https://img.shields.io/badge/Kotlin-1.9.22-7F52FF.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![Gradle](https://img.shields.io/badge/Gradle-8.7-02303A.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Download](https://img.shields.io/badge/Download-v1.0.6-success.svg)](https://github.com/xinpengfei520/MediaPlayer/releases/latest)
+[![Download](https://img.shields.io/badge/Download-v1.2.0-success.svg)](https://github.com/xinpengfei520/MediaPlayer/releases/latest)
 
 [![GitHub stars](https://img.shields.io/github/stars/xinpengfei520/MediaPlayer.svg?style=social)](https://github.com/xinpengfei520/MediaPlayer/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/xinpengfei520/MediaPlayer.svg?style=social)](https://github.com/xinpengfei520/MediaPlayer/network/members)
@@ -21,12 +21,12 @@
 </p>
 
 <p align="center">
-  <sub>UI レイヤー → メディアコア → 再生エンジン → データとネットワーク。</sub>
+  <sub>UI レイヤー → メディアコア → 再生エンジン → ローカルおよびネットワークのソース。</sub>
 </p>
 
 <p align="center">
   <a href="https://github.com/xinpengfei520/MediaPlayer/releases/latest">
-    <img src="https://img.shields.io/badge/Download_v1.0.6-success?style=for-the-badge" alt="MediaPlayer をダウンロード" />
+    <img src="https://img.shields.io/badge/Download_v1.2.0-success?style=for-the-badge" alt="MediaPlayer をダウンロード" />
   </a>
 </p>
 
@@ -53,46 +53,88 @@
 
 ## このプロジェクトについて
 
-MediaPlayer は、Android のメディアアプリをゼロから作るための実践的なサンプルです。`MediaStore` でローカルの動画と音声を走査し、プラットフォームの `MediaPlayer` と FFmpeg ベースの Vitamio エンジンで再生して対応形式を広げ、バインドサービスと AIDL でバックグラウンド再生を支え、同期歌詞とリアルタイムのオーディオスペクトルを描画します。ネットワーク、検索、音声の画面では、同じ UI を異なるデータソースに接続する方法を示します。
+MediaPlayer は実用的な Android メディアアプリであると同時に、その作り方を学べる読みやすいリファレンスです。スコープドストレージの下で `MediaStore` を使ってローカルの動画と音楽を走査し、プラットフォームの `MediaPlayer` と Vitamio の FFmpeg エンジンで再生します。音楽は AIDL で公開されたフォアグラウンドサービスで動かし続け、日常使いのプレイヤーに求められる機能 —— バックグラウンド再生、MediaSession コントロール、字幕、プレイリスト、お気に入り、再生履歴、ダークモード、6 言語 UI —— を備えています。
 
-メディア一覧、再生サービス、カスタム View、音声連携の実装を読み解きたい Android 開発者向けのリファレンスであり、製品向けのメディアプレイヤーではありません。
+メディア一覧、再生サービス、カスタム View、権限、ローカライズを 1 つのプロジェクトで学びたい Android 開発者と、アカウント不要のローカルファーストなプレイヤーを求めるユーザーを対象としています。
 
 ## 機能
 
-- ✅ **ローカルメディアライブラリ** —— `MediaStore` から動画と音声を走査し、リスト表示します。
-- ✅ **デュアル再生エンジン** —— システム `MediaPlayer`（`SystemPlayerActivity`）と Vitamio（`VitamioPlayerActivity`）で、より多くの形式に対応します。
-- ✅ **バインドされた音楽サービス** —— `MusicPlayerService` が AIDL で API を公開し、順次再生・1 曲リピート・全曲リピートに対応、ステータスバー通知を表示します。
-- ✅ **同期歌詞** —— `.lrc`/`.txt` を GBK/UTF-8/UTF-16 自動判定で解析し、現在の行をスクロールしてハイライトします。
-- ✅ **オーディオビジュアライザー** —— Android の `Visualizer` によるリアルタイム FFT バー。
-- ✅ **ネットワークコンテンツ** —— 予告編リストとソーシャルフィードを xUtils + Gson で取得し、Glide、Picasso、GIF、JiaoZi 動画ウィジェットを利用します。
-- ✅ **検索と音声** —— CNTV 検索 API、iFlytek の音声認識と音声合成。
-- ✅ **音声 Q&A サンプル** —— 音声を認識し回答を合成する会話画面。
-- ✅ **開発者向けの補助** —— プルリフレッシュ、PhotoView のズーム、Bugly のクラッシュレポート、debug ビルドの LeakCanary、蒲公英による更新確認、複数画面幅向けの `screenMatch` 寸法。
+### ローカルメディアライブラリ
+
+- スコープドメディア権限を使って `MediaStore` からローカルの動画と音声を走査します。
+- 動画のサムネイルと音声のアルバムアート。
+- ローカルの動画と音楽を横断検索。
+- 名前、長さ、サイズで並べ替え。フォルダやアーティストで絞り込み。
+- お気に入り、再生履歴、動画ごとの再生位置の保存。
+- 複数選択モード：すべて選択、一括お気に入り、共有、プレイリストへの追加。
+
+### 動画再生
+
+- 2 つのエンジン：システムの `MediaPlayer`（`SystemPlayerActivity`）と Vitamio（`VitamioPlayerActivity`）。プレイヤー内で切り替え可能。
+- 既定は縦向き。全画面では横向きに切り替わり、レターボックスで元のアスペクト比を維持します。
+- 再生速度（0.5x〜2.0x）、アスペクトモード（fit/fill）、スリープタイマー、Android 8.0 以上のピクチャーインピクチャー。
+- 字幕：同名の `.srt` / `.ass` / `.ssa` を自動読み込み、手動でのファイル選択、UTF-8 / UTF-16 / GBK の判定、±0.5 秒の遅延調整。
+- `http`、`https`、`rtsp` のネットワークストリームを直接開けます。
+
+### 音楽再生
+
+- AIDL で公開されたフォアグラウンドの `MusicPlayerService`。
+- MediaSession、オーディオフォーカス、イヤホン抜去時の一時停止、MediaStyle 通知。
+- メイン画面のミニプレイヤーと、歌詞付きのフル音声プレイヤー。
+- 並べ替えとトラックの直接選択ができる再生キュー。
+- スリープタイマー、再生速度、プリセット付きのセッション単位の本格イコライザー。
+- トラックごとの再生位置、再生速度、キュー順が再起動後も保持されます。
+- エンコーディング判定付きの `.lrc` / `.txt` 歌詞と、リアルタイムのオーディオビジュアライザー。
+
+### メディア管理
+
+- ローカルプレイリスト：作成、名前変更、削除、選択項目の追加、再生順の並べ替え、項目の削除。
+- プレイリストの動画はキューとして再生され、音声はパスを指定して音楽サービスで再生されます。
+
+### UI と設定
+
+- ライト、ダーク、システム連動のテーマ。
+- 6 言語：簡体字中国語、繁体字中国語（香港）、繁体字中国語（台湾）、英語、日本語、韓国語。
+- プレイヤー背景の選択、言語切り替え、テーマ切り替え、プライバシーポリシー、アプリについてのダイアログ。
+- 角丸や押下状態は xwidget で実装。すべてのダイアログは BasePopup、実行時権限は XXPermissions を使用。
+
+### オンラインソース
+
+- **オンライン音楽**：Audius の公開 API によるトレンドトラックをフル再生できます。
+- **オンライン動画**：W3C、Video.js、MDN の公開サンプルクリップ。ライセンス済みのコンテンツソースは引き続きロードマップ上にあります。
+
+### エンジニアリング
+
+- アプリモジュールは Kotlin。同梱の `vitamio` ライブラリは Java のままです。
+- AIDL によるサービスの境界、再生イベントに EventBus、ローカルデータに Gson + SharedPreferences。
+- debug ビルド、ユニットテスト、タグ付きリリースに GitHub Actions。
+- SRT 解析、ASS/GBK 字幕の読み込み、ユーティリティ、文字列リソースの整合性のユニットテスト。
 
 ## アーキテクチャ
 
 ```mermaid
 graph TB
-    subgraph UI["UI レイヤー · Kotlin"]
+    subgraph UI["UI layer · Kotlin"]
         A[Activities]
-        F[Fragments]
-        V[カスタム View<br/>歌詞 · スペクトル]
+        F[Fragments<br/>lists · search · playlists]
+        V[Custom views<br/>lyrics · visualizer]
     end
 
-    subgraph CORE["メディアコア"]
-        S[MusicPlayerService<br/>AIDL]
+    subgraph CORE["Media core"]
+        S[MusicPlayerService<br/>AIDL · MediaSession]
         E[EventBus · MediaItem]
     end
 
-    subgraph ENGINES["再生エンジン"]
+    subgraph ENGINES["Player engines"]
         MP[Android MediaPlayer]
-        VM[Vitamio<br/>Java + FFmpeg ネイティブ]
+        VM[Vitamio<br/>Java + FFmpeg native]
     end
 
-    subgraph DATA["データとソース"]
+    subgraph DATA["Data and sources"]
         MS[MediaStore]
-        NET[xUtils · Gson]
-        ASR[iFlytek 音声]
+        NET[xUtils · Audius API]
+        SAMPLE[Public sample videos]
+        PREF[SharedPreferences · Gson]
     end
 
     A --> S
@@ -102,33 +144,37 @@ graph TB
     A --> VM
     F --> MS
     F --> NET
-    A --> ASR
+    F --> SAMPLE
+    S --> PREF
     A --> V
 ```
 
-- **UI レイヤー** —— Activity と Fragment がリストとプレイヤーを担当し、カスタム View が歌詞とスペクトルを描画します。
-- **メディアコア** —— `MusicPlayerService` が `MediaPlayer` を保持し、`IMusicPlayerService` AIDL インターフェースで外部に公開します。現在の `MediaItem` は EventBus でプレイヤー UI に通知されます。
-- **再生エンジン** —— システム `MediaPlayer` が主流形式を処理し、同梱の Vitamio モジュールが FFmpeg デコードで対応コンテナを補います。
-- **データとソース** —— ローカルメディアは `MediaStore` から、ネットワークコンテンツは xUtils + Gson から取得し、音声画面は iFlytek SDK を利用します。
+- **UI レイヤー** —— Activity と Fragment がライブラリ、検索、設定、プレイリスト、2 つのプレイヤーを担い、カスタム View が歌詞とスペクトルを描画します。
+- **メディアコア** —— `MusicPlayerService` が `MediaPlayer`、イコライザー、キュー、スリープタイマー、MediaSession を保持し、UI は `IMusicPlayerService.aidl` を介してアクセスします。
+- **再生エンジン** —— システム `MediaPlayer` が主流形式を処理し、Vitamio が追加のコンテナ向けに FFmpeg ベースのデコードを補います。
+- **データ** —— ローカルメディアに `MediaStore`、オンライン音楽に Audius、オンライン動画に公開サンプル URL、履歴・お気に入り・プレイリスト・再生位置・設定に `SharedPreferences` + Gson を使用します。
 
 ## 動作環境
 
 | 項目 | 要件 |
 | --- | --- |
-| プラットフォーム | Android 7.0（API 24）+、`targetSdk` 30 |
+| プラットフォーム | Android 7.0（API 24）+ |
+| SDK | `compileSdk` 34、`targetSdk` 34、`minSdk` 24 |
 | 言語 | アプリは Kotlin 1.9.22、`vitamio` ライブラリは Java |
 | ビルド | Gradle 8.7、Android Gradle Plugin 8.5.0、JDK 17 |
-| SDK | `compileSdk` 34、`minSdk` 24 |
 | ABI | `arm64-v8a`、`armeabi-v7a`（Vitamio ネイティブライブラリ） |
-| ネットワーク | ネットワーク・検索・更新のデモに必要 |
+| ネットワーク | オンライン音楽、サンプル動画、更新確認、音声認識 |
 
 ## インストール
 
-### 方法 1: ビルド済み版をインストール
+### 方法 1: ビルド済みリリースをインストール
 
-[GitHub Releases](https://github.com/xinpengfei520/MediaPlayer/releases/latest) から最新 APK（`v1.0.6`）をダウンロードします。Google Play 以外で配布されるため、先にブラウザまたはファイルマネージャーで「提供元不明のアプリ」を許可してください。
+[GitHub Releases](https://github.com/xinpengfei520/MediaPlayer/releases/latest) から最新の APK（`v1.2.0`）をダウンロードします。Google Play 以外で配布されているため、先にブラウザまたはファイルマネージャーで「提供元不明のアプリ」を許可してください。
 
-Android 11 以降では、ローカルメディアを走査するために「すべてのファイルへのアクセス」を要求します。システムのダイアログで許可するか、**設定 → アプリ → MediaPlayer → すべてのファイルへのアクセス** から有効にしてください。
+本アプリはスコープドメディア権限を使用し、**すべてのファイルへのアクセスは要求しません**：
+
+- Android 13 以上：動画と音声のメディア権限。
+- Android 12 以下：ストレージ読み取り権限。
 
 ### 方法 2: ソースからビルド
 
@@ -138,40 +184,28 @@ cd MediaPlayer
 ./gradlew :app:assembleDebug
 ```
 
-debug APK は `app/build/outputs/apk/debug/app-debug.apk` に出力されます。難読化ビルドは次のとおりです。
+debug APK は `app/build/outputs/apk/debug/MediaPlayer-V1.2.0-<date>.apk` に出力されます。難読化ビルドは次のとおりです。
 
 ```bash
 ./gradlew :app:assembleRelease
 ```
 
-release APK は `app/build/outputs/apk/release/MediaPlayer-V1.0.6-<日付>.apk` に出力されます。
+release APK は `app/build/outputs/apk/release/MediaPlayer-V1.2.0-<date>.apk` に出力されます。
 
-> リリース署名はローカルの git 管理外 `keystore.properties` から読み込みます。`keystore.properties.example` を `keystore.properties` にコピーし、`storeFile`、`storePassword`、`keyAlias`、`keyPassword` を設定してください。このファイルがない場合、debug ビルドは既定の debug キーを使い、release ビルドは署名されません。
+> リリース署名はローカルの git 管理外 `keystore.properties`（`storeFile`、`storePassword`、`keyAlias`、`keyPassword`）から設定します。このファイルがない場合、release ビルドは署名されません。
 
-> 一部の依存ライブラリは歴史的に JCenter で公開されていました。JCenter は終了しているため、`settings.gradle` に Aliyun JCenter ミラーを追加しています。ミラーを残し、初回ビルド時にネットワークへ接続できるようにしてください。
+> このプロジェクトは、歴史的に JCenter で公開されていたいくつかのアーティファクトに依存しています。`settings.gradle` には Aliyun JCenter ミラーを残しているため、初回ビルドにはネットワークアクセスが必要です。
 
 ## クイックスタート
 
-接続済みのデバイスでビルド、インストール、起動します。
+接続済みのデバイスでアプリをビルド、インストール、起動します。
 
 ```bash
-# debug APK をビルドしてインストール
 ./gradlew :app:installDebug
-
-# ウェルカム画面を起動
 adb shell am start -n com.xpf.mediaplayer/.activity.WelcomeActivity
 ```
 
-その後、**動画** または **音楽** タブでローカルメディアを閲覧し、項目をタップして再生します。**ネットワーク動画** と **ネットワーク音楽** タブはリモートのサンプルデータを読み込みます。
-
-release 版をインストールして起動する場合は、先に release APK をビルドし、同梱のタスクを使用します。
-
-```bash
-./gradlew :app:assembleRelease
-./gradlew :app:installApk
-```
-
-`./gradlew :app:uploadApk` は release APK を蒲公英へアップロードし、`local.properties` の `pgyer.userKey` と `pgyer.apiKey` を読み取ります。
+**Local Videos** または **Local Music** を開いてローカルメディアを閲覧します。**Online Videos** は公開サンプルクリップを読み込み、**Online Music** は Audius のトレンドトラックを読み込みます。ローカルの項目を長押しすると複数選択モードに入ります。**Settings → Playlists** を開くとプレイリストを管理できます。
 
 ## スクリーンショット
 
@@ -186,70 +220,93 @@ release 版をインストールして起動する場合は、先に release APK
 
 ```text
 MediaPlayer/
-├── app/                      # Kotlin Android アプリ
+├── app/
 │   └── src/main/
 │       ├── aidl/             # IMusicPlayerService.aidl
-│       ├── java/             # activities、fragments、service、views、utils
-│       └── assets/           # iFlytek 音声リソース
-├── vitamio/                  # Java + FFmpeg ネイティブ再生ライブラリ
-├── image/                    # 本 README のスクリーンショット
-├── docs/images/              # アーキテクチャ図
-├── config.gradle             # SDK と依存バージョン
-├── settings.gradle           # モジュールとリポジトリ
-└── build.gradle              # ルートプラグインと設定
+│       ├── assets/           # iFlytek speech resources
+│       ├── java/             # activities, fragments, service, adapters, utils
+│       └── res/              # layouts, themes, six-language strings
+├── vitamio/                  # Java + FFmpeg native player library
+├── image/                    # Screenshots used in this README
+├── docs/
+│   ├── images/               # Architecture diagram
+│   └── ROADMAP.md            # 要件とロードマップ
+├── gradle/libs.versions.toml # Dependency versions
+├── config.gradle             # SDK and app version
+├── settings.gradle           # Modules and repositories
+└── build.gradle              # Root plugins and config
 ```
 
 ## 互換性と既知の制限
 
 | 範囲 | 状態 |
 | --- | --- |
-| Android | 7.0（API 24）+、`targetSdk` 30 |
+| Android | 7.0（API 24）+、`targetSdk` 34 |
 | ABI | Vitamio ネイティブライブラリのため `arm64-v8a` と `armeabi-v7a` のみ |
-| ストレージ | Android 11 以降はローカルメディア走査に `MANAGE_EXTERNAL_STORAGE` が必要 |
-| リポジトリ | JCenter は終了しており、`settings.gradle` の Aliyun JCenter ミラーが必須 |
-| ネットワークデモ | サードパーティのデモ API（予告編、ソーシャルフィード、CNTV 検索）は停止・制限されている場合があります |
-| 音声 | iFlytek SDK はデモ用 App ID を使用しており、公開前に差し替えてください |
-| Vitamio | 2017 年以降実質メンテナンスされていないサードパーティ製で、Java とネイティブコードで構成され、Kotlin 版はありません |
-| release ビルド | R8 の難読化を有効化。debug ビルドには LeakCanary が含まれます |
+| ストレージ | スコープドメディア権限。すべてのファイルへのアクセスはなし |
+| ローカルデータ | 履歴、お気に入り、プレイリスト、再生位置、設定はローカルに保存 |
+| オンライン動画 | 公開サンプルクリップのみ。ライセンス済みコンテンツソースはロードマップ上 |
+| オンライン音楽 | Audius 公開 API。地域によってはレート制限や利用不可の可能性 |
+| 音声 | iFlytek SDK はデモ用 AppID を使用。出荷前に差し替えが必要 |
+| 言語 | 6 ロケール対応。未対応のシステム言語は簡体字中国語にフォールバック |
+| Vitamio | サードパーティ製で 2017 年以降実質メンテナンスされていない。Java とネイティブコード |
+| release ビルド | R8 の難読化とリソース縮小を有効化。debug ビルドには LeakCanary を含む |
+| 配布 | GitHub Releases と蒲公英。Google Play での配信は未対応 |
 
 ## FAQ
 
 <details>
-<summary><b>初回に音声プレイヤーを開くと「音声はまだ読み込まれていません」と表示され、再生されないのはなぜですか？</b></summary>
+<summary><b>ローカルライブラリが空なのはなぜですか？</b></summary>
 
-音楽サービスはバックグラウンドスレッドで `MediaStore` から曲を読み込みます。初回起動時は、読み込みが終わる前に `openAudio()` が呼ばれることがあるため、サービスは音声が未準備だと通知します。プレイヤーを一度閉じて少し待ち、再度開くとリストが読み込み済みで正常に再生されます。
+本アプリはスコープドの動画・音声権限のみを要求します。プロンプトが表示されたらメディア権限を許可するか、システムのアプリ設定から有効にしてください。すべてのファイルへのアクセスは要求しません。
 </details>
 
 <details>
-<summary><b>なぜ「すべてのファイルへのアクセス」が必要ですか？</b></summary>
+<summary><b>オンライン動画がサンプルだけなのはなぜですか？</b></summary>
 
-ローカルの動画と音声の走査は共有ストレージ上のファイルにアクセスします。Android 11 以降ではこの権限が必要で、許可しないとローカルリストは空になります。
+オンライン動画タブは現在、W3C、Video.js、MDN の公開サンプルクリップを使用しています。ライセンス済みのコンテンツソースは、[ロードマップ](docs/ROADMAP.md)で追跡されている未決定の製品判断です。
 </details>
 
 <details>
 <summary><b>どの形式を再生できますか？</b></summary>
 
-主流のコンテナはシステム `MediaPlayer` で再生します。それ以外の形式は Vitamio の FFmpeg デコードで補完され、選択したエンジンとデバイスによって異なります。
+主流のコンテナはシステム `MediaPlayer` で再生します。追加の形式は FFmpeg ベースのデコードを加える Vitamio エンジンに切り替えてください。実際に再生できるかはデバイスと選択したエンジンによって異なります。
 </details>
 
 <details>
 <summary><b>Vitamio の Kotlin 版はありますか？</b></summary>
 
-ありません。Vitamio はネイティブ FFmpeg ライブラリの Java ラッパーで、上流プロジェクトは 2017 年以降ほぼ停止しています。本アプリは Kotlin からその Java API を直接呼び出しています。メンテナンスされた Kotlin 向けエンジンが必要なら、AndroidX Media3/ExoPlayer や libVLC を検討してください。
+ありません。Vitamio はネイティブ FFmpeg ライブラリの Java ラッパーで、上流プロジェクトは 2017 年以降停滞しています。本アプリは Kotlin からその Java API を直接呼び出しています。メンテナンスされた Kotlin フレンドリーなエンジンが必要なら、AndroidX Media3/ExoPlayer や libVLC を検討してください。
 </details>
 
 <details>
-<summary><b>ビルドで materialrefeshlayout や PgyerAndroidAppUpdate が見つかりません。</b></summary>
+<summary><b>お気に入り、履歴、プレイリストはどこに保存されますか？</b></summary>
 
-これらの依存は JCenter 由来です。`settings.gradle` の Aliyun JCenter ミラーを残し、ネットワークに接続した状態でビルドしてください。
+`SharedPreferences`（構造化データは Gson）にローカル保存されます。アプリをアンインストールすると消去され、アカウントやクラウド同期はありません。
+</details>
+
+<details>
+<summary><b>言語やテーマを変更するには？</b></summary>
+
+**Settings → Language** または **Settings → Theme** を開きます。テーマはシステム連動・ライト・ダークに対応し、言語はシステム連動に加えて同梱の 6 ロケールに対応します。
+</details>
+
+<details>
+<summary><b>ビルドで materialrefeshlayout や PgyerAndroidAppUpdate を解決できません。</b></summary>
+
+これらのアーティファクトは JCenter に存在していました。`settings.gradle` の Aliyun JCenter ミラーを残し、ネットワークに接続した状態でビルドしてください。
 </details>
 
 ## ロードマップ
 
-- [ ] 古い Vitamio エンジンを AndroidX Media3/ExoPlayer または libVLC に置き換え、広い形式対応を維持する。
-- [ ] デモ用のネットワークエンドポイントを安定した API に移行し、エラー状態を追加する。
-- [ ] 再生サービスと両エンジンの再生 UI テストを追加する。
-- [ ] クラッシュレポートとリーク検出をビルドタイプで制御する。
+メンテナンスされているバックログ（優先度、現状、受け入れ基準、工数）は [docs/ROADMAP.md](docs/ROADMAP.md) にあります。主な項目：
+
+- [ ] 実際のオンライン動画コンテンツソースを決定して提供する。
+- [ ] メディアライブラリの一括削除・名前変更（スコープドストレージの削除リクエストを含む）と M3U のインポート・エクスポートを追加する。
+- [ ] プレイヤーのジェスチャーを追加する：明るさ・音量、スワイプシーク、ダブルタップ ±10 秒、長押しで速度変更。
+- [ ] 検索に履歴と結果のグループ化を、オンライン音楽に検索・カテゴリを追加する。
+- [ ] Play ストア対応を準備する：targetSdk の引き上げ、AAB、ホスト型プライバシーポリシー、データセーフティ。
+- [ ] サービス・UI テストと CI の lint ゲートを追加する。
 
 ## コントリビューション
 
@@ -258,7 +315,7 @@ MediaPlayer/
 1. リポジトリをフォークします。
 2. ブランチを作成します: `git checkout -b feat/my-feature`。
 3. [Conventional Commits](https://www.conventionalcommits.org/) に従ってコミットします。
-4. Pull Request を作成し、テスト内容を記載します。
+4. Pull Request を作成し、テストした内容を記載します。
 
 変更は焦点を絞り、テストに使用したデバイスや Android バージョンを明記してください。
 
@@ -274,20 +331,20 @@ Copyright (c) 2016-2026 xinpengfei520
 
 ## 謝辞
 
-- [xUtils3](https://github.com/wyouflf/xUtils3)
-- [Glide](https://github.com/bumptech/glide) と [Picasso](https://github.com/square/picasso)
+- [AndroidX](https://developer.android.com/jetpack/androidx) と [Kotlin](https://kotlinlang.org/)
+- [Glide](https://github.com/bumptech/glide)
 - [EventBus](https://github.com/greenrobot/EventBus)
 - [Gson](https://github.com/google/gson)
-- [JiaoZiVideoPlayer](https://github.com/lipangit/JiaoZiVideoPlayer)
+- [xUtils3](https://github.com/wyouflf/xUtils3)
 - [Android-MaterialRefreshLayout](https://github.com/android-cjj/Android-MaterialRefreshLayout)
-- [android-gif-drawable](https://github.com/koral--/android-gif-drawable)
-- [PhotoView](https://github.com/chrisbanes/PhotoView)
+- [xwidget](https://gitee.com/pichs/xwidget)
+- [BasePopup](https://github.com/razerdp/BasePopup)
 - [XXPermissions](https://github.com/getActivity/XXPermissions)
 - [LeakCanary](https://github.com/square/leakcanary)
 - [Bugly](https://bugly.qq.com/)
 - [iFlytek Open Platform](https://www.xfyun.cn/)
-- [VitamioBundle](https://github.com/yixia/VitamioBundle)（Yixia）
-- [AndroidX](https://developer.android.com/jetpack/androidx)
+- [Audius](https://audius.co/)
+- [VitamioBundle](https://github.com/yixia/VitamioBundle) by Yixia
 
 ---
 

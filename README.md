@@ -1,15 +1,15 @@
 # MediaPlayer
 
-**321 Mobile Media Player — an Android audio/video player demo with dual playback engines (system MediaPlayer + Vitamio), a bound music service, synchronized lyrics, and an audio visualizer.**
+**321 Media Player — a local-first Android audio/video player with dual playback engines, background music playback, subtitles, playlists, dark mode and six UI languages.**
 
 **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-[![Version](https://img.shields.io/badge/version-1.0.6-blue.svg)](https://github.com/xinpengfei520/MediaPlayer/releases)
+[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](https://github.com/xinpengfei520/MediaPlayer/releases)
 [![Platform](https://img.shields.io/badge/Platform-Android%2024%2B-3DDC84.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![Kotlin](https://img.shields.io/badge/Kotlin-1.9.22-7F52FF.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![Gradle](https://img.shields.io/badge/Gradle-8.7-02303A.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Download](https://img.shields.io/badge/Download-v1.0.6-success.svg)](https://github.com/xinpengfei520/MediaPlayer/releases/latest)
+[![Download](https://img.shields.io/badge/Download-v1.2.0-success.svg)](https://github.com/xinpengfei520/MediaPlayer/releases/latest)
 
 [![GitHub stars](https://img.shields.io/github/stars/xinpengfei520/MediaPlayer.svg?style=social)](https://github.com/xinpengfei520/MediaPlayer/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/xinpengfei520/MediaPlayer.svg?style=social)](https://github.com/xinpengfei520/MediaPlayer/network/members)
@@ -21,12 +21,12 @@
 </p>
 
 <p align="center">
-  <sub>UI layer → media core → player engines → data and network sources.</sub>
+  <sub>UI layer → media core → player engines → local and network sources.</sub>
 </p>
 
 <p align="center">
   <a href="https://github.com/xinpengfei520/MediaPlayer/releases/latest">
-    <img src="https://img.shields.io/badge/Download_v1.0.6-success?style=for-the-badge" alt="Download MediaPlayer" />
+    <img src="https://img.shields.io/badge/Download_v1.2.0-success?style=for-the-badge" alt="Download MediaPlayer" />
   </a>
 </p>
 
@@ -53,21 +53,62 @@
 
 ## Why this project
 
-MediaPlayer is a hands-on Android demo for building a media app from scratch. It scans local videos and audio with `MediaStore`, plays files with the platform `MediaPlayer` and with Vitamio's FFmpeg-based engine for broader format coverage, keeps background playback in a bound service exposed over AIDL, and renders synchronized lyrics plus a live audio spectrum. Network, search, and voice screens show how the same UI composes with different data sources.
+MediaPlayer is a practical Android media app and a readable reference for building one. It scans local videos and music with `MediaStore` under scoped storage, plays them with the platform `MediaPlayer` and Vitamio's FFmpeg engine, keeps music alive in a foreground service exposed over AIDL, and adds the features users expect from a daily player: background playback, MediaSession controls, subtitles, playlists, favorites, playback history, dark mode, and a six-language UI.
 
-It is aimed at Android developers who want a readable reference for media lists, playback services, custom views, and speech integration rather than a production media player.
+It is aimed at Android developers who want to study media lists, playback services, custom views, permissions, and localization in one project, and at users who want a local-first player without an account.
 
 ## Features
 
-- ✅ **Local media library** — scans videos and audio from `MediaStore` and renders them in list views.
-- ✅ **Dual playback engines** — the system `MediaPlayer` (`SystemPlayerActivity`) and Vitamio (`VitamioPlayerActivity`) for wider format support.
-- ✅ **Bound music service** — `MusicPlayerService` exposes its API through AIDL, supports sequential, single-loop, and all-loop modes, and posts a status-bar notification.
-- ✅ **Synchronized lyrics** — parses `.lrc`/`.txt` files with GBK/UTF-8/UTF-16 detection and scrolls and highlights the current line.
-- ✅ **Audio visualizer** — real-time FFT bars driven by Android's `Visualizer`.
-- ✅ **Network feeds** — a trailer list and a social feed loaded with xUtils + Gson, with Glide, Picasso, GIF, and JiaoZi video widgets.
-- ✅ **Search and voice** — CNTV search API, iFlytek speech recognition, and text-to-speech.
-- ✅ **Voice Q&A demo** — a conversation screen that recognizes speech and synthesizes answers.
-- ✅ **Developer conveniences** — pull-to-refresh, PhotoView zoom, Bugly crash reporting, LeakCanary in debug builds, Pgyer update checks, and `screenMatch` dimensions for multiple screen widths.
+### Local media library
+
+- Scans local videos and audio from `MediaStore` using scoped media permissions.
+- Video thumbnails and audio album art.
+- Search across local videos and music.
+- Sort by name, duration, or size; filter by folder or artist.
+- Favorites, playback history, and per-video resume positions.
+- Multi-select mode: select all, batch favorite, share, or add to a playlist.
+
+### Video playback
+
+- Two engines: the system `MediaPlayer` (`SystemPlayerActivity`) and Vitamio (`VitamioPlayerActivity`), with an in-player switch.
+- Portrait by default; fullscreen switches to landscape and keeps the original aspect ratio with letterboxing.
+- Playback speed (0.5x–2.0x), aspect mode (fit/fill), sleep timer, and Picture-in-Picture on Android 8.0+.
+- Subtitles: automatic same-name `.srt` / `.ass` / `.ssa` loading, manual file picker, UTF-8 / UTF-16 / GBK detection, and ±0.5s delay adjustment.
+- Open `http`, `https`, and `rtsp` network streams directly.
+
+### Music playback
+
+- Foreground `MusicPlayerService` exposed over AIDL.
+- MediaSession, audio focus, headset-unplug pause, and a MediaStyle notification.
+- Mini player on the main screen and a full audio player with lyrics.
+- Play queue with reordering and direct track selection.
+- Sleep timer, playback speed, and a real per-session equalizer with presets.
+- Per-track resume position, playback speed, and queue order persist across restarts.
+- `.lrc` / `.txt` lyrics with encoding detection and a live audio visualizer.
+
+### Media management
+
+- Local playlists: create, rename, delete, add selected items, play entries, and remove entries.
+- Playlist videos play as a queue; playlist audio plays through the music service by path.
+
+### UI and settings
+
+- Light, dark, or follow-system theme.
+- Six languages: Simplified Chinese, Traditional Chinese (Hong Kong), Traditional Chinese (Taiwan), English, Japanese, and Korean.
+- Player background picker, language switch, theme switch, privacy policy, and about dialog.
+- Rounded controls and pressed states via xwidget; all dialogs use BasePopup; runtime permissions use XXPermissions.
+
+### Online sources
+
+- **Online music**: Audius public API trending tracks, playable in full.
+- **Online video**: public sample clips from W3C, Video.js, and MDN. A licensed content source is still on the roadmap.
+
+### Engineering
+
+- Kotlin app module; the bundled `vitamio` library remains Java.
+- AIDL service boundary, EventBus for playback events, Gson + SharedPreferences for local data.
+- GitHub Actions for debug builds, unit tests, and tagged releases.
+- Unit tests for SRT parsing, ASS/GBK subtitle loading, utilities, and string-resource parity.
 
 ## Architecture
 
@@ -75,12 +116,12 @@ It is aimed at Android developers who want a readable reference for media lists,
 graph TB
     subgraph UI["UI layer · Kotlin"]
         A[Activities]
-        F[Fragments]
+        F[Fragments<br/>lists · search · playlists]
         V[Custom views<br/>lyrics · visualizer]
     end
 
     subgraph CORE["Media core"]
-        S[MusicPlayerService<br/>AIDL]
+        S[MusicPlayerService<br/>AIDL · MediaSession]
         E[EventBus · MediaItem]
     end
 
@@ -91,8 +132,9 @@ graph TB
 
     subgraph DATA["Data and sources"]
         MS[MediaStore]
-        NET[xUtils · Gson]
-        ASR[iFlytek speech]
+        NET[xUtils · Audius API]
+        SAMPLE[Public sample videos]
+        PREF[SharedPreferences · Gson]
     end
 
     A --> S
@@ -102,33 +144,37 @@ graph TB
     A --> VM
     F --> MS
     F --> NET
-    A --> ASR
+    F --> SAMPLE
+    S --> PREF
     A --> V
 ```
 
-- **UI layer** — activities and fragments host the lists and players; custom views render lyrics and the spectrum.
-- **Media core** — `MusicPlayerService` owns the `MediaPlayer` instance and is reached through the `IMusicPlayerService` AIDL interface. It posts the current `MediaItem` on EventBus so the player UI can update.
-- **Player engines** — the system `MediaPlayer` handles mainstream formats; the bundled Vitamio module adds FFmpeg-backed decoding for additional containers.
-- **Data and sources** — local media comes from `MediaStore`; network feeds come from xUtils + Gson; the voice screen uses the iFlytek SDK.
+- **UI layer** — activities and fragments host the library, search, settings, playlists, and both players; custom views render lyrics and the spectrum.
+- **Media core** — `MusicPlayerService` owns the `MediaPlayer`, equalizer, queue, sleep timer, and MediaSession; the UI reaches it through `IMusicPlayerService.aidl`.
+- **Player engines** — the system `MediaPlayer` handles mainstream formats; Vitamio adds FFmpeg-backed decoding for additional containers.
+- **Data** — `MediaStore` for local media, Audius for online music, public sample URLs for online video, and `SharedPreferences` + Gson for history, favorites, playlists, resume positions, and settings.
 
 ## Requirements
 
 | Item | Requirement |
 | --- | --- |
-| Platform | Android 7.0 (API 24)+; `targetSdk` 30 |
+| Platform | Android 7.0 (API 24)+ |
+| SDK | `compileSdk` 34, `targetSdk` 34, `minSdk` 24 |
 | Language | Kotlin 1.9.22 for the app; Java for the `vitamio` library |
 | Build | Gradle 8.7, Android Gradle Plugin 8.5.0, JDK 17 |
-| SDK | `compileSdk` 34, `minSdk` 24 |
 | ABI | `arm64-v8a`, `armeabi-v7a` (Vitamio native libraries) |
-| Network | Required for the network, search, and update demos |
+| Network | Online music, sample videos, update checks, and voice recognition |
 
 ## Installation
 
 ### Option 1: Install the prebuilt release
 
-Download the latest APK from the [GitHub Releases](https://github.com/xinpengfei520/MediaPlayer/releases/latest) page (`v1.0.6`). Because the APK is distributed outside Google Play, enable "Install unknown apps" for your browser or file manager first.
+Download the latest APK from [GitHub Releases](https://github.com/xinpengfei520/MediaPlayer/releases/latest) (`v1.2.0`). The app is distributed outside Google Play, so enable "Install unknown apps" for your browser or file manager first.
 
-On Android 11+, the app asks for all-files access so it can scan local media. Grant it from the system prompt or from **Settings → Apps → MediaPlayer → All files access**.
+The app uses scoped media permissions, **not** all-files access:
+
+- Android 13+: video and audio media permissions.
+- Android 12 and below: read storage permission.
 
 ### Option 2: Build from source
 
@@ -138,40 +184,28 @@ cd MediaPlayer
 ./gradlew :app:assembleDebug
 ```
 
-The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. For a minified build:
+The debug APK is written to `app/build/outputs/apk/debug/MediaPlayer-V1.2.0-<date>.apk`. For a minified build:
 
 ```bash
 ./gradlew :app:assembleRelease
 ```
 
-The release APK is written to `app/build/outputs/apk/release/MediaPlayer-V1.0.6-<date>.apk`.
+The release APK is written to `app/build/outputs/apk/release/MediaPlayer-V1.2.0-<date>.apk`.
 
-> Release signing is configured from a local, git-ignored `keystore.properties`. Copy `keystore.properties.example` to `keystore.properties` and fill in `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`. Without it, debug builds fall back to the default debug key and release builds are unsigned.
+> Release signing is configured from a local, git-ignored `keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). Without it, release builds are unsigned.
 
-> The project depends on a few libraries that were historically published on JCenter. JCenter is shut down, so `settings.gradle` includes the Aliyun JCenter mirror. Keep it in place, and make sure the first build has network access.
+> The project depends on a few artifacts that were historically published on JCenter. `settings.gradle` keeps the Aliyun JCenter mirror; the first build needs network access.
 
 ## Quick start
 
 Build, install, and launch the app on a connected device:
 
 ```bash
-# Build and install the debug APK
 ./gradlew :app:installDebug
-
-# Launch the welcome screen
 adb shell am start -n com.xpf.mediaplayer/.activity.WelcomeActivity
 ```
 
-Then open the **Video** or **Music** tab to browse local media and tap an item to play it. The **Network video** and **Network music** tabs load remote demo feeds.
-
-To install and launch a release build, build the release APK first and then use the bundled helper:
-
-```bash
-./gradlew :app:assembleRelease
-./gradlew :app:installApk
-```
-
-`./gradlew :app:uploadApk` uploads the release APK to Pgyer; it reads `pgyer.userKey` and `pgyer.apiKey` from `local.properties`.
+Open **Local Videos** or **Local Music** to browse local media. **Online Videos** loads public sample clips, and **Online Music** loads Audius trending tracks. Long-press a local item to enter multi-select mode; open **Settings → Playlists** to manage playlists.
 
 ## Screenshots
 
@@ -186,15 +220,19 @@ To install and launch a release build, build the release APK first and then use 
 
 ```text
 MediaPlayer/
-├── app/                      # Kotlin Android application
+├── app/
 │   └── src/main/
 │       ├── aidl/             # IMusicPlayerService.aidl
-│       ├── java/             # activities, fragments, service, views, utils
-│       └── assets/           # iFlytek speech resources
+│       ├── assets/           # iFlytek speech resources
+│       ├── java/             # activities, fragments, service, adapters, utils
+│       └── res/              # layouts, themes, six-language strings
 ├── vitamio/                  # Java + FFmpeg native player library
 ├── image/                    # Screenshots used in this README
-├── docs/images/              # Architecture diagram
-├── config.gradle             # SDK versions and dependency versions
+├── docs/
+│   ├── images/               # Architecture diagram
+│   └── ROADMAP.md            # Requirements and roadmap
+├── gradle/libs.versions.toml # Dependency versions
+├── config.gradle             # SDK and app version
 ├── settings.gradle           # Modules and repositories
 └── build.gradle              # Root plugins and config
 ```
@@ -203,39 +241,54 @@ MediaPlayer/
 
 | Area | Status |
 | --- | --- |
-| Android | 7.0 (API 24)+; `targetSdk` 30 |
+| Android | 7.0 (API 24)+; `targetSdk` 34 |
 | ABI | `arm64-v8a` and `armeabi-v7a` only, because of the Vitamio native libraries |
-| Storage | Requests `MANAGE_EXTERNAL_STORAGE` to scan local media on Android 11+ |
-| Repositories | JCenter is shut down; the Aliyun JCenter mirror in `settings.gradle` is required |
-| Network demos | The third-party demo APIs (trailers, social feed, CNTV search) may be offline or rate-limited |
-| Speech | The iFlytek SDK uses a demo app id; replace it with your own before shipping |
-| Vitamio | Third-party and effectively unmaintained since 2017; it is Java plus native code, and no Kotlin version exists |
-| Release builds | R8 minification is enabled; debug builds include LeakCanary |
+| Storage | Scoped media permissions; no all-files access |
+| Local data | History, favorites, playlists, resume positions, and settings are stored locally |
+| Online video | Public sample clips only; a licensed content source is on the roadmap |
+| Online music | Audius public API; may be rate-limited or unavailable in some regions |
+| Voice | The iFlytek SDK uses a demo AppID; replace it before shipping |
+| Languages | Six supported locales; unsupported system languages fall back to Simplified Chinese |
+| Vitamio | Third-party and effectively unmaintained since 2017; Java plus native code |
+| Release builds | R8 minification and resource shrinking are enabled; debug builds include LeakCanary |
+| Distribution | GitHub Releases and Pgyer; no Google Play listing yet |
 
 ## FAQ
 
 <details>
-<summary><b>Why does the first audio entry say "audio not loaded yet" and stay silent?</b></summary>
+<summary><b>Why is the local library empty?</b></summary>
 
-The music service loads its library from `MediaStore` on a background thread. On the very first launch, `openAudio()` can run before that scan finishes, so the service reports that the audio is not ready. Leave the player, wait a moment, and open the track again; the list is already loaded and playback starts normally.
+The app only asks for scoped video and audio permissions. Grant the media permission when prompted, or enable it from the system app settings. The app does not request all-files access.
 </details>
 
 <details>
-<summary><b>Why does the app ask for all-files access?</b></summary>
+<summary><b>Why are the online videos only samples?</b></summary>
 
-Local video and audio scanning targets files across shared storage. On Android 11+, that requires the all-files access permission. Without it, the local lists stay empty.
+The online video tab currently uses public sample clips from W3C, Video.js, and MDN. A licensed content source is a pending product decision tracked in [the roadmap](docs/ROADMAP.md).
 </details>
 
 <details>
 <summary><b>Which formats can it play?</b></summary>
 
-Mainstream containers play through the system `MediaPlayer`. For additional formats, the Vitamio engine adds FFmpeg-based decoding, so what works depends on the selected engine and the device.
+Mainstream containers play through the system `MediaPlayer`. For additional formats, switch to the Vitamio engine, which adds FFmpeg-based decoding; what works depends on the device and the selected engine.
 </details>
 
 <details>
 <summary><b>Is there a Kotlin version of Vitamio?</b></summary>
 
-No. Vitamio is a Java wrapper around native FFmpeg libraries, and the upstream project has been idle since 2017. This app calls its Java API directly from Kotlin. If you need a maintained Kotlin-friendly engine, consider AndroidX Media3/ExoPlayer or libVLC.
+No. Vitamio is a Java wrapper around native FFmpeg libraries, and the upstream project has been idle since 2017. This app calls its Java API directly from Kotlin. For a maintained Kotlin-friendly engine, consider AndroidX Media3/ExoPlayer or libVLC.
+</details>
+
+<details>
+<summary><b>Where are favorites, history, and playlists stored?</b></summary>
+
+They are stored locally in `SharedPreferences` (with Gson for structured data). Uninstalling the app clears them; there is no account or cloud sync.
+</details>
+
+<details>
+<summary><b>How do I change the language or theme?</b></summary>
+
+Open **Settings → Language** or **Settings → Theme**. Theme supports follow-system, light, and dark; language supports follow-system plus the six bundled locales.
 </details>
 
 <details>
@@ -246,10 +299,14 @@ Those artifacts lived on JCenter. Keep the Aliyun JCenter mirror in `settings.gr
 
 ## Roadmap
 
-- [ ] Replace the legacy Vitamio engine with AndroidX Media3/ExoPlayer or libVLC while keeping broad-format playback.
-- [ ] Move the demo network endpoints to stable APIs and add error states.
-- [ ] Add playback UI tests for the service and both engines.
-- [ ] Gate crash reporting and leak detection behind build types.
+The maintained backlog — priorities, current status, acceptance criteria, and effort — lives in [docs/ROADMAP.md](docs/ROADMAP.md). Top items:
+
+- [ ] Decide and ship a real online video content source.
+- [ ] Add media-library batch delete/rename (with scoped-storage delete requests) and M3U import/export.
+- [ ] Add player gestures: brightness/volume, swipe seek, double-tap ±10s, long-press speed.
+- [ ] Extend search with history and result grouping, and online music with search/categories.
+- [ ] Prepare Play Store compliance: targetSdk upgrade, AAB, hosted privacy policy, data safety.
+- [ ] Add service/UI tests and a lint gate in CI.
 
 ## Contributing
 
@@ -274,20 +331,20 @@ Copyright (c) 2016-2026 xinpengfei520
 
 ## Acknowledgements
 
-- [xUtils3](https://github.com/wyouflf/xUtils3)
-- [Glide](https://github.com/bumptech/glide) and [Picasso](https://github.com/square/picasso)
+- [AndroidX](https://developer.android.com/jetpack/androidx) and [Kotlin](https://kotlinlang.org/)
+- [Glide](https://github.com/bumptech/glide)
 - [EventBus](https://github.com/greenrobot/EventBus)
 - [Gson](https://github.com/google/gson)
-- [JiaoZiVideoPlayer](https://github.com/lipangit/JiaoZiVideoPlayer)
+- [xUtils3](https://github.com/wyouflf/xUtils3)
 - [Android-MaterialRefreshLayout](https://github.com/android-cjj/Android-MaterialRefreshLayout)
-- [android-gif-drawable](https://github.com/koral--/android-gif-drawable)
-- [PhotoView](https://github.com/chrisbanes/PhotoView)
+- [xwidget](https://gitee.com/pichs/xwidget)
+- [BasePopup](https://github.com/razerdp/BasePopup)
 - [XXPermissions](https://github.com/getActivity/XXPermissions)
 - [LeakCanary](https://github.com/square/leakcanary)
 - [Bugly](https://bugly.qq.com/)
 - [iFlytek Open Platform](https://www.xfyun.cn/)
+- [Audius](https://audius.co/)
 - [VitamioBundle](https://github.com/yixia/VitamioBundle) by Yixia
-- [AndroidX](https://developer.android.com/jetpack/androidx)
 
 ---
 

@@ -1,15 +1,15 @@
 # MediaPlayer
 
-**321 手机影音 —— 一个 Android 音视频播放示例，包含双播放引擎（系统 MediaPlayer + Vitamio）、后台音乐服务、同步歌词与音频频谱。**
+**321 Media Player —— 一个本地优先的 Android 音视频播放器，具备双播放引擎、后台音乐播放、字幕、播放列表、深色模式与六种界面语言。**
 
 [English](README.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-[![Version](https://img.shields.io/badge/version-1.0.6-blue.svg)](https://github.com/xinpengfei520/MediaPlayer/releases)
+[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](https://github.com/xinpengfei520/MediaPlayer/releases)
 [![Platform](https://img.shields.io/badge/Platform-Android%2024%2B-3DDC84.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![Kotlin](https://img.shields.io/badge/Kotlin-1.9.22-7F52FF.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![Gradle](https://img.shields.io/badge/Gradle-8.7-02303A.svg)](https://github.com/xinpengfei520/MediaPlayer)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Download](https://img.shields.io/badge/Download-v1.0.6-success.svg)](https://github.com/xinpengfei520/MediaPlayer/releases/latest)
+[![Download](https://img.shields.io/badge/Download-v1.2.0-success.svg)](https://github.com/xinpengfei520/MediaPlayer/releases/latest)
 
 [![GitHub stars](https://img.shields.io/github/stars/xinpengfei520/MediaPlayer.svg?style=social)](https://github.com/xinpengfei520/MediaPlayer/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/xinpengfei520/MediaPlayer.svg?style=social)](https://github.com/xinpengfei520/MediaPlayer/network/members)
@@ -21,12 +21,12 @@
 </p>
 
 <p align="center">
-  <sub>UI 层 → 媒体核心 → 播放引擎 → 数据与网络来源。</sub>
+  <sub>UI 层 → 媒体核心 → 播放引擎 → 本地与网络来源。</sub>
 </p>
 
 <p align="center">
   <a href="https://github.com/xinpengfei520/MediaPlayer/releases/latest">
-    <img src="https://img.shields.io/badge/Download_v1.0.6-success?style=for-the-badge" alt="下载 MediaPlayer" />
+    <img src="https://img.shields.io/badge/Download_v1.2.0-success?style=for-the-badge" alt="下载 MediaPlayer" />
   </a>
 </p>
 
@@ -53,21 +53,62 @@
 
 ## 为什么选择这个项目
 
-MediaPlayer 是一个从零实现 Android 媒体应用的实战示例。它用 `MediaStore` 扫描本地视频与音频，用系统 `MediaPlayer` 与基于 FFmpeg 的 Vitamio 引擎分别播放以覆盖更多格式，用绑定服务 + AIDL 承载后台播放，并绘制同步歌词与实时音频频谱。网络、搜索与语音页面展示了同一套 UI 如何接入不同数据源。
+MediaPlayer 既是一个实用的 Android 媒体应用，也是一份易读的同类应用构建参考。它在分区存储（scoped storage）下通过 `MediaStore` 扫描本地视频与音乐，用系统 `MediaPlayer` 与 Vitamio 的 FFmpeg 引擎播放，在以前台服务运行、通过 AIDL 暴露接口的音乐服务中保持后台播放，并补上了日常播放器应有的能力：后台播放、MediaSession 控制、字幕、播放列表、收藏、播放历史、深色模式，以及六种语言的界面。
 
-它面向希望参考「媒体列表、播放服务、自定义 View、语音集成」实现方式的 Android 开发者，而不是一个用于量产的多媒体播放器。
+它面向希望在一个项目中研究媒体列表、播放服务、自定义 View、权限与本地化实现的 Android 开发者，也面向想要一个无需账号、本地优先的播放器的用户。
 
 ## 功能特性
 
-- ✅ **本地媒体库** —— 通过 `MediaStore` 扫描视频与音频，并以列表展示。
-- ✅ **双播放引擎** —— 系统 `MediaPlayer`（`SystemPlayerActivity`）与 Vitamio（`VitamioPlayerActivity`），后者覆盖更多格式。
-- ✅ **绑定的音乐服务** —— `MusicPlayerService` 通过 AIDL 暴露接口，支持顺序播放、单曲循环、全部循环，并显示状态栏通知。
-- ✅ **同步歌词** —— 解析 `.lrc`/`.txt` 文件（自动识别 GBK/UTF-8/UTF-16），滚动并高亮当前句。
-- ✅ **音频频谱** —— 基于 Android `Visualizer` 的实时 FFT 柱状频谱。
-- ✅ **网络内容** —— 预告片列表与社交信息流，使用 xUtils + Gson 加载，配合 Glide、Picasso、GIF 与饺子视频控件。
-- ✅ **搜索与语音** —— CNTV 搜索接口、讯飞语音识别与语音合成。
-- ✅ **语音问答示例** —— 识别语音并合成回答的对话页面。
-- ✅ **开发辅助** —— 下拉刷新、PhotoView 缩放、Bugly 崩溃上报、debug 包的 LeakCanary、蒲公英更新检查，以及适配多屏宽的 `screenMatch` 尺寸。
+### 本地媒体库
+
+- 使用分区媒体权限，通过 `MediaStore` 扫描本地视频与音频。
+- 视频缩略图与音频专辑封面。
+- 跨本地视频与音乐搜索。
+- 按名称、时长或大小排序；按文件夹或艺术家筛选。
+- 收藏、播放历史，以及每个视频的续播位置。
+- 多选模式：全选、批量收藏、分享或加入播放列表。
+
+### 视频播放
+
+- 双引擎：系统 `MediaPlayer`（`SystemPlayerActivity`）与 Vitamio（`VitamioPlayerActivity`），可在播放器内切换。
+- 默认竖屏；全屏时切换为横屏，并以黑边保持原始宽高比。
+- 播放速度（0.5x–2.0x）、画面比例模式（适应/填充）、定时关闭，以及 Android 8.0+ 的画中画。
+- 字幕：自动加载同名 `.srt` / `.ass` / `.ssa` 文件，支持手动选择，自动识别 UTF-8 / UTF-16 / GBK 编码，并可 ±0.5 秒微调延迟。
+- 直接打开 `http`、`https` 与 `rtsp` 网络流。
+
+### 音乐播放
+
+- 前台 `MusicPlayerService`，通过 AIDL 暴露接口。
+- MediaSession、音频焦点、拔出耳机暂停，以及 MediaStyle 通知。
+- 主界面迷你播放器，以及带歌词的完整音频播放页。
+- 支持重排序与直接选曲的播放队列。
+- 定时关闭、播放速度，以及带预设的真实逐会话均衡器。
+- 每首曲目的续播位置、播放速度与队列顺序在重启后保留。
+- `.lrc` / `.txt` 歌词，支持编码识别与实时音频可视化。
+
+### 媒体管理
+
+- 本地播放列表：创建、重命名、删除、添加选中项、拖动排序播放，以及移除条目。
+- 播放列表中的视频以队列方式播放；播放列表音频按路径交给音乐服务播放。
+
+### 界面与设置
+
+- 浅色、深色或跟随系统主题。
+- 六种语言：简体中文、繁体中文（香港）、繁体中文（台湾）、英语、日语与韩语。
+- 播放器背景选择、语言切换、主题切换、隐私政策与关于对话框。
+- 通过 xwidget 实现圆角控件与按压态；所有弹窗使用 BasePopup；运行时权限使用 XXPermissions。
+
+### 在线内容
+
+- **在线音乐**：Audius 公共 API 的热门曲目，可完整播放。
+- **在线视频**：来自 W3C、Video.js 与 MDN 的公开示例片段。授权内容源仍在路线图中。
+
+### 工程实践
+
+- 应用模块使用 Kotlin；内置的 `vitamio` 库仍为 Java。
+- AIDL 服务边界，EventBus 传递播放事件，Gson + SharedPreferences 保存本地数据。
+- GitHub Actions 负责 debug 构建、单元测试与打标签发布。
+- 针对 SRT 解析、ASS/GBK 字幕加载、工具类与字符串资源一致性的单元测试。
 
 ## 架构
 
@@ -75,12 +116,12 @@ MediaPlayer 是一个从零实现 Android 媒体应用的实战示例。它用 `
 graph TB
     subgraph UI["UI 层 · Kotlin"]
         A[Activities]
-        F[Fragments]
+        F[Fragments<br/>列表 · 搜索 · 播放列表]
         V[自定义 View<br/>歌词 · 频谱]
     end
 
     subgraph CORE["媒体核心"]
-        S[MusicPlayerService<br/>AIDL]
+        S[MusicPlayerService<br/>AIDL · MediaSession]
         E[EventBus · MediaItem]
     end
 
@@ -91,8 +132,9 @@ graph TB
 
     subgraph DATA["数据与来源"]
         MS[MediaStore]
-        NET[xUtils · Gson]
-        ASR[讯飞语音]
+        NET[xUtils · Audius API]
+        SAMPLE[公开示例视频]
+        PREF[SharedPreferences · Gson]
     end
 
     A --> S
@@ -102,33 +144,37 @@ graph TB
     A --> VM
     F --> MS
     F --> NET
-    A --> ASR
+    F --> SAMPLE
+    S --> PREF
     A --> V
 ```
 
-- **UI 层** —— Activity 与 Fragment 承载列表和播放器；自定义 View 负责歌词与频谱绘制。
-- **媒体核心** —— `MusicPlayerService` 持有 `MediaPlayer` 实例，通过 `IMusicPlayerService` AIDL 接口对外提供能力，并把当前 `MediaItem` 通过 EventBus 抛给播放界面。
-- **播放引擎** —— 系统 `MediaPlayer` 处理主流格式；内置的 Vitamio 模块通过 FFmpeg 解码补充更多封装格式。
-- **数据与来源** —— 本地媒体来自 `MediaStore`；网络内容由 xUtils + Gson 获取；语音页面使用讯飞 SDK。
+- **UI 层** —— Activity 与 Fragment 承载媒体库、搜索、设置、播放列表与两个播放器；自定义 View 负责绘制歌词与频谱。
+- **媒体核心** —— `MusicPlayerService` 持有 `MediaPlayer`、均衡器、播放队列、定时关闭与 MediaSession；UI 通过 `IMusicPlayerService.aidl` 访问它。
+- **播放引擎** —— 系统 `MediaPlayer` 处理主流格式；Vitamio 通过 FFmpeg 解码支持更多封装格式。
+- **数据** —— 本地媒体来自 `MediaStore`，在线音乐来自 Audius，在线视频使用公开示例 URL，历史、收藏、播放列表、续播位置与设置保存在 `SharedPreferences` + Gson 中。
 
 ## 环境要求
 
 | 项目 | 要求 |
 | --- | --- |
-| 平台 | Android 7.0（API 24）+；`targetSdk` 30 |
+| 平台 | Android 7.0（API 24）+ |
+| SDK | `compileSdk` 34、`targetSdk` 34、`minSdk` 24 |
 | 语言 | 应用为 Kotlin 1.9.22；`vitamio` 库为 Java |
 | 构建 | Gradle 8.7、Android Gradle Plugin 8.5.0、JDK 17 |
-| SDK | `compileSdk` 34、`minSdk` 24 |
 | ABI | `arm64-v8a`、`armeabi-v7a`（Vitamio 原生库） |
-| 网络 | 网络、搜索与更新示例需要联网 |
+| 网络 | 在线音乐、示例视频、更新检查与语音识别 |
 
 ## 安装集成
 
 ### 方式一：安装预编译版本
 
-从 [GitHub Releases](https://github.com/xinpengfei520/MediaPlayer/releases/latest) 下载最新 APK（`v1.0.6`）。由于 APK 不在 Google Play 分发，请先为浏览器或文件管理器开启「安装未知应用」权限。
+从 [GitHub Releases](https://github.com/xinpengfei520/MediaPlayer/releases/latest) 下载最新 APK（`v1.2.0`）。应用不在 Google Play 分发，因此请先为浏览器或文件管理器开启「安装未知应用」权限。
 
-在 Android 11+ 上，应用会申请「所有文件访问」权限以扫描本地媒体。请在系统弹窗中允许，或前往 **设置 → 应用 → MediaPlayer → 所有文件访问** 手动开启。
+应用使用分区媒体权限，**而非**所有文件访问：
+
+- Android 13+：视频与音频媒体权限。
+- Android 12 及以下：读取存储权限。
 
 ### 方式二：从源码构建
 
@@ -138,40 +184,28 @@ cd MediaPlayer
 ./gradlew :app:assembleDebug
 ```
 
-debug APK 输出到 `app/build/outputs/apk/debug/app-debug.apk`。如需混淆构建：
+debug APK 输出到 `app/build/outputs/apk/debug/MediaPlayer-V1.2.0-<date>.apk`。如需混淆构建：
 
 ```bash
 ./gradlew :app:assembleRelease
 ```
 
-release APK 输出到 `app/build/outputs/apk/release/MediaPlayer-V1.0.6-<日期>.apk`。
+release APK 输出到 `app/build/outputs/apk/release/MediaPlayer-V1.2.0-<date>.apk`。
 
-> Release 签名从本地被 Git 忽略的 `keystore.properties` 读取。复制 `keystore.properties.example` 为 `keystore.properties`，填入 `storeFile`、`storePassword`、`keyAlias` 和 `keyPassword`。没有该文件时，debug 构建使用默认 debug 密钥，release 构建不签名。
+> Release 签名从本地被 Git 忽略的 `keystore.properties` 读取（`storeFile`、`storePassword`、`keyAlias`、`keyPassword`）。没有该文件时，release 构建不签名。
 
-> 项目依赖的部分库历史上发布在 JCenter 上。JCenter 已停止服务，因此 `settings.gradle` 中加入了阿里云 JCenter 镜像。请保留该镜像，并保证首次构建可以联网。
+> 项目依赖少量历史上发布在 JCenter 上的构件。`settings.gradle` 保留了阿里云 JCenter 镜像；首次构建需要联网。
 
 ## 快速开始
 
-在已连接的设备上构建、安装并启动：
+在已连接的设备上构建、安装并启动应用：
 
 ```bash
-# 构建并安装 debug APK
 ./gradlew :app:installDebug
-
-# 启动欢迎页
 adb shell am start -n com.xpf.mediaplayer/.activity.WelcomeActivity
 ```
 
-随后切换到 **视频** 或 **音乐** 标签浏览本地媒体，点击条目即可播放。**网络视频** 与 **网络音乐** 标签会加载远程示例数据。
-
-如需安装并启动 release 版本，先构建 release APK，再使用内置任务：
-
-```bash
-./gradlew :app:assembleRelease
-./gradlew :app:installApk
-```
-
-`./gradlew :app:uploadApk` 会把 release APK 上传到蒲公英，并从 `local.properties` 读取 `pgyer.userKey` 与 `pgyer.apiKey`。
+打开 **本地视频** 或 **本地音乐** 浏览本地媒体。**网络视频** 加载公开示例片段，**网络音乐** 加载 Audius 热门曲目。长按本地条目进入多选模式；打开 **设置 → 播放列表** 管理播放列表。
 
 ## 截图
 
@@ -186,16 +220,20 @@ adb shell am start -n com.xpf.mediaplayer/.activity.WelcomeActivity
 
 ```text
 MediaPlayer/
-├── app/                      # Kotlin Android 应用
+├── app/
 │   └── src/main/
 │       ├── aidl/             # IMusicPlayerService.aidl
-│       ├── java/             # activities、fragments、service、views、utils
-│       └── assets/           # 讯飞语音资源
+│       ├── assets/           # 讯飞语音资源
+│       ├── java/             # activities、fragments、service、adapters、utils
+│       └── res/              # 布局、主题、六语言字符串
 ├── vitamio/                  # Java + FFmpeg 原生播放库
 ├── image/                    # 本文使用的截图
-├── docs/images/              # 架构图
-├── config.gradle             # SDK 与依赖版本
-├── settings.gradle           # 模块与仓库配置
+├── docs/
+│   ├── images/               # 架构图
+│   └── ROADMAP.md            # 需求与路线图
+├── gradle/libs.versions.toml # 依赖版本
+├── config.gradle             # SDK 与应用版本
+├── settings.gradle           # 模块与仓库
 └── build.gradle              # 根插件与配置
 ```
 
@@ -203,33 +241,36 @@ MediaPlayer/
 
 | 范围 | 状态 |
 | --- | --- |
-| Android | 7.0（API 24）+；`targetSdk` 30 |
+| Android | 7.0（API 24）+；`targetSdk` 34 |
 | ABI | 仅 `arm64-v8a` 与 `armeabi-v7a`，受 Vitamio 原生库限制 |
-| 存储 | Android 11+ 需要 `MANAGE_EXTERNAL_STORAGE` 才能扫描本地媒体 |
-| 仓库 | JCenter 已停止服务，必须使用 `settings.gradle` 中的阿里云 JCenter 镜像 |
-| 网络示例 | 第三方示例接口（预告片、社交流、CNTV 搜索）可能已下线或限流 |
-| 语音 | 讯飞 SDK 使用示例 App ID，上线前请替换为你自己的 |
-| Vitamio | 第三方库，2017 年后基本停止维护；由 Java 与原生代码组成，没有 Kotlin 版本 |
-| Release 构建 | 已开启 R8 混淆；debug 包包含 LeakCanary |
+| 存储 | 分区媒体权限；不使用所有文件访问 |
+| 本地数据 | 历史、收藏、播放列表、续播位置与设置均存储在本地 |
+| 在线视频 | 仅公开示例片段；授权内容源在路线图中 |
+| 在线音乐 | Audius 公共 API；部分地区可能限流或不可用 |
+| 语音 | 讯飞 SDK 使用示例 AppID，上线前请替换 |
+| 语言 | 支持六种语言区域；不支持的系统语言回退为简体中文 |
+| Vitamio | 第三方库，2017 年后基本停止维护；Java 加原生代码 |
+| Release 构建 | 已启用 R8 混淆与资源压缩；debug 包包含 LeakCanary |
+| 分发 | GitHub Releases 与蒲公英；尚未上架 Google Play |
 
 ## 常见问题
 
 <details>
-<summary><b>为什么第一次点进音频播放页提示「音频还没有加载完成」且没有声音？</b></summary>
+<summary><b>为什么本地媒体库是空的？</b></summary>
 
-音乐服务在子线程中从 `MediaStore` 加载曲库。首次启动时，`openAudio()` 可能在扫描完成前就被调用，于是服务提示音频尚未就绪。退出播放页稍等片刻再进入，列表已加载完成，即可正常播放。
+应用只申请分区的视频与音频权限。请在弹窗出现时授予媒体权限，或前往系统应用设置中开启。应用不会申请所有文件访问权限。
 </details>
 
 <details>
-<summary><b>为什么需要「所有文件访问」权限？</b></summary>
+<summary><b>为什么在线视频只有示例片段？</b></summary>
 
-本地视频与音频扫描需要访问共享存储中的文件。在 Android 11+ 上，这需要「所有文件访问」权限；未授权时本地列表会为空。
+在线视频标签页目前使用来自 W3C、Video.js 与 MDN 的公开示例片段。授权内容源是尚未确定的产品决策，记录在 [路线图](docs/ROADMAP.md) 中。
 </details>
 
 <details>
 <summary><b>能播放哪些格式？</b></summary>
 
-主流封装格式由系统 `MediaPlayer` 播放；更多格式由 Vitamio 的 FFmpeg 解码补充，具体取决于所选引擎与设备。
+主流封装格式由系统 `MediaPlayer` 播放。更多格式可切换到 Vitamio 引擎，它通过 FFmpeg 解码补充支持；具体能否播放取决于设备与所选引擎。
 </details>
 
 <details>
@@ -239,17 +280,33 @@ MediaPlayer/
 </details>
 
 <details>
-<summary><b>构建时找不到 materialrefeshlayout 或 PgyerAndroidAppUpdate。</b></summary>
+<summary><b>收藏、历史与播放列表存储在哪里？</b></summary>
 
-这些依赖来自 JCenter。请保留 `settings.gradle` 中的阿里云 JCenter 镜像，并在联网环境下构建。
+它们存储在本地 `SharedPreferences` 中（结构化数据使用 Gson）。卸载应用会清除这些数据；没有账号或云端同步。
+</details>
+
+<details>
+<summary><b>如何切换语言或主题？</b></summary>
+
+打开 **设置 → 语言** 或 **设置 → 主题**。主题支持跟随系统、浅色与深色；语言支持跟随系统以及内置的六种语言。
+</details>
+
+<details>
+<summary><b>构建时无法解析 materialrefeshlayout 或 PgyerAndroidAppUpdate。</b></summary>
+
+这些构件来自 JCenter。请保留 `settings.gradle` 中的阿里云 JCenter 镜像，并在联网环境下构建。
 </details>
 
 ## 路线图
 
-- [ ] 用 AndroidX Media3/ExoPlayer 或 libVLC 替换老旧的 Vitamio 引擎，同时保留广泛格式支持。
-- [ ] 将示例网络接口迁移到稳定 API，并补充错误状态。
-- [ ] 为播放服务与双引擎补充播放 UI 测试。
-- [ ] 按构建类型控制崩溃上报与泄漏检测。
+持续维护的待办清单（优先级、当前状态、验收标准与工作量）见 [docs/ROADMAP.md](docs/ROADMAP.md)。主要事项：
+
+- [ ] 确定并上线真实的在线视频内容源。
+- [ ] 增加媒体库批量删除/重命名（含分区存储删除请求）与 M3U 导入/导出。
+- [ ] 增加播放器手势：亮度/音量、滑动快进、双击 ±10 秒、长按倍速。
+- [ ] 扩展搜索（历史与结果分组）与在线音乐（搜索/分类）。
+- [ ] 准备 Play Store 合规：升级 targetSdk、AAB、托管隐私政策、数据安全。
+- [ ] 增加服务/UI 测试，并在 CI 中加入 lint 门禁。
 
 ## 贡献指南
 
@@ -260,7 +317,7 @@ MediaPlayer/
 3. 使用 [Conventional Commits](https://www.conventionalcommits.org/) 规范提交。
 4. 提交 Pull Request，并说明你测试过的内容。
 
-请保持改动聚焦，并注明测试所用的设备与 Android 版本。
+请保持改动聚焦，并注明测试所用的设备或 Android 版本。
 
 ## 作者
 
@@ -274,20 +331,20 @@ Copyright (c) 2016-2026 xinpengfei520
 
 ## 致谢
 
-- [xUtils3](https://github.com/wyouflf/xUtils3)
-- [Glide](https://github.com/bumptech/glide) 与 [Picasso](https://github.com/square/picasso)
+- [AndroidX](https://developer.android.com/jetpack/androidx) 与 [Kotlin](https://kotlinlang.org/)
+- [Glide](https://github.com/bumptech/glide)
 - [EventBus](https://github.com/greenrobot/EventBus)
 - [Gson](https://github.com/google/gson)
-- [JiaoZiVideoPlayer](https://github.com/lipangit/JiaoZiVideoPlayer)
+- [xUtils3](https://github.com/wyouflf/xUtils3)
 - [Android-MaterialRefreshLayout](https://github.com/android-cjj/Android-MaterialRefreshLayout)
-- [android-gif-drawable](https://github.com/koral--/android-gif-drawable)
-- [PhotoView](https://github.com/chrisbanes/PhotoView)
+- [xwidget](https://gitee.com/pichs/xwidget)
+- [BasePopup](https://github.com/razerdp/BasePopup)
 - [XXPermissions](https://github.com/getActivity/XXPermissions)
 - [LeakCanary](https://github.com/square/leakcanary)
 - [Bugly](https://bugly.qq.com/)
 - [讯飞开放平台](https://www.xfyun.cn/)
+- [Audius](https://audius.co/)
 - [VitamioBundle](https://github.com/yixia/VitamioBundle)（一下科技）
-- [AndroidX](https://developer.android.com/jetpack/androidx)
 
 ---
 
